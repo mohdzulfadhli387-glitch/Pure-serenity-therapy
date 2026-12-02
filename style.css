@@ -80,7 +80,7 @@ fieldset{margin:0}
 
 /* ===== Hiasan daun ===== */
 .hero,section{position:relative}
-.hero::before,.lf::before,.lf::after{content:"";position:absolute;width:150px;height:120px;background:url(images/leaves.jpg) center/cover;pointer-events:none;opacity:.6;
+.hero::before,.lf::before,.lf::after{content:"";position:absolute;width:150px;height:120px;background:url(images/leaves.jpg?v=20261202) center/cover;pointer-events:none;opacity:.6;
   -webkit-mask-image:radial-gradient(ellipse at top right,#000 35%,transparent 72%);mask-image:radial-gradient(ellipse at top right,#000 35%,transparent 72%);z-index:0}
 .hero::before{top:0;left:0;transform:scaleX(-1)}
 .lf::before{top:0;right:0}
@@ -93,7 +93,7 @@ section{max-width:none;padding-left:max(16px,calc(50% - 480px));padding-right:ma
 
 /* ===== Daun besar di tepi halaman ===== */
 body{position:relative}
-body::before,body::after{content:"";position:absolute;top:0;bottom:0;width:190px;background:url(images/leaf-edge.svg) 0 0/190px auto repeat-y;pointer-events:none;z-index:0;opacity:.9}
+body::before,body::after{content:"";position:absolute;top:0;bottom:0;width:190px;background:url(images/leaf-edge.svg?v=20261202) 0 0/190px auto repeat-y;pointer-events:none;z-index:0;opacity:.9}
 body::before{left:0}
 body::after{right:0;transform:scaleX(-1)}
 main,footer,.hero{position:relative;z-index:1}
