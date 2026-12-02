@@ -1,19 +1,21 @@
 # Pure Serenity Therapy
 
 ## Projek
-Laman/aplikasi untuk Pure Serenity Therapy. Stack belum ditetapkan; kemas kini bahagian ini selepas dipilih.
+Landing page untuk Pure Serenity Therapy. Dideploy automatik ke Vercel setiap kali ada push ke `main`.
 
 ## Peraturan agen
-- Kerja pada branch baru; jangan push terus ke `main`.
-- Buka PR dengan penerangan jelas; manusia yang merge.
-- Jalankan lint dan test sebelum commit (isi arahan di bawah).
-- Jangan commit rahsia (.env, kunci API). Jangan ubah `.github/workflows` tanpa diminta.
-- Perubahan besar atau tidak jelas: buka issue dan tanya, jangan teka.
+- Commit dan push terus ke `main`. Jangan buat branch atau PR.
+- Jalankan `npm run build` sebelum push. Kalau gagal, betulkan dulu, jangan push kod yang rosak.
+- Jangan commit rahsia (.env, kunci API).
+- Jangan tambah GitHub Actions atau workflow.
+- Kalau arahan kurang jelas, pilih pilihan yang paling munasabah dan teruskan. Nyatakan andaian dalam mesej commit. Jangan berhenti untuk bertanya.
 
 ## Arahan
-- Install: (belum ditetapkan)
-- Test: (belum ditetapkan)
-- Lint: (belum ditetapkan)
+- Install: `npm install`
+- Dev: `npm run dev`
+- Build: `npm run build`
 
 ## Gaya
+- Next.js (App Router) + Tailwind CSS.
+- Reka bentuk responsif, mesra telefon.
 - Komit ringkas dan deskriptif. Elak dependency baharu tanpa sebab.
