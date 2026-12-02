@@ -6,7 +6,7 @@ const CONFIG = {
   origin: "Telok Panglima Garang",
   // Caj perjalanan ikut km dari lokasi asal. UBAH ikut kadar sebenar.
   // coverKm = had kawasan liputan; di luar had, harga berbeza dan dimaklumkan melalui WhatsApp.
-  travel: { perKm: 1.0, freeKm: 0, minCharge: 0, coverKm: 15 },
+  travel: { perKm: 1.0, freeKm: 5, minCharge: 5, coverKm: 25 },
   services: [
     { id: "p1", name: "Pakej 1: Santai Murni", minutes: 60, price: 70, popular: false, icon: "🌿",
       points: ["Urutan tradisional", "Sesuai untuk menghilangkan lenguh harian"] },
