@@ -24,7 +24,7 @@ const CONFIG = {
     ["Kawasan mana yang dilitupi?", "Kami melitupi Telok Panglima Garang dan kawasan sekitarnya. Di luar kawasan, caj perjalanan berbeza dan akan dimaklumkan melalui WhatsApp."],
     ["Adakah slot terhad?", "Ya, slot terhad setiap hari. Tempah awal untuk elak kecewa."],
     ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda, contohnya jika ada darah tinggi, hamil, atau kecederaan."],
-    ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 ialah jaminan tempahan. Jika pelanggan tidak jadi urut, Ana boleh melayan pelanggan seterusnya. Bayar melalui QR dalam borang tempahan dan hantar bukti melalui WhatsApp."],
+    ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 ialah jaminan tempahan. Jika pelanggan tidak jadi urut, Ana boleh melayan pelanggan seterusnya. Deposit ditolak daripada jumlah bayaran jika urutan diteruskan, dan tidak dikembalikan jika pelanggan membatalkan tanpa memaklumkan awal. Bayar melalui QR dalam borang tempahan dan hantar bukti melalui WhatsApp."],
     ["Bagaimana pembayaran dibuat?", "Deposit RM30 dibayar melalui QR semasa tempahan. Baki dan kaedah bayaran selebihnya disahkan melalui WhatsApp."]
   ],
     // Ulasan pelanggan (nama dipendekkan untuk privasi).
