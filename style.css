@@ -98,3 +98,18 @@ body::before{left:0}
 body::after{right:0;transform:scaleX(-1)}
 main,footer,.hero{position:relative;z-index:1}
 @media(max-width:900px){body::before,body::after{width:110px;background-size:110px auto;opacity:.75}}
+
+/* ===== Deposit, QR & hubungi ===== */
+.dep{margin-top:6px;padding-top:6px;border-top:1px dashed #b9c9a8;color:var(--red);font-weight:700}
+.pay{background:#fff;border:2px dashed var(--gold);border-radius:14px;padding:14px;text-align:center}
+.pay h3{margin:0 0 6px;color:var(--g);font-family:Georgia,serif}
+.pay p{margin:6px 0}
+.qr{width:min(280px,100%);border-radius:14px;display:block;margin:10px auto}
+.contact{text-align:center;background:linear-gradient(135deg,#0b3d21,var(--g));color:var(--cream)}
+.contact h2{color:var(--gold)}
+.bignum{display:block;font-family:Georgia,serif;font-weight:800;font-size:clamp(2rem,9vw,3.2rem);color:#fff;text-decoration:none;letter-spacing:1px;margin:6px 0 12px}
+.cbtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.cbtns .btn{font-size:1.15rem;padding:16px 28px}
+.wa{font-size:1.1rem;padding:12px 18px}
+.wa-btn{font-size:1.05rem}
+footer p{font-size:1.05rem}

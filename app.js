@@ -32,6 +32,8 @@ C.faq.forEach(([q,a])=>{const d=el("details");d.append(el("summary",null,q),el("
 // WhatsApp
 const wa="https://wa.me/"+C.whatsapp;
 $("#heroWa").href=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");$("#waFloat").href=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");$("#waNum").textContent=C.displayPhone;
+$("#contactWa").href=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");
+["#telLink","#telBtn"].forEach(s=>$(s).href="tel:"+C.phoneTel);$("#telNum").textContent=C.displayPhone;
 $("#yr").textContent=new Date().getFullYear();
 
 // Kiraan
@@ -43,7 +45,7 @@ function travel(){const km=kmv();if(km<=0||outside())return 0;return Math.max(C.
 function calc(){const p=svc().price,t=travel(),o=outside();
   $("#sPrice").textContent=rm(p);
   $("#sTravel").textContent=o?"Luar kawasan (dimaklumkan melalui WhatsApp)":rm(t);
-  $("#sTotal").textContent=o?rm(p)+" + caj perjalanan":rm(p+t);return [p,t]}
+  $("#sTotal").textContent=o?rm(p)+" + caj perjalanan":rm(p+t);$("#sDeposit").textContent=rm(C.deposit);return [p,t]}
 f.addEventListener("input",calc);calc();
 f.date.min=new Date().toISOString().slice(0,10);
 
@@ -54,7 +56,7 @@ f.addEventListener("submit",e=>{e.preventDefault();const err=$("#err");err.textC
   const msg=["*TEMPAHAN BARU - "+C.business+"*","Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
    "Jarak: "+f.km.value+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+f.date.value+" "+f.time.value,
    "Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
-   "Harga pakej: "+rm(p),outside()?"Caj perjalanan: LUAR KAWASAN (sila maklumkan harga)":"Caj perjalanan: "+rm(t),outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*"].join("\n");
+   "Harga pakej: "+rm(p),outside()?"Caj perjalanan: LUAR KAWASAN (sila maklumkan harga)":"Caj perjalanan: "+rm(t),outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*","Deposit RM"+C.deposit+": dibayar melalui QR (bukti pembayaran akan dihantar)"].join("\n");
   window.open(wa+"?text="+encodeURIComponent(msg),"_blank","noopener");
 });
 })();

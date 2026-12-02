@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pure Serenity Therapy | Urutan Tradisional ke Rumah Anda</title>
 <meta name="description" content="Urutan tradisional terus ke rumah anda. Tempah melalui WhatsApp.">
-<link rel="stylesheet" href="style.css?v=20261202">
+<link rel="stylesheet" href="style.css?v=20261203">
 </head>
 <body>
 <header class="hero">
@@ -61,6 +61,13 @@
       <div>Harga pakej: <b id="sPrice">RM0</b></div>
       <div>Caj perjalanan: <b id="sTravel">RM0</b></div>
       <div class="total">Jumlah: <b id="sTotal">RM0</b></div>
+      <div class="dep">Deposit tempahan (bayar sekarang): <b id="sDeposit">RM30</b></div>
+    </div>
+    <div class="pay">
+      <h3>Bayaran Deposit RM30 (QR)</h3>
+      <p>Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional. Ia sebagai jaminan jika pelanggan tidak jadi urut, supaya Ana boleh melayan pelanggan seterusnya.</p>
+      <img src="images/duitnow-qr.jpg?v=20261203" alt="Malaysia National QR untuk bayaran deposit" class="qr">
+      <p class="small">Imbas dengan aplikasi bank atau e-wallet anda. Kemudian hantar bukti pembayaran melalui WhatsApp.</p>
     </div>
     <label class="consent"><input type="checkbox" name="consent" required> Saya bersetuju maklumat ini dihantar kepada Pure Serenity Therapy melalui WhatsApp.</label>
     <p class="err" id="err" role="alert"></p>
@@ -80,12 +87,21 @@
 </section>
 </main>
 
-<a class="wa" id="waFloat" target="_blank" rel="noopener">WhatsApp Ana: <span id="waNum"></span></a>
+<section class="contact">
+  <h2>Hubungi Ana</h2>
+  <p>Tak guna WhatsApp? Anda boleh telefon terus.</p>
+  <a class="bignum" id="telLink" href="#"><span id="telNum"></span></a>
+  <div class="cbtns">
+    <a class="btn gold" id="telBtn" href="#">📞 Telefon Sekarang</a>
+    <a class="btn wa-btn" id="contactWa" target="_blank" rel="noopener">💬 WhatsApp</a>
+  </div>
+</section>
+<a class="wa" id="waFloat" target="_blank" rel="noopener">💬 WhatsApp: <span id="waNum"></span></a>
 <footer>
-  <p>Slot terhad setiap hari, tempah awal untuk elak kecewa!</p>
+  <p>Slot terhad setiap hari, tempah awal untuk elak kekecewaan!</p>
   <p>&copy; <span id="yr"></span> Pure Serenity Therapy. Hak cipta terpelihara.</p>
 </footer>
-<script src="config.js?v=20261202"></script>
-<script src="app.js?v=20261202"></script>
+<script src="config.js?v=20261203"></script>
+<script src="app.js?v=20261203"></script>
 </body>
 </html>

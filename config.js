@@ -3,6 +3,8 @@ const CONFIG = {
   business: "Pure Serenity Therapy",
   whatsapp: "60163696370",          // format antarabangsa, tanpa +
   displayPhone: "016-369 6370",
+  phoneTel: "+60163696370",
+  deposit: 30,                      // RM, jaminan tempahan
   origin: "Telok Panglima Garang",
   // Caj perjalanan ikut km dari lokasi asal. UBAH ikut kadar sebenar.
   // coverKm = had kawasan liputan; di luar had, harga berbeza dan dimaklumkan melalui WhatsApp.
@@ -22,7 +24,8 @@ const CONFIG = {
     ["Kawasan mana yang dilitupi?", "Kami melitupi Telok Panglima Garang dan kawasan sekitarnya. Di luar kawasan, caj perjalanan berbeza dan akan dimaklumkan melalui WhatsApp."],
     ["Adakah slot terhad?", "Ya, slot terhad setiap hari. Tempah awal untuk elak kecewa."],
     ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda, contohnya jika ada darah tinggi, hamil, atau kecederaan."],
-    ["Bagaimana pembayaran dibuat?", "Sila sahkan kaedah pembayaran melalui WhatsApp semasa tempahan."]
+    ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 ialah jaminan tempahan. Jika pelanggan tidak jadi urut, Ana boleh melayan pelanggan seterusnya. Bayar melalui QR dalam borang tempahan dan hantar bukti melalui WhatsApp."],
+    ["Bagaimana pembayaran dibuat?", "Deposit RM30 dibayar melalui QR semasa tempahan. Baki dan kaedah bayaran selebihnya disahkan melalui WhatsApp."]
   ],
     // Ulasan pelanggan (nama dipendekkan untuk privasi).
   reviews: [
