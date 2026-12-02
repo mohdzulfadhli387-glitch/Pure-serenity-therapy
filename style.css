@@ -77,3 +77,16 @@ html,body{overflow-x:hidden}
 form,label,fieldset,.row{min-width:0}
 input:not([type=checkbox]),select,textarea{width:100%;min-width:0;max-width:100%}
 fieldset{margin:0}
+
+/* ===== Hiasan daun ===== */
+.hero,section{position:relative}
+.hero::before,.lf::before,.lf::after{content:"";position:absolute;width:150px;height:120px;background:url(images/leaves.jpg) center/cover;pointer-events:none;opacity:.6;
+  -webkit-mask-image:radial-gradient(ellipse at top right,#000 35%,transparent 72%);mask-image:radial-gradient(ellipse at top right,#000 35%,transparent 72%);z-index:0}
+.hero::before{top:0;left:0;transform:scaleX(-1)}
+.lf::before{top:0;right:0}
+.lf::after{bottom:0;left:0;transform:rotate(180deg)}
+.lf>*{position:relative;z-index:1}
+.quote.lf::before,.quote.lf::after{opacity:.35}
+@media(max-width:640px){.hero::before,.lf::before,.lf::after{width:100px;height:80px}}
+section{max-width:none;padding-left:max(16px,calc(50% - 480px));padding-right:max(16px,calc(50% - 480px))}
+.lf{overflow:hidden}
