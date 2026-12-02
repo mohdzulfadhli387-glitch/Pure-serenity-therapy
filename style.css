@@ -90,3 +90,11 @@ fieldset{margin:0}
 @media(max-width:640px){.hero::before,.lf::before,.lf::after{width:100px;height:80px}}
 section{max-width:none;padding-left:max(16px,calc(50% - 480px));padding-right:max(16px,calc(50% - 480px))}
 .lf{overflow:hidden}
+
+/* ===== Daun besar di tepi halaman ===== */
+body{position:relative}
+body::before,body::after{content:"";position:absolute;top:0;bottom:0;width:190px;background:url(images/leaf-edge.svg) 0 0/190px auto repeat-y;pointer-events:none;z-index:0;opacity:.9}
+body::before{left:0}
+body::after{right:0;transform:scaleX(-1)}
+main,footer,.hero{position:relative;z-index:1}
+@media(max-width:900px){body::before,body::after{width:110px;background-size:110px auto;opacity:.75}}
