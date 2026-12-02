@@ -70,3 +70,10 @@ footer{background:linear-gradient(#0f4d2a,#0b3d21);border-top:5px solid var(--go
   .row{grid-template-columns:1fr}
   .wa-btn{margin-left:0}
 }
+html,body{overflow-x:hidden}
+.pkg-wrap .cards{grid-template-columns:1fr}
+.pop{top:46px;right:10px}
+.card.popular{border-width:3px;box-shadow:0 6px 18px #e8b92355}
+form,label,fieldset,.row{min-width:0}
+input:not([type=checkbox]),select,textarea{width:100%;min-width:0;max-width:100%}
+fieldset{margin:0}

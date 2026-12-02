@@ -8,7 +8,7 @@ const OTHER="Lain-lain";
 // Pakej
 const box=$("#services"), sel=$("#serviceSelect");
 C.services.forEach(s=>{
-  const c=el("div","card"); if(s.popular)c.appendChild(el("span","pop","Paling Popular"));
+  const c=el("div","card"+(s.popular?" popular":"")); if(s.popular)c.appendChild(el("span","pop","Paling Popular"));
   c.appendChild(el("h3",null,s.icon+" "+s.name));
   const b=el("div","body"), d=el("div","dur"); d.append(el("span",null,"🕒 "+s.minutes+" Minit"),el("span","price",rm(s.price)));
   const ul=el("ul"); s.points.forEach(p=>ul.appendChild(el("li",null,p)));
