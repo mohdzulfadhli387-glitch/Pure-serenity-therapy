@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s), C=CONFIG;
 const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const rm=n=>"RM"+(Math.round(n*100)/100).toFixed(n%1?2:0);
 const CONDS=["Darah tinggi","Kencing manis","Penyakit jantung","Hamil","Masalah tulang belakang / saraf","Kecederaan / pembedahan baru","Kulit sensitif / alahan minyak","Tiada"];
+const OTHER="Lain-lain";
 
 // Pakej
 const box=$("#services"), sel=$("#serviceSelect");
@@ -15,7 +16,11 @@ C.services.forEach(s=>{
   const o=el("option",null,s.name+" ("+s.minutes+" min) - "+rm(s.price)); o.value=s.id; sel.appendChild(o);
 });
 // Kesihatan
-CONDS.forEach(t=>{const l=el("label"),i=document.createElement("input");i.type="checkbox";i.value=t;i.name="cond";l.append(i,document.createTextNode(" "+t));$("#conditions").appendChild(l)});
+CONDS.concat([OTHER]).forEach(t=>{const l=el("label"),i=document.createElement("input");i.type="checkbox";i.value=t;i.name="cond";l.append(i,document.createTextNode(" "+t));$("#conditions").appendChild(l)});
+const oi=el("input");oi.type="text";oi.name="otherText";oi.placeholder="Nyatakan lain-lain (contoh: sakit lutut, migrain)";oi.hidden=true;oi.maxLength=200;
+$("#conditions").after(oi);
+$("#conditions").addEventListener("change",()=>{const on=[...f0().querySelectorAll("[name=cond]")].some(x=>x.value===OTHER&&x.checked);oi.hidden=!on;if(!on)oi.value=""});
+function f0(){return $("#bookForm")}
 // Ulasan
 C.reviews.forEach(r=>{const c=el("div","card"),b=el("div","body");
   b.appendChild(el("div","stars","★".repeat(r.stars)+"☆".repeat(5-r.stars)));
@@ -26,7 +31,7 @@ C.reviews.forEach(r=>{const c=el("div","card"),b=el("div","body");
 C.faq.forEach(([q,a])=>{const d=el("details");d.append(el("summary",null,q),el("p",null,a));$("#faqList").appendChild(d)});
 // WhatsApp
 const wa="https://wa.me/"+C.whatsapp;
-$("#waFloat").href=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");$("#waNum").textContent=C.displayPhone;
+$("#heroWa").href=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");$("#waFloat").href=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");$("#waNum").textContent=C.displayPhone;
 $("#yr").textContent=new Date().getFullYear();
 
 // Kiraan
@@ -45,7 +50,7 @@ f.date.min=new Date().toISOString().slice(0,10);
 f.addEventListener("submit",e=>{e.preventDefault();const err=$("#err");err.textContent="";
   if(!f.checkValidity()){err.textContent="Sila lengkapkan semua ruangan wajib.";f.reportValidity();return}
   if(!/^(\+?60|0)1\d{8,9}$/.test(f.phone.value.replace(/[\s-]/g,""))){err.textContent="No. telefon tidak sah.";return}
-  const [p,t]=calc(),s=svc(),conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value).join(", ")||"-";
+  const [p,t]=calc(),s=svc(),conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value===OTHER?OTHER+(f.otherText.value?" ("+f.otherText.value.trim()+")":""):x.value).join(", ")||"-";
   const msg=["*TEMPAHAN BARU - "+C.business+"*","Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
    "Jarak: "+f.km.value+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+f.date.value+" "+f.time.value,
    "Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
