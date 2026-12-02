@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pure Serenity Therapy | Urutan Tradisional ke Rumah Anda</title>
+<meta name="description" content="Urutan tradisional terus ke rumah anda. Tempah melalui WhatsApp.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="logo">🪷</div>
+  <h1>PURE SERENITY<span>THERAPY</span></h1>
+  <p class="tag">Ketenangan Sebenar, Terus ke Rumah Anda.</p>
+  <a class="btn gold" href="#tempah">Tempah Sekarang</a>
+</header>
+
+<main>
+<section id="pakej">
+  <h2>Pakej Urutan</h2>
+  <div id="services" class="cards"></div>
+  <p class="notice">TIDAK TERMASUK CAJ PERJALANAN</p>
+  <p class="bring">✔ Kami bawa alas urut, tuala &amp; minyak</p>
+</section>
+
+<section class="quote">
+  <blockquote>“Badan letih, minda penat? Biarkan Ana bawa ketenangan terus ke ruang tamu anda.”</blockquote>
+</section>
+
+<section id="tempah">
+  <h2>Borang Tempahan</h2>
+  <form id="bookForm" novalidate>
+    <label>Nama penuh<input name="name" required autocomplete="name"></label>
+    <label>No. telefon<input name="phone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="01X-XXXXXXX"></label>
+    <label>Alamat lengkap<textarea name="address" rows="2" required></textarea></label>
+    <label>Jarak dari lokasi Ana (km)<input name="km" type="number" min="0" step="0.1" value="0" required></label>
+    <label>Pakej<select name="service" id="serviceSelect" required></select></label>
+    <div class="row">
+      <label>Tarikh<input name="date" type="date" required></label>
+      <label>Masa<input name="time" type="time" required></label>
+    </div>
+    <fieldset>
+      <legend>Sejarah kesihatan</legend>
+      <div id="conditions" class="checks"></div>
+      <label>Catatan kesihatan lain / alahan / kecederaan<textarea name="health" rows="3"></textarea></label>
+    </fieldset>
+    <div class="summary" aria-live="polite">
+      <div>Harga pakej: <b id="sPrice">RM0</b></div>
+      <div>Caj perjalanan: <b id="sTravel">RM0</b></div>
+      <div class="total">Jumlah: <b id="sTotal">RM0</b></div>
+    </div>
+    <label class="consent"><input type="checkbox" name="consent" required> Saya bersetuju maklumat ini dihantar kepada Pure Serenity Therapy melalui WhatsApp.</label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn gold" type="submit">Hantar Tempahan melalui WhatsApp</button>
+    <p class="small">Maklumat tidak disimpan di laman ini. Ia hanya dimasukkan ke dalam mesej WhatsApp yang anda hantar.</p>
+  </form>
+</section>
+
+<section id="ulasan">
+  <h2>Ulasan Pelanggan</h2>
+  <div id="reviews" class="cards"></div>
+</section>
+
+<section id="faq">
+  <h2>Soalan Lazim</h2>
+  <div id="faqList"></div>
+</section>
+</main>
+
+<a class="wa" id="waFloat" target="_blank" rel="noopener">WhatsApp Ana: <span id="waNum"></span></a>
+<footer>
+  <p>Slot terhad setiap hari, tempah awal untuk elak kecewa!</p>
+  <p>&copy; <span id="yr"></span> Pure Serenity Therapy. Hak cipta terpelihara.</p>
+</footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

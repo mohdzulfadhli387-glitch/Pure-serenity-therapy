@@ -1,0 +1,52 @@
+(function(){
+const $=s=>document.querySelector(s), C=CONFIG;
+const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const rm=n=>"RM"+(Math.round(n*100)/100).toFixed(n%1?2:0);
+const CONDS=["Darah tinggi","Kencing manis","Penyakit jantung","Hamil","Masalah tulang belakang / saraf","Kecederaan / pembedahan baru","Kulit sensitif / alahan minyak","Tiada"];
+
+// Pakej
+const box=$("#services"), sel=$("#serviceSelect");
+C.services.forEach(s=>{
+  const c=el("div","card"); if(s.popular)c.appendChild(el("span","pop","Paling Popular"));
+  c.appendChild(el("h3",null,s.icon+" "+s.name));
+  const b=el("div","body"), d=el("div","dur"); d.append(el("span",null,"🕒 "+s.minutes+" Minit"),el("span","price",rm(s.price)));
+  const ul=el("ul"); s.points.forEach(p=>ul.appendChild(el("li",null,p)));
+  b.append(d,ul); c.appendChild(b); box.appendChild(c);
+  const o=el("option",null,s.name+" ("+s.minutes+" min) - "+rm(s.price)); o.value=s.id; sel.appendChild(o);
+});
+// Kesihatan
+CONDS.forEach(t=>{const l=el("label"),i=document.createElement("input");i.type="checkbox";i.value=t;i.name="cond";l.append(i,document.createTextNode(" "+t));$("#conditions").appendChild(l)});
+// Ulasan
+C.reviews.forEach(r=>{const c=el("div","card"),b=el("div","body");
+  b.appendChild(el("div","stars","★".repeat(r.stars)+"☆".repeat(5-r.stars)));
+  b.appendChild(el("p",null,"“"+r.text+"”"));
+  const n=el("b",null,"— "+r.name); if(r.sample)n.appendChild(el("span","badge","Contoh"));
+  b.appendChild(n); c.appendChild(b); $("#reviews").appendChild(c)});
+// FAQ
+C.faq.forEach(([q,a])=>{const d=el("details");d.append(el("summary",null,q),el("p",null,a));$("#faqList").appendChild(d)});
+// WhatsApp
+const wa="https://wa.me/"+C.whatsapp;
+$("#waFloat").href=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");$("#waNum").textContent=C.displayPhone;
+$("#yr").textContent=new Date().getFullYear();
+
+// Kiraan
+const f=$("#bookForm");
+const svc=()=>C.services.find(s=>s.id===f.service.value);
+function travel(){const km=Math.min(Math.max(parseFloat(f.km.value)||0,0),1e6);
+  if(km<=0)return 0; return Math.max(C.travel.minCharge,Math.max(0,km-C.travel.freeKm)*C.travel.perKm)}
+function calc(){const p=svc().price,t=travel();$("#sPrice").textContent=rm(p);$("#sTravel").textContent=rm(t);$("#sTotal").textContent=rm(p+t);return [p,t]}
+f.addEventListener("input",calc);calc();
+f.date.min=new Date().toISOString().slice(0,10);
+
+f.addEventListener("submit",e=>{e.preventDefault();const err=$("#err");err.textContent="";
+  if(!f.checkValidity()){err.textContent="Sila lengkapkan semua ruangan wajib.";f.reportValidity();return}
+  if(!/^(\+?60|0)1\d{8,9}$/.test(f.phone.value.replace(/[\s-]/g,""))){err.textContent="No. telefon tidak sah.";return}
+  if(parseFloat(f.km.value)>C.travel.maxKm){err.textContent="Jarak melebihi "+C.travel.maxKm+" km. Sila hubungi Ana melalui WhatsApp.";return}
+  const [p,t]=calc(),s=svc(),conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value).join(", ")||"-";
+  const msg=["*TEMPAHAN BARU - "+C.business+"*","Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
+   "Jarak: "+f.km.value+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+f.date.value+" "+f.time.value,
+   "Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
+   "Harga pakej: "+rm(p),"Caj perjalanan: "+rm(t),"*Jumlah: "+rm(p+t)+"*"].join("\n");
+  window.open(wa+"?text="+encodeURIComponent(msg),"_blank","noopener");
+});
+})();
