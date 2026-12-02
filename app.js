@@ -32,21 +32,24 @@ $("#yr").textContent=new Date().getFullYear();
 // Kiraan
 const f=$("#bookForm");
 const svc=()=>C.services.find(s=>s.id===f.service.value);
-function travel(){const km=Math.min(Math.max(parseFloat(f.km.value)||0,0),1e6);
-  if(km<=0)return 0; return Math.max(C.travel.minCharge,Math.max(0,km-C.travel.freeKm)*C.travel.perKm)}
-function calc(){const p=svc().price,t=travel();$("#sPrice").textContent=rm(p);$("#sTravel").textContent=rm(t);$("#sTotal").textContent=rm(p+t);return [p,t]}
+const kmv=()=>Math.min(Math.max(parseFloat(f.km.value)||0,0),1e6);
+const outside=()=>kmv()>C.travel.coverKm;
+function travel(){const km=kmv();if(km<=0||outside())return 0;return Math.max(C.travel.minCharge,Math.max(0,km-C.travel.freeKm)*C.travel.perKm)}
+function calc(){const p=svc().price,t=travel(),o=outside();
+  $("#sPrice").textContent=rm(p);
+  $("#sTravel").textContent=o?"Luar kawasan (dimaklumkan melalui WhatsApp)":rm(t);
+  $("#sTotal").textContent=o?rm(p)+" + caj perjalanan":rm(p+t);return [p,t]}
 f.addEventListener("input",calc);calc();
 f.date.min=new Date().toISOString().slice(0,10);
 
 f.addEventListener("submit",e=>{e.preventDefault();const err=$("#err");err.textContent="";
   if(!f.checkValidity()){err.textContent="Sila lengkapkan semua ruangan wajib.";f.reportValidity();return}
   if(!/^(\+?60|0)1\d{8,9}$/.test(f.phone.value.replace(/[\s-]/g,""))){err.textContent="No. telefon tidak sah.";return}
-  if(parseFloat(f.km.value)>C.travel.maxKm){err.textContent="Jarak melebihi "+C.travel.maxKm+" km. Sila hubungi Ana melalui WhatsApp.";return}
   const [p,t]=calc(),s=svc(),conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value).join(", ")||"-";
   const msg=["*TEMPAHAN BARU - "+C.business+"*","Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
    "Jarak: "+f.km.value+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+f.date.value+" "+f.time.value,
    "Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
-   "Harga pakej: "+rm(p),"Caj perjalanan: "+rm(t),"*Jumlah: "+rm(p+t)+"*"].join("\n");
+   "Harga pakej: "+rm(p),outside()?"Caj perjalanan: LUAR KAWASAN (sila maklumkan harga)":"Caj perjalanan: "+rm(t),outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*"].join("\n");
   window.open(wa+"?text="+encodeURIComponent(msg),"_blank","noopener");
 });
 })();
