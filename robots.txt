@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin.html
-Sitemap: https://mohdzulfadhli387-glitch.github.io/Pure-serenity-therapy/sitemap.xml
