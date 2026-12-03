@@ -145,3 +145,4 @@ footer p{font-size:1.05rem}
 .slot{border:2px solid var(--gold);background:#fff;color:var(--g);border-radius:10px;padding:9px 14px;font-size:1rem;cursor:pointer;min-width:74px}
 .slot.on{background:var(--g);color:#fff;border-color:var(--g)}
 .terms{background:#f6f1e0;border-radius:12px;padding:10px;margin:10px 0;font-size:.95rem}.terms p{margin:4px 0}
+[hidden]{display:none!important}
