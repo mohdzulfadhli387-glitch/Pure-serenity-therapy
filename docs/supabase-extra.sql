@@ -95,3 +95,28 @@ create policy "admin baca bukti" on storage.objects for select to authenticated
 create policy "admin padam bukti" on storage.objects for delete to authenticated
   using (bucket_id = 'payment-proofs' and (select public.is_admin()));
 -- Pemicu guard_booking_insert dikemas kini: bukti bayaran wajib dan fail mesti wujud dalam bucket.
+
+-- ===== Notifikasi tempahan baharu (pemicu -> Edge Function notify-booking) =====
+create extension if not exists pg_net with schema extensions;
+alter table public.bookings add column if not exists notified boolean not null default false;
+
+create or replace function public.notify_new_booking() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  begin
+    perform net.http_post(
+      url := 'https://qrftnqmxclkhqossmtxs.supabase.co/functions/v1/notify-booking',
+      headers := '{"Content-Type":"application/json"}'::jsonb,
+      body := jsonb_build_object('id', new.id),
+      timeout_milliseconds := 5000
+    );
+  exception when others then
+    null; -- notifikasi tidak boleh menggagalkan tempahan
+  end;
+  return new;
+end $$;
+revoke all on function public.notify_new_booking() from public, anon, authenticated;
+
+drop trigger if exists trg_notify_new_booking on public.bookings;
+create trigger trg_notify_new_booking after insert on public.bookings
+  for each row execute function public.notify_new_booking();
