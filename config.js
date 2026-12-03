@@ -26,7 +26,7 @@ const CONFIG = {
     ["Kawasan mana yang dilitupi?", "Kami melitupi Teluk Panglima Garang dan kawasan sekitarnya. Jika anda berada di luar kawasan, caj perjalanan akan berbeza dan akan dimaklumkan melalui WhatsApp."],
     ["Adakah slot terhad?", "Ya, slot terhad setiap hari. Tempah awal untuk mengelakkan kekecewaan."],
     ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda, contohnya jika anda mempunyai darah tinggi, sedang hamil atau mengalami kecederaan."],
-    ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional. Deposit akan ditolak daripada jumlah bayaran jika anda meneruskan sesi urutan. Jika anda membatalkan tanpa memaklumkan lebih awal, deposit tidak dikembalikan."],
+    ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional. Deposit akan ditolak daripada jumlah bayaran jika anda meneruskan sesi urutan. Jika anda membatalkan tanpa memaklumkan lebih awal kepada pihak kami, deposit tidak dikembalikan."],
     ["Bagaimana pembayaran dibuat?", "Deposit RM30 dibayar melalui QR semasa anda menempah, kemudian hantar bukti pembayaran melalui WhatsApp. Baki dibayar selepas sesi urutan, dan kaedah bayarannya akan disahkan melalui WhatsApp."]
   ],
     // Ulasan pelanggan (nama dipendekkan untuk privasi).
