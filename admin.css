@@ -23,3 +23,8 @@ body.adm::before,body.adm::after{display:none}
 .proof{margin:8px 0}.proof .btn{padding:8px 14px;font-size:.9rem}
 .proof a.pv{display:inline-block;margin-left:10px}
 .proof img.pv{display:block;max-width:100%;max-height:420px;margin-top:8px;border:2px solid var(--gold);border-radius:10px;cursor:zoom-in}
+#m02Panel .adm-card{max-width:720px}
+#m02Panel .kv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+#m02Panel .kv .k{font-weight:600}
+.m02f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.m02f input,.m02f select{padding:8px;border:1px solid var(--gold);border-radius:8px;font-size:16px}

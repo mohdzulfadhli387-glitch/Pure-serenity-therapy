@@ -3,6 +3,7 @@ const C=CONFIG,$=s=>document.querySelector(s);
 const STATUS=["Menunggu deposit","Deposit diterima","Selesai","Dibatalkan"];
 const sb=supabase.createClient(C.supabase.url,C.supabase.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+window.PS_SB=sb;
 let rows=[];
 
 STATUS.forEach(s=>{const o=el("option",null,s);o.value=s;$("#fStatus").appendChild(o)});
@@ -65,14 +66,16 @@ function render(){
     const sel=el("select");STATUS.forEach(s=>{const o=el("option",null,s);o.value=s;if(s===r.status)o.selected=true;sel.appendChild(o)});
     sel.addEventListener("change",async()=>{sel.disabled=true;
       const {error}=await sb.from("bookings").update({status:sel.value}).eq("id",r.id);
-      if(error){$("#appErr").textContent="Gagal menukar status.";sel.value=r.status}else{r.status=sel.value;render()}
+      if(error){$("#appErr").textContent=/PS403/.test(error.message||"")?"Peralihan ini perlu dibuat melalui butang tindakan di bawah tempahan.":"Gagal menukar status.";sel.value=r.status}else{r.status=sel.value;render()}
       sel.disabled=false});
     const del=el("button","lnk danger","Padam");
     del.addEventListener("click",async()=>{
       if(!confirm("Padam tempahan "+r.name+"? Tindakan ini tidak boleh dibatalkan."))return;
       const {error}=await sb.from("bookings").delete().eq("id",r.id);
       if(error)$("#appErr").textContent="Gagal memadam.";else{rows=rows.filter(x=>x.id!==r.id);render()}});
-    act.append(w,t,sel,del);c.appendChild(act);list.appendChild(c)});
+    act.append(w,t,sel,del);c.appendChild(act);
+    if(window.PS_ADMIN_EXTRA)window.PS_ADMIN_EXTRA(c,act,r,{reload:load,err:m=>{$("#appErr").textContent=m||""}});
+    list.appendChild(c)});
 }
 show();
 })();

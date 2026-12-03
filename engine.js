@@ -1,0 +1,144 @@
+// Enjin tempahan pintar (M02). Aktif HANYA jika pelayan melaporkan enabled=true (get_catalog).
+// Jika tidak aktif, borang lama (app.js) berfungsi seperti biasa.
+(function(){
+const C=CONFIG,sb=C.supabase,$=s=>document.querySelector(s),f=$("#bookForm");
+if(!f||!sb||!sb.url)return;
+const base=sb.url.replace(/\/$/,""),H={apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json"};
+const rpc=(n,b)=>fetch(base+"/rest/v1/rpc/"+n,{method:"POST",headers:H,body:JSON.stringify(b||{})}).then(r=>r.json().then(j=>({ok:r.ok,j})));
+const rm=n=>"RM"+(Math.round(Number(n)*100)/100);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const MSG={invalid:"Maklumat tidak sah. Semak nama, nombor telefon dan alamat serta elak memasukkan pautan.",
+ terms_required:"Sila setuju dengan terma deposit.",rate_limited:"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi atau hubungi kami melalui WhatsApp.",
+ quote_invalid:"Jarak perlu dikira semula. Ubah sedikit alamat atau tunggu sebentar, kemudian pilih masa semula.",
+ quote_mismatch:"Alamat telah diubah selepas jarak dikira. Sila tunggu jarak dikira semula.",out_of_radius:"Alamat berada di luar kawasan perkhidmatan.",
+ closed:"Kami tidak beroperasi pada masa itu. Sila pilih masa lain.",blocked:"Tarikh atau masa itu tidak tersedia.",too_soon:"Masa itu terlalu hampir. Sila pilih masa yang lebih lewat.",
+ too_far:"Tarikh itu terlalu jauh. Sila pilih tarikh yang lebih awal.",unavailable:"Maaf, masa itu tidak lagi tersedia. Sila pilih masa lain.",
+ duplicate:"Rujukan bertindih. Sila tekan Hantar Tempahan sekali lagi.",idem_conflict:"Maklumat telah berubah. Sila tekan Hantar Tempahan sekali lagi.",
+ engine_disabled:"Tempahan dalam talian tidak tersedia buat masa ini. Sila hubungi kami melalui WhatsApp."};
+const QMSG={address_not_found:"Alamat tidak ditemui. Tambah nama taman, bandar dan poskod, atau guna lokasi anda.",address_unclear:"Alamat kurang jelas. Tambah nama taman, bandar dan poskod, atau guna lokasi anda.",
+ no_route:"Laluan tidak ditemui. Sila semak alamat.",rate_limited:"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.",not_configured:"Pengiraan jarak belum tersedia. Sila hubungi kami melalui WhatsApp.",
+ routing_unavailable:"Pengiraan jarak tidak tersedia buat masa ini. Sila hubungi kami melalui WhatsApp.",invalid:"Sila tulis alamat lengkap."};
+
+let cat=null,quote=null,gps=null,slot=null,idem=null,busy=false,qSeq=0,sSeq=0,adT=null,lastAddr="";
+const REFCH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const genRef=()=>{const b=new Uint8Array(5);crypto.getRandomValues(b);return"PST-"+[...b].map(x=>REFCH[x%REFCH.length]).join("")};
+const setRef=r=>{$("#refCode").textContent=r};
+const curRef=()=>$("#refCode").textContent;
+
+async function init(){
+  try{const r=await rpc("get_catalog");if(!r.ok||!r.j||!r.j.enabled)return;cat=r.j}catch(_){return}
+  document.body.classList.add("engine-on");
+  // sembunyi medan lama
+  f.km.required=false;f.date.required=false;f.time.required=false;
+  [f.km,f.date,f.time].forEach(i=>{const l=i.closest("label");if(l)l.hidden=true});
+  const row=f.date.closest(".row");if(row)row.hidden=true;
+  $("#calcKm").disabled=true;$("#calcKm").hidden=true;
+  const ub=$("#useLoc"),nb=ub.cloneNode(true);ub.replaceWith(nb);nb.textContent="📍 Guna lokasi saya (lebih tepat)";
+  nb.addEventListener("click",useLoc);
+  $("#kmInfo").textContent="Tulis alamat lengkap (jalan, taman, bandar, poskod). Jarak dikira automatik ikut jalan raya.";
+  // kotak enjin
+  const box=el("div","engine");box.id="engineBox";
+  box.innerHTML='<label>Tarikh<input type="date" id="eDate"></label><div class="slots" id="eSlots" role="radiogroup" aria-label="Pilih masa"></div><p class="small" id="eInfo" aria-live="polite"></p>';
+  $("#kmInfo").after(box);
+  const d=$("#eDate"),today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);d.min=today;
+  d.max=new Date(Date.now()+8*3600e3+(cat.max_advance_days||60)*864e5).toISOString().slice(0,10);
+  d.disabled=true;
+  d.addEventListener("change",loadSlots);f.service.addEventListener("change",()=>{slot=null;loadSlots();paint()});
+  f.address.addEventListener("input",()=>{quote=null;slot=null;gps=null;clearTimeout(adT);$("#eSlots").replaceChildren();d.disabled=true;paint();
+    adT=setTimeout(getQuote,1400)});
+  f.address.addEventListener("blur",()=>{clearTimeout(adT);getQuote()});
+  // terma
+  const t=el("div","terms");t.innerHTML="<b>Terma deposit</b>";const tp=el("p",null,cat.policy&&cat.policy.body||"");t.appendChild(tp);
+  document.querySelector("label.consent").before(t);
+  document.querySelector("label.consent").lastChild.textContent=" Saya telah membaca dan bersetuju dengan terma deposit di atas, dan maklumat ini dihantar kepada Pure Serenity Therapy melalui WhatsApp serta direkodkan untuk tempahan saya.";
+  f.addEventListener("input",paint);paint();
+}
+function paint(){
+  const s=(cat.services||[]).find(x=>x.code===f.service.value);if(!s)return;
+  const fee=quote&&quote.within_radius?quote.fee:null;
+  $("#sPrice").textContent=rm(s.price);
+  $("#sTravel").textContent=fee!=null?rm(fee):"Dikira selepas alamat";
+  $("#sTotal").textContent=fee!=null?rm(s.price+fee):rm(s.price)+" + caj perjalanan";
+  $("#sDeposit").textContent=rm(s.deposit);
+  $("#sBalance").textContent=fee!=null?rm(Math.max(0,s.price+fee-s.deposit)):"-";
+}
+const say=(t,bad)=>{const i=$("#kmInfo");i.textContent=t;i.classList.toggle("err",!!bad)};
+function useLoc(e){
+  const b=e.target;if(!navigator.geolocation){say("Peranti anda tidak menyokong lokasi.",true);return}
+  if(f.address.value.trim().length<6){say("Sila tulis alamat lengkap dahulu, kemudian tekan butang lokasi.",true);return}
+  b.disabled=true;say("Meminta kebenaran lokasi...");
+  navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;gps={lat:p.coords.latitude,lon:p.coords.longitude};getQuote()},
+    ()=>{b.disabled=false;say("Lokasi tidak dibenarkan. Sila tulis alamat lengkap.",true)},{timeout:12000,maximumAge:60000});
+}
+async function getQuote(){
+  const a=f.address.value.trim();if(a.length<6||(a===lastAddr&&quote&&!gps))return;
+  const seq=++qSeq;lastAddr=a;quote=null;slot=null;$("#eDate").disabled=true;$("#eSlots").replaceChildren();paint();say("Mengira jarak...");
+  try{
+    const r=await fetch(base+"/functions/v1/travel-quote",{method:"POST",headers:H,body:JSON.stringify({address:a,lat:gps&&gps.lat,lon:gps&&gps.lon})});
+    const j=await r.json();if(seq!==qSeq)return;
+    if(!j.ok){say(QMSG[j.code]||"Tidak dapat mengira jarak. Sila hubungi kami melalui WhatsApp.",true);return}
+    quote=j;
+    if(!j.within_radius){say("Alamat anda berjarak "+j.road_km+" km dan berada di luar kawasan perkhidmatan ("+cat.max_radius_km+" km). Jika alamat betul, sila hubungi kami melalui WhatsApp. Jika tidak, tambah nama taman, bandar dan poskod.",true);paint();return}
+    say("Jarak ikut jalan raya: "+j.road_km+" km. Caj perjalanan: "+rm(j.fee)+".");
+    $("#eDate").disabled=false;paint();if($("#eDate").value)loadSlots();
+  }catch(_){if(seq===qSeq)say("Tidak dapat mengira jarak. Sila cuba lagi atau hubungi kami melalui WhatsApp.",true)}
+}
+async function loadSlots(){
+  const box=$("#eSlots"),info=$("#eInfo");slot=null;box.replaceChildren();info.textContent="";
+  const date=$("#eDate").value;if(!date||!quote||!quote.within_radius)return;
+  const seq=++sSeq;info.textContent="Memuatkan masa yang tersedia...";
+  const r=await rpc("get_slots",{p_service:f.service.value,p_date:date,p_quote:quote.quote_id}).catch(()=>null);
+  if(seq!==sSeq)return;
+  if(!r||!r.ok||!r.j||!r.j.ok){const c=r&&r.j&&r.j.code;info.textContent=c==="quote_invalid"?"Jarak perlu dikira semula. Ubah sedikit alamat atau tunggu sebentar.":"Tidak dapat memuatkan masa. Sila cuba lagi.";return}
+  const s=r.j.slots||[];
+  if(!s.length){info.textContent="Tiada slot pada tarikh ini. Sila pilih tarikh lain.";return}
+  info.textContent="Pilih masa mula:";
+  s.forEach(t=>{const b=el("button","slot",t);b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked","false");
+    b.addEventListener("click",()=>{slot=date+" "+t;[...box.children].forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b?"true":"false")})});box.appendChild(b)});
+}
+function waMsg(res,s,conds,ref){
+  return["*TEMPAHAN BARU - "+C.business+"*","Rujukan: "+ref,"Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
+  "Jarak: "+quote.road_km+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+slot,"Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
+  "Harga pakej: "+rm(s.price),"Caj perjalanan: "+rm(res.fee),"*Jumlah: "+rm(res.total)+"*","Deposit: "+rm(res.deposit),"",
+  "Tempahan sudah disimpan dalam sistem. Saya kemukakan resit pembayaran di bawah."].join("\n")}
+function hold(res){const t=res.hold_expires_at&&new Date(res.hold_expires_at);return t?t.toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kuala_Lumpur"}):""}
+
+document.addEventListener("submit",async e=>{
+  if(!cat||e.target!==f)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const err=$("#err");err.textContent="";$("#done").hidden=true;if(busy)return;
+  const s=cat.services.find(x=>x.code===f.service.value);
+  if(f.website.value){return}
+  if(!f.name.value.trim()||f.address.value.trim().length<6){err.textContent="Sila lengkapkan nama dan alamat.";return}
+  if(!/^(\+?60|0)1\d{8,9}$/.test(f.phone.value.replace(/[\s-]/g,""))){err.textContent="No. telefon tidak sah.";return}
+  if(!quote||!quote.within_radius){err.textContent="Sila tunggu jarak dikira dan pastikan alamat berada dalam kawasan perkhidmatan.";return}
+  if(!slot){err.textContent="Sila pilih tarikh dan masa.";return}
+  if(!f.consent.checked){err.textContent="Sila setuju dengan terma untuk meneruskan.";return}
+  const conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value==="Lain-lain"?"Lain-lain"+(f.otherText.value?" ("+f.otherText.value.trim()+")":""):x.value).join(", ")||"-";
+  const ref=curRef();idem=idem||crypto.randomUUID();
+  let w=null;try{w=window.open("","_blank")}catch(_){}
+  const btn=f.querySelector("button[type=submit]"),old=btn.textContent;busy=true;btn.disabled=true;btn.textContent="Menghantar...";
+  try{
+    const r=await rpc("create_booking",{p:{service_code:s.code,quote_id:quote.quote_id,start_local:slot,name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),
+      conditions:conds,notes:f.health.value.trim(),ref,idempotency_key:idem,terms_version:cat.policy&&cat.policy.version,website:""}}).catch(()=>null);
+    if(!r||!r.j){ // sistem tidak dapat dihubungi: tempahan tidak disimpan
+      if(w)w.close();err.textContent="Sistem tidak dapat dihubungi. Tempahan belum disimpan. Sila cuba lagi atau hubungi kami melalui WhatsApp.";return}
+    let res=r.j;
+    if(!r.ok||res.ok===false){
+      if(w)w.close();const c=res.code||(res.message&&/sibuk/.test(res.message)?"busy":"");
+      if(c==="duplicate"){setRef(genRef());idem=null}
+      if(c==="unavailable"||c==="quote_invalid"||c==="closed"||c==="blocked"||c==="too_soon"){loadSlots()}
+      err.textContent=c==="busy"?"Sistem sibuk. Sila cuba lagi sebentar lagi.":(MSG[c]||"Tempahan tidak dapat diproses. Sila cuba lagi atau hubungi kami melalui WhatsApp.");return}
+    const url="https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(waMsg(res,s,conds,ref));
+    let opened=false;if(w){try{w.opener=null;w.location.href=url;opened=true}catch(_){}}
+    $("#doneWa").href=url;$("#doneRef").textContent=ref;
+    let h=document.getElementById("doneHold");if(!h){h=el("p");h.id="doneHold";$("#doneRef").closest("p").after(h)}
+    h.textContent="Slot anda ditahan sehingga "+hold(res)+". Sila bayar deposit "+rm(res.deposit)+" sebelum waktu itu dan kemukakan resit melalui WhatsApp. Tempahan yang belum dibayar akan dilepaskan.";
+    f.reset();quote=null;slot=null;gps=null;idem=null;lastAddr="";$("#eSlots").replaceChildren();$("#eDate").value="";$("#eDate").disabled=true;
+    setRef(genRef());say("Tulis alamat lengkap (jalan, taman, bandar, poskod). Jarak dikira automatik ikut jalan raya.");paint();
+    $("#done").hidden=false;$("#done").scrollIntoView({behavior:"smooth",block:"center"});
+    if(!opened)err.textContent="Jika WhatsApp tidak terbuka, tekan butang Buka WhatsApp di bawah.";
+  }finally{busy=false;btn.disabled=false;btn.textContent=old}
+},true);
+init();
+})();

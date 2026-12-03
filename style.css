@@ -139,3 +139,9 @@ footer p{font-size:1.05rem}
 .bank{margin:8px 0}.bank p{margin:3px 0}
 .copy{margin:6px auto;display:inline-block}
 .pay .qr{max-width:340px;width:100%}
+
+.engine{margin:6px 0 10px}.engine label{display:block}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.slot{border:2px solid var(--gold);background:#fff;color:var(--g);border-radius:10px;padding:9px 14px;font-size:1rem;cursor:pointer;min-width:74px}
+.slot.on{background:var(--g);color:#fff;border-color:var(--g)}
+.terms{background:#f6f1e0;border-radius:12px;padding:10px;margin:10px 0;font-size:.95rem}.terms p{margin:4px 0}
