@@ -124,3 +124,10 @@ footer p{font-size:1.05rem}
 .small-hero .hero-in.one{grid-template-columns:1fr}
 .small-hero{padding:24px 16px 28px}
 .flink{color:var(--gold);font-weight:700}
+
+/* ===== Kira jarak ===== */
+.geo{display:flex;flex-wrap:wrap;gap:8px}
+.geo .btn{padding:10px 16px;font-size:.95rem}
+.btn.ghost{background:#fff;color:var(--g);border:2px solid var(--g)}
+#kmInfo{margin:0}#kmInfo.err{color:var(--red);font-weight:700}
+.btn:disabled{opacity:.6;cursor:wait}

@@ -8,6 +8,9 @@ const CONFIG = {
   supabase: { url: "https://qrftnqmxclkhqossmtxs.supabase.co", anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFyZnRucW14Y2xraHFvc3NtdHhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDA3MzUsImV4cCI6MjExMTgxNjczNX0.f8KybnCA1NfV480iHPrqdpbLtUDoF8kkvq48zN7ZQCI" }, // lihat docs/SETUP-SUPABASE.md; kosong = tidak simpan
   deposit: 30,                      // RM, jaminan tempahan
   origin: "Teluk Panglima Garang",
+  originQuery: "Teluk Panglima Garang, Kuala Langat, Selangor, Malaysia", // titik mula pengiraan jarak
+  originLatLon: null,                // [lat, lon] jika mahu titik tepat, contohnya [2.9, 101.5]
+  roadFactor: 1.3,                   // anggaran jika perkhidmatan laluan tidak tersedia
   // Caj perjalanan ikut km dari lokasi asal. UBAH ikut kadar sebenar.
   // coverKm = had kawasan liputan; di luar had, harga berbeza dan dimaklumkan melalui WhatsApp.
   travel: { perKm: 1.0, freeKm: 5, minCharge: 5, coverKm: 25 },

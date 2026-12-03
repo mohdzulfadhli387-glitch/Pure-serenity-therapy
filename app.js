@@ -48,6 +48,41 @@ function calc(){const p=svc().price,t=travel(),o=outside();
   $("#sTotal").textContent=o?rm(p)+" + caj perjalanan":rm(p+t);$("#sDeposit").textContent=rm(C.deposit);$("#sBalance").textContent=o?rm(Math.max(0,p-C.deposit))+" + caj perjalanan":rm(Math.max(0,p+t-C.deposit));return [p,t]}
 f.addEventListener("input",calc);calc();
 f.date.min=new Date().toISOString().slice(0,10);
+// ===== Kira jarak automatik (OpenStreetMap Nominatim + OSRM) =====
+const info=$("#kmInfo");let originCache=null;
+const say=(t,bad)=>{info.textContent=t;info.classList.toggle("err",!!bad)};
+async function getJSON(url){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
+  try{const r=await fetch(url,{signal:ac.signal,headers:{Accept:"application/json"}});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function geocode(q){const j=await getJSON("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my&q="+encodeURIComponent(q));
+  if(!j.length)return null;return [parseFloat(j[0].lat),parseFloat(j[0].lon)]}
+async function getOrigin(){if(originCache)return originCache;
+  if(C.originLatLon){originCache=C.originLatLon;return originCache}
+  originCache=await geocode(C.originQuery);return originCache}
+function haversine(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b[0]-a[0]),dLo=r(b[1]-a[1]);
+  const h=Math.sin(dLa/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+async function roadKm(a,b){
+  try{const j=await getJSON("https://router.project-osrm.org/route/v1/driving/"+a[1]+","+a[0]+";"+b[1]+","+b[0]+"?overview=false");
+    if(j.routes&&j.routes[0])return {km:j.routes[0].distance/1000,exact:true}}catch(_){}
+  return {km:haversine(a,b)*(C.roadFactor||1.3),exact:false}}
+async function applyDest(dest){
+  const o=await getOrigin();if(!o){say("Titik asal tidak ditemui. Sila masukkan jarak sendiri atau hubungi kami.",true);return}
+  const r=await roadKm(o,dest),km=Math.round(r.km*10)/10;
+  f.km.value=km;f.km.dispatchEvent(new Event("input",{bubbles:true}));
+  say((r.exact?"Jarak dikira ikut jalan raya: ":"Anggaran jarak: ")+km+" km dari "+C.origin+". Jika tidak tepat, anda boleh ubah jarak di bawah.")}
+async function run(btn,fn){const old=btn.textContent;btn.disabled=true;btn.textContent="Mengira...";
+  try{await fn()}catch(_){say("Tidak dapat mengira jarak secara automatik. Sila masukkan jarak sendiri atau hubungi kami melalui WhatsApp.",true)}
+  btn.disabled=false;btn.textContent=old}
+$("#calcKm").addEventListener("click",e=>run(e.target,async()=>{
+  const q=f.address.value.trim();if(q.length<6){say("Sila tulis alamat lengkap dahulu.",true);return}
+  say("Mencari alamat...");const d=await geocode(q);
+  if(!d){say("Alamat tidak ditemui. Cuba tambah nama taman, bandar dan poskod, atau masukkan jarak sendiri.",true);return}
+  await applyDest(d)}));
+$("#useLoc").addEventListener("click",e=>{const b=e.target;
+  if(!navigator.geolocation){say("Peranti anda tidak menyokong lokasi. Sila tulis alamat.",true);return}
+  b.disabled=true;say("Meminta kebenaran lokasi...");
+  navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;run(b,()=>applyDest([p.coords.latitude,p.coords.longitude]))},
+    ()=>{b.disabled=false;say("Lokasi tidak dibenarkan. Sila tulis alamat lengkap.",true)},{timeout:12000,maximumAge:60000})});
+
 
 f.addEventListener("submit",e=>{e.preventDefault();const err=$("#err");err.textContent="";
   if(!f.checkValidity()){err.textContent="Sila lengkapkan semua ruangan wajib.";f.reportValidity();return}
