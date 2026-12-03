@@ -61,7 +61,7 @@ async function geocode(q){
     const g=j.features&&j.features[0]&&j.features[0].geometry&&j.features[0].geometry.coordinates;
     if(g)return [g[1],g[0]];return null;
   }catch(_){/* guna OpenStreetMap sebagai sandaran */}}
-  const j=await getJSON("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my&q="+encodeURIComponent(q));
+  const j=await getJSON("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my&viewbox=100.9,3.5,102.3,2.3&q="+encodeURIComponent(q));
   if(!j.length)return null;return [parseFloat(j[0].lat),parseFloat(j[0].lon)]}
 async function getOrigin(){if(originCache)return originCache;
   if(C.originLatLon){originCache=C.originLatLon;return originCache}
@@ -86,7 +86,9 @@ async function run(btn,fn){const old=btn.textContent;btn.disabled=true;btn.textC
   btn.disabled=false;btn.textContent=old}
 $("#calcKm").addEventListener("click",e=>run(e.target,async()=>{
   const q=f.address.value.trim();if(q.length<6){say("Sila tulis alamat lengkap dahulu.",true);return}
-  say("Mencari alamat...");const d=await geocode(q);
+  say("Mencari alamat...");const org=await getOrigin();let d=await geocode(q);
+  if(d&&org&&haversine(org,d)>150){const d2=await geocode(q+", Selangor");if(d2&&haversine(org,d2)<haversine(org,d))d=d2}
+  if(d&&org&&haversine(org,d)>150){say("Alamat ini dijumpai terlalu jauh ("+Math.round(haversine(org,d))+" km). Sila tambah nama taman/bandar dan poskod, atau guna butang lokasi semasa.",true);return}
   if(!d){say("Alamat tidak ditemui. Cuba tambah nama taman, bandar dan poskod, atau masukkan jarak sendiri.",true);return}
   await applyDest(d)}));
 $("#useLoc").addEventListener("click",e=>{const b=e.target;
