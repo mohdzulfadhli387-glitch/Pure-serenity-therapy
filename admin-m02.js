@@ -52,10 +52,12 @@ window.PS_ADMIN_EXTRA=(card,act,r,ctx)=>{
 // ===== Panel tetapan =====
 const P=$("#m02Panel");if(!P)return;
 const sec=(t)=>{const d=el("div","adm-card");d.appendChild(el("h3",null,t));P.appendChild(d);return d};
+let seq=0;
 async function panel(){
-  P.replaceChildren();const ctx={err:m=>{err.textContent=m||""},reload:panel};
+  const my=++seq;P.replaceChildren();const ctx={err:m=>{err.textContent=m||""},reload:panel};
   const head=sec("Enjin tempahan pintar");const err=el("p","err");err.setAttribute("role","alert");head.appendChild(err);
   const {data:s}=await sb.from("business_settings").select("*").maybeSingle();
+  if(my!==seq)return;
   if(!s){head.appendChild(el("p","muted","Tetapan tidak dapat dimuatkan."));return}
   head.appendChild(el("p",null,"Status: "+(s.engine_enabled?"AKTIF. Pelanggan menempah melalui pemilih slot.":"MATI. Borang lama digunakan.")));
   head.appendChild(el("p","small","Penampan "+s.min_buffer_min+" min · tahan "+s.hold_minutes+" min · radius "+s.max_radius_km+" km · caj RM"+s.fee_per_km+"/km (min RM"+s.min_travel_fee+")"));
@@ -68,30 +70,35 @@ async function panel(){
   // jam operasi
   const oh=sec("Jam operasi");
   const {data:hrs}=await sb.from("opening_hours").select("*").order("weekday").order("open_time");
+  const {data:bl}=await sb.from("blocked_dates").select("*").order("starts_at");
+  const {data:na}=await sb.from("v_needs_attention").select("*");
+  const {data:sa}=await sb.from("v_schedule_alerts").select("*");
+  if(my!==seq)return;
   if(!hrs||!hrs.length)oh.appendChild(el("p","muted","Belum ditetapkan. Tanpa jam operasi, tiada slot ditawarkan."));
   (hrs||[]).forEach(h=>{const row=el("div","kv");row.append(el("span","k",DAYS[h.weekday]),el("span","v",h.open_time.slice(0,5)+" - "+h.close_time.slice(0,5)));
     const x=el("button","lnk danger","Buang");x.type="button";x.addEventListener("click",async()=>{if(!confirm("Buang waktu ini?"))return;const {error}=await sb.from("opening_hours").delete().eq("id",h.id);if(error)ctx.err("Gagal membuang.");else panel()});row.appendChild(x);oh.appendChild(row)});
-  const f=el("form","m02f");f.innerHTML='<select name="wd">'+DAYS.map((d,i)=>'<option value="'+i+'">'+d+'</option>').join("")+'</select> <input type="time" name="o" required> hingga <input type="time" name="c" required> <button class="btn gold" type="submit">Tambah</button>';
-  f.addEventListener("submit",async e=>{e.preventDefault();const {error}=await sb.from("opening_hours").insert({weekday:+f.wd.value,open_time:f.o.value,close_time:f.c.value});if(error)ctx.err("Gagal menambah (waktu tutup mesti selepas waktu buka).");else panel()});
+  const f=el("form","m02f");
+  f.innerHTML='<div class="days">'+DAYS.map((d,i)=>'<label><input type="checkbox" name="d" value="'+i+'"> '+d+'</label>').join(" ")+'</div><button type="button" class="lnk" data-all>Pilih semua hari</button><div>Buka <input type="time" name="o" required> hingga <input type="time" name="c" required></div><button class="btn gold" type="submit">Tambah untuk hari dipilih</button>';
+  f.querySelector("[data-all]").addEventListener("click",()=>f.querySelectorAll("[name=d]").forEach(c=>c.checked=true));
+  f.addEventListener("submit",async e=>{e.preventDefault();
+    const ds=[...f.querySelectorAll("[name=d]:checked")].map(c=>+c.value);
+    if(!ds.length){ctx.err("Pilih sekurang-kurangnya satu hari.");return}
+    const {error}=await sb.from("opening_hours").insert(ds.map(w=>({weekday:w,open_time:f.o.value,close_time:f.c.value})));
+    if(error)ctx.err("Gagal menambah (waktu tutup mesti selepas waktu buka, dan tidak bertindih).");else panel()});
   oh.appendChild(f);
   // tarikh disekat
   const bd=sec("Tarikh disekat (cuti / tidak tersedia)");
-  const {data:bl}=await sb.from("blocked_dates").select("*").order("starts_at");
   (bl||[]).forEach(b=>{const row=el("div","kv");row.append(el("span","k",fmt(b.starts_at)+" - "+fmt(b.ends_at)),el("span","v",b.reason||""));
     const x=el("button","lnk danger","Buang");x.type="button";x.addEventListener("click",async()=>{const {error}=await sb.from("blocked_dates").delete().eq("id",b.id);if(error)ctx.err("Gagal.");else panel()});row.appendChild(x);bd.appendChild(row)});
   const g=el("form","m02f");g.innerHTML='<input type="datetime-local" name="s" required> hingga <input type="datetime-local" name="e" required> <input name="r" placeholder="Sebab" maxlength="200"> <button class="btn gold" type="submit">Sekat</button>';
   g.addEventListener("submit",async e=>{e.preventDefault();const {error}=await sb.from("blocked_dates").insert({starts_at:new Date(g.s.value).toISOString(),ends_at:new Date(g.e.value).toISOString(),reason:g.r.value||null});if(error)ctx.err("Gagal menyekat.");else panel()});
   bd.appendChild(g);
   // perhatian
-  const {data:na}=await sb.from("v_needs_attention").select("*");
-  const {data:sa}=await sb.from("v_schedule_alerts").select("*");
   if((na&&na.length)||(sa&&sa.length)){
     const al=sec("Perlu perhatian");
     (na||[]).forEach(n=>al.appendChild(el("p",null,"💰 "+(n.ref||n.id)+" · "+n.name+" · "+n.booking_status+"/"+n.payment_status+"/"+n.deposit_disposition)));
     (sa||[]).forEach(f=>{const row=el("div","kv");row.append(el("span","k","⚠ "+f.local_date+" "+f.kind),el("span","v","perlu "+Math.round(f.required_min||0)+" min, ada "+Math.round(f.actual_min||0)+" min (tempahan "+f.booking_a+(f.booking_b?" & "+f.booking_b:"")+")"));
       const k=el("button","lnk","Tandakan diketahui");k.type="button";k.addEventListener("click",async()=>{const n=ask("Nota (cara ia ditangani):","");if(n){await call("admin_ack_finding",{p_id:f.id,p_note:n},ctx);panel()}});row.appendChild(k);al.appendChild(row)})}
 }
-document.addEventListener("ps-admin-ready",panel);
-sb.auth.getSession().then(({data})=>{if(data&&data.session)panel()});
 sb.auth.onAuthStateChange((ev,sess)=>{if(sess)panel();else P.replaceChildren()});
 })();
