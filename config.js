@@ -25,12 +25,12 @@ const CONFIG = {
   faq: [
     ["Apa yang Ana bawa?", "Kami bawa alas urut, tuala dan minyak sendiri. Anda hanya perlu menyediakan ruang yang selesa."],
     ["Adakah harga termasuk caj perjalanan?", "Tidak. Caj perjalanan dikira berdasarkan jarak (km) dari Teluk Panglima Garang. Anda boleh melihat jumlahnya terus dalam borang tempahan."],
-    ["Bagaimana untuk menempah?", "Isi borang tempahan, bayar deposit RM30 melalui QR, kemudian muat naik bukti pembayaran dan tekan Hantar. Kami akan menghubungi anda melalui WhatsApp atau telefon untuk mengesahkan tempahan."],
+    ["Bagaimana untuk menempah?", "Isi borang tempahan dan tekan Hantar. Kemudian bayar deposit RM30 melalui QR dan hantar resit pembayaran kepada kami melalui WhatsApp. Tempahan anda disahkan selepas resit diterima."],
     ["Kawasan mana yang dilitupi?", "Kami melitupi Teluk Panglima Garang dan kawasan sekitarnya. Jika anda berada di luar kawasan, caj perjalanan akan berbeza dan akan dimaklumkan melalui WhatsApp."],
     ["Adakah slot terhad?", "Ya, slot terhad setiap hari. Tempah awal untuk mengelakkan kekecewaan."],
     ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda, contohnya jika anda mempunyai darah tinggi, sedang hamil atau mengalami kecederaan."],
     ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional. Deposit akan ditolak daripada jumlah bayaran jika anda meneruskan sesi urutan. Jika anda membatalkan tanpa memaklumkan lebih awal kepada pihak kami, deposit tidak dikembalikan."],
-    ["Bagaimana pembayaran dibuat?", "Deposit RM30 dibayar melalui QR semasa anda menempah, kemudian muat naik bukti pembayaran dalam borang. Baki dibayar selepas sesi urutan, dan kaedah bayarannya akan disahkan melalui WhatsApp."]
+    ["Bagaimana pembayaran dibuat?", "Deposit RM30 dibayar melalui QR semasa anda menempah, kemudian hantar resit melalui WhatsApp. Baki dibayar selepas sesi urutan, dan kaedah bayarannya akan disahkan melalui WhatsApp."]
   ],
     // Ulasan pelanggan (nama dipendekkan untuk privasi).
   reviews: [

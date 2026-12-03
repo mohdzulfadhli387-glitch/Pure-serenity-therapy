@@ -53,15 +53,6 @@ function render(){
       ["Harga",rm(r.price)+" · Caj perjalanan: "+(isNaN(Number(r.travel))?r.travel:rm(r.travel))],
       ["Deposit",rm(r.deposit)],["Kesihatan",r.conditions||"-"],["Catatan",r.notes||"-"]];
     rowsInfo.forEach(([k,v])=>{const p=el("div","kv");p.append(el("span","k",k),el("span","v",v));c.appendChild(p)});
-    if(r.proof_path){const pr=el("div","proof"),pb=el("button","btn gold","Lihat bukti bayaran");pb.type="button";
-      pb.addEventListener("click",async()=>{pb.disabled=true;
-        const {data,error}=await sb.storage.from("payment-proofs").createSignedUrl(r.proof_path,300);
-        pb.disabled=false;if(error||!data){$("#appErr").textContent="Gagal memuatkan bukti bayaran.";return}
-        const pv=pr.querySelector(".pv");if(pv)pv.remove();
-        if(r.proof_path.endsWith(".pdf")){const l=el("a","pv","Buka PDF");l.href=data.signedUrl;l.target="_blank";l.rel="noopener";pr.appendChild(l)}
-        else{const im=document.createElement("img");im.className="pv";im.src=data.signedUrl;im.alt="Bukti bayaran";im.addEventListener("click",()=>window.open(data.signedUrl,"_blank","noopener"));pr.appendChild(im)}});
-      pr.appendChild(pb);c.appendChild(pr)}
-    else c.appendChild(el("div","kv","Bukti bayaran: tiada"));
     const act=el("div","acts");
     const w=el("a","btn wa-btn","WhatsApp");w.href=waLink(r.phone);w.target="_blank";w.rel="noopener";
     const t=el("a","btn gold","Telefon");t.href=telLink(r.phone);
@@ -73,7 +64,6 @@ function render(){
     const del=el("button","lnk danger","Padam");
     del.addEventListener("click",async()=>{
       if(!confirm("Padam tempahan "+r.name+"? Tindakan ini tidak boleh dibatalkan."))return;
-      if(r.proof_path)await sb.storage.from("payment-proofs").remove([r.proof_path]);
       const {error}=await sb.from("bookings").delete().eq("id",r.id);
       if(error)$("#appErr").textContent="Gagal memadam.";else{rows=rows.filter(x=>x.id!==r.id);render()}});
     act.append(w,t,sel,del);c.appendChild(act);list.appendChild(c)});

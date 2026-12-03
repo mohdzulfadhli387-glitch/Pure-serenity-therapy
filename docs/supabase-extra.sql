@@ -96,3 +96,7 @@ create policy "admin padam bukti" on storage.objects for delete to authenticated
   using (bucket_id = 'payment-proofs' and (select public.is_admin()));
 -- Pemicu guard_booking_insert dikemas kini: bukti bayaran wajib dan fail mesti wujud dalam bucket.
 
+
+-- ===== Bukti bayaran dihantar melalui WhatsApp (laluan muat naik awam dibuang) =====
+drop policy if exists "anon muat naik bukti" on storage.objects;
+-- guard_booking_insert: syarat bukti bayaran dibuang (telefon, pautan, had kadar kekal).
