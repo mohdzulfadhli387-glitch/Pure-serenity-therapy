@@ -388,10 +388,10 @@ begin
     end loop;
     perform m02_private.expire_stale();
     revoke insert on public.bookings from anon;
-    update public.business_settings set engine_enabled = true;
+    update public.business_settings set engine_enabled = true where true;
   else
     grant insert (name, phone, address, km, service, booking_date, booking_time, conditions, notes, price, travel, deposit, status, ref) on public.bookings to anon;
-    update public.business_settings set engine_enabled = false;
+    update public.business_settings set engine_enabled = false where true;
   end if;
   return jsonb_build_object('ok', true, 'enabled', p_enabled, 'conflicts', conflicts);
 end $$;
