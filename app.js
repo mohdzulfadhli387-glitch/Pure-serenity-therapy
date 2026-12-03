@@ -100,11 +100,9 @@ function waMsg(p,t,s,conds){return["*TEMPAHAN BARU - "+C.business+"*","Nama: "+f
   "Jarak: "+f.km.value+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+f.date.value+" "+f.time.value,
   "Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
   "Harga pakej: "+rm(p),outside()?"Caj perjalanan: LUAR KAWASAN (sila maklumkan harga)":"Caj perjalanan: "+rm(t),
-  outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*","Deposit RM"+C.deposit+": resit bayaran saya lampirkan"].join("\n")}
-function fail(msg,url){const err=$("#err");err.textContent=msg+" ";
-  if(url){const l=document.createElement("a");l.href=url;l.target="_blank";l.rel="noopener";l.textContent="Hantar tempahan melalui WhatsApp";l.style.color="inherit";err.appendChild(l)}}
-function finish(receiptMsg){
-  $("#doneWa").href=wa+"?text="+encodeURIComponent(receiptMsg);
+  outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*","","Saya kemukakan resit pembayaran di bawah."].join("\n")}
+function finish(fallbackUrl){
+  $("#doneWa").href=fallbackUrl;
   f.reset();oi.hidden=true;oi.value="";calc();
   say("Tulis alamat lengkap (jalan, taman, poskod), kemudian tekan Kira jarak. Jarak dikira ikut jalan raya dari Teluk Panglima Garang.");
   const dn=$("#done");dn.hidden=false;dn.scrollIntoView({behavior:"smooth",block:"center"})}
@@ -114,22 +112,30 @@ f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err
   if(!/^(\+?60|0)1\d{8,9}$/.test(f.phone.value.replace(/[\s-]/g,""))){err.textContent="No. telefon tidak sah.";return}
   const [p,t]=calc(),s=svc(),conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value===OTHER?OTHER+(f.otherText.value?" ("+f.otherText.value.trim()+")":""):x.value).join(", ")||"-";
   const url=wa+"?text="+encodeURIComponent(waMsg(p,t,s,conds)),sb=C.supabase,btn=f.querySelector("button[type=submit]");
-  const receipt="Hai, saya ada buat tempahan atas nama "+f.name.value.trim()+" ("+s.name+", "+f.date.value+" "+f.time.value+") dan ini resit bukti pembayaran deposit RM"+C.deposit+".";
-  if(f.website.value){finish(receipt);return}
-  if(!(sb&&sb.url&&sb.anonKey)){window.open(url,"_blank","noopener");finish(receipt);return}
+  const fallback=wa+"?text="+encodeURIComponent("Hai, saya ada buat tempahan atas nama "+f.name.value.trim()+" ("+s.name+", "+f.date.value+" "+f.time.value+"). Saya kemukakan resit pembayaran di bawah.");
+  if(f.website.value){finish(fallback);return}
+  // buka tab WhatsApp serta-merta (dalam gerak balas klik) supaya tidak disekat penyemak imbas
+  let w=null;try{w=window.open("","_blank")}catch(_){}
+  const goWa=()=>{if(w){try{w.opener=null;w.location.href=url;return true}catch(_){}}return false};
   const old=btn.textContent;btn.disabled=true;btn.textContent="Menghantar...";
   try{
-    const r=await fetch(sb.url.replace(/\/$/,"")+"/rest/v1/bookings",{method:"POST",
-      headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json",Prefer:"return=minimal"},
-      body:JSON.stringify({name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),km:parseFloat(f.km.value)||0,
-      service:s.name+" ("+s.minutes+" min)",booking_date:f.date.value,booking_time:f.time.value,conditions:conds,notes:f.health.value.trim(),
-      price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit})});
-    if(!r.ok){let code="";try{code=(await r.json()).code}catch(_){}
-      if(code==="22023"){err.textContent="Maklumat tidak sah. Semak nombor telefon dan elak memasukkan pautan.";return}
-      if(code==="54000"){fail("Terlalu banyak tempahan dalam masa singkat. Sila cuba sebentar lagi atau",url);return}
-      throw new Error("insert")}
-    finish(receipt);
-  }catch(_){fail("Maaf, tempahan tidak dapat dihantar sekarang. Maklumat anda masih ada dalam borang.",url)}
-  finally{btn.disabled=false;btn.textContent=old}
+    let saved=false;
+    if(sb&&sb.url&&sb.anonKey){
+      try{
+        const r=await fetch(sb.url.replace(/\/$/,"")+"/rest/v1/bookings",{method:"POST",
+          headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json",Prefer:"return=minimal"},
+          body:JSON.stringify({name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),km:parseFloat(f.km.value)||0,
+          service:s.name+" ("+s.minutes+" min)",booking_date:f.date.value,booking_time:f.time.value,conditions:conds,notes:f.health.value.trim(),
+          price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit})});
+        if(r.ok)saved=true;else{let code="";try{code=(await r.json()).code}catch(_){}
+          if(code==="22023"){if(w)w.close();err.textContent="Maklumat tidak sah. Semak nombor telefon dan elak memasukkan pautan.";return}}
+      }catch(_){}
+    }
+    // WhatsApp sentiasa dibuka: jika sistem gagal, tempahan tetap sampai melalui WhatsApp
+    const opened=goWa();
+    if(!saved&&sb&&sb.url){err.textContent="Tempahan dihantar melalui WhatsApp sahaja kerana sistem tidak dapat dihubungi sebentar tadi.";if(!opened){fail2(url);return}finish(fallback);return}
+    finish(fallback);
+  }finally{btn.disabled=false;btn.textContent=old}
+  function fail2(u){const l=document.createElement("a");l.href=u;l.target="_blank";l.rel="noopener";l.textContent=" Tekan di sini untuk menghantar tempahan melalui WhatsApp.";l.style.color="inherit";err.appendChild(l)}
 });
 })();
