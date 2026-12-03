@@ -30,16 +30,17 @@ async function init(){
   document.body.classList.add("engine-on");
   // sembunyi medan lama
   f.km.required=false;f.date.required=false;f.time.required=false;
-  [f.km,f.date,f.time].forEach(i=>{const l=i.closest("label");if(l)l.hidden=true});
-  const row=f.date.closest(".row");if(row)row.hidden=true;
-  $("#calcKm").disabled=true;$("#calcKm").hidden=true;
+  const hide=n=>{if(n){n.hidden=true;n.style.display="none"}};
+  [f.km,f.date,f.time].forEach(i=>hide(i.closest("label")));
+  hide(f.date.closest(".row"));
+  $("#calcKm").disabled=true;hide($("#calcKm"));
   const ub=$("#useLoc"),nb=ub.cloneNode(true);ub.replaceWith(nb);nb.textContent="📍 Guna lokasi saya (lebih tepat)";
   nb.addEventListener("click",useLoc);
   $("#kmInfo").textContent="Tulis alamat lengkap (jalan, taman, bandar, poskod). Jarak dikira automatik ikut jalan raya.";
   // kotak enjin
   const box=el("div","engine");box.id="engineBox";
   box.innerHTML='<label>Tarikh<input type="date" id="eDate"></label><div class="slots" id="eSlots" role="radiogroup" aria-label="Pilih masa"></div><p class="small" id="eInfo" aria-live="polite"></p>';
-  $("#kmInfo").after(box);
+  f.service.closest("label").after(box);
   const d=$("#eDate"),today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);d.min=today;
   d.max=new Date(Date.now()+8*3600e3+(cat.max_advance_days||60)*864e5).toISOString().slice(0,10);
   d.disabled=true;
