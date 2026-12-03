@@ -10,3 +10,5 @@ Repo ini menggunakan Claude Code. Peraturan agen: lihat `CLAUDE.md`.
 
 ## Simpan tempahan (Google Sheets)
 Lihat `docs/SETUP-SHEETS.md`. Letak URL Web App dalam `sheetUrl` di `config.js`.
+
+Atau guna Supabase: `docs/SETUP-SUPABASE.md`.
