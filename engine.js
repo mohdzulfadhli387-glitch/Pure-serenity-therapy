@@ -30,10 +30,11 @@ async function init(){
   document.body.classList.add("engine-on");
   // sembunyi medan lama
   f.km.required=false;f.date.required=false;f.time.required=false;
-  const hide=n=>{if(n){n.hidden=true;n.style.display="none"}};
-  [f.km,f.date,f.time].forEach(i=>hide(i.closest("label")));
-  hide(f.date.closest(".row"));
-  $("#calcKm").disabled=true;hide($("#calcKm"));
+  // buang medan lama dari paparan: simpan input kosong dalam bekas tersembunyi supaya app.js tidak ralat
+  const stash=el("div");stash.hidden=true;stash.style.display="none";stash.setAttribute("aria-hidden","true");f.appendChild(stash);
+  const gone=[f.km.closest("label"),f.date.closest(".row"),$("#calcKm")];
+  [f.km,f.date,f.time].forEach(i=>stash.appendChild(i));
+  gone.forEach(n=>n&&n.remove());
   const ub=$("#useLoc"),nb=ub.cloneNode(true);ub.replaceWith(nb);nb.textContent="📍 Guna lokasi saya (lebih tepat)";
   nb.addEventListener("click",useLoc);
   $("#kmInfo").textContent="Tulis alamat lengkap (jalan, taman, bandar, poskod). Jarak dikira automatik ikut jalan raya.";
