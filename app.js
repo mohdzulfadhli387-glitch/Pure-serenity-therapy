@@ -91,6 +91,7 @@ $("#calcKm").addEventListener("click",e=>run(e.target,async()=>{
   if(d&&org&&haversine(org,d)>150){say("Alamat ini dijumpai terlalu jauh ("+Math.round(haversine(org,d))+" km). Sila tambah nama taman/bandar dan poskod, atau guna butang lokasi semasa.",true);return}
   if(!d){say("Alamat tidak ditemui. Cuba tambah nama taman, bandar dan poskod, atau masukkan jarak sendiri.",true);return}
   await applyDest(d)}));
+f.address.addEventListener("change",()=>{if(f.address.value.trim().length>=8&&!$("#calcKm").disabled)$("#calcKm").click()});
 $("#useLoc").addEventListener("click",e=>{const b=e.target;
   if(!navigator.geolocation){say("Peranti anda tidak menyokong lokasi. Sila tulis alamat.",true);return}
   b.disabled=true;say("Meminta kebenaran lokasi...");
