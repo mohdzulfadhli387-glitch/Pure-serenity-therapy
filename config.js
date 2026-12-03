@@ -4,7 +4,6 @@ const CONFIG = {
   whatsapp: "60163696370",          // format antarabangsa, tanpa +
   displayPhone: "016-369 6370",
   phoneTel: "+60163696370",
-  sheetUrl: "",                     // URL Web App Google Apps Script (lihat docs/SETUP-SHEETS.md); kosong = tidak simpan
   supabase: { url: "https://qrftnqmxclkhqossmtxs.supabase.co", anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFyZnRucW14Y2xraHFvc3NtdHhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDA3MzUsImV4cCI6MjExMTgxNjczNX0.f8KybnCA1NfV480iHPrqdpbLtUDoF8kkvq48zN7ZQCI" }, // lihat docs/SETUP-SUPABASE.md; kosong = tidak simpan
   deposit: 30,                      // RM, jaminan tempahan
   origin: "Teluk Panglima Garang",
@@ -26,12 +25,12 @@ const CONFIG = {
   faq: [
     ["Apa yang Ana bawa?", "Kami bawa alas urut, tuala dan minyak sendiri. Anda hanya perlu menyediakan ruang yang selesa."],
     ["Adakah harga termasuk caj perjalanan?", "Tidak. Caj perjalanan dikira berdasarkan jarak (km) dari Teluk Panglima Garang. Anda boleh melihat jumlahnya terus dalam borang tempahan."],
-    ["Bagaimana untuk menempah?", "Isi borang tempahan dan tekan Hantar. WhatsApp akan terbuka dengan maklumat tempahan anda sudah tersedia. Anda hanya perlu menekan hantar."],
+    ["Bagaimana untuk menempah?", "Isi borang tempahan, bayar deposit RM30 melalui QR, kemudian muat naik bukti pembayaran dan tekan Hantar. Kami akan menghubungi anda melalui WhatsApp atau telefon untuk mengesahkan tempahan."],
     ["Kawasan mana yang dilitupi?", "Kami melitupi Teluk Panglima Garang dan kawasan sekitarnya. Jika anda berada di luar kawasan, caj perjalanan akan berbeza dan akan dimaklumkan melalui WhatsApp."],
     ["Adakah slot terhad?", "Ya, slot terhad setiap hari. Tempah awal untuk mengelakkan kekecewaan."],
     ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda, contohnya jika anda mempunyai darah tinggi, sedang hamil atau mengalami kecederaan."],
     ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional. Deposit akan ditolak daripada jumlah bayaran jika anda meneruskan sesi urutan. Jika anda membatalkan tanpa memaklumkan lebih awal kepada pihak kami, deposit tidak dikembalikan."],
-    ["Bagaimana pembayaran dibuat?", "Deposit RM30 dibayar melalui QR semasa anda menempah, kemudian hantar bukti pembayaran melalui WhatsApp. Baki dibayar selepas sesi urutan, dan kaedah bayarannya akan disahkan melalui WhatsApp."]
+    ["Bagaimana pembayaran dibuat?", "Deposit RM30 dibayar melalui QR semasa anda menempah, kemudian muat naik bukti pembayaran dalam borang. Baki dibayar selepas sesi urutan, dan kaedah bayarannya akan disahkan melalui WhatsApp."]
   ],
     // Ulasan pelanggan (nama dipendekkan untuk privasi).
   reviews: [

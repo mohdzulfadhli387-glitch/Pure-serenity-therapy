@@ -64,3 +64,34 @@ create trigger trg_guard_booking_insert before insert on public.bookings
 
 create index if not exists bookings_phone_created_idx on public.bookings (phone, created_at desc);
 create index if not exists bookings_created_idx on public.bookings (created_at desc);
+
+-- ===== Bukti bayaran (Storage peribadi) =====
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to anon;
+
+alter table public.bookings add column if not exists proof_path text
+  check (proof_path is null or proof_path ~ '^[0-9a-f-]{36}\.(jpg|png|webp|pdf)$');
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('payment-proofs','payment-proofs', false, 5242880, array['image/jpeg','image/png','image/webp','application/pdf'])
+on conflict (id) do update set public = false, file_size_limit = 5242880,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+create or replace function private.proof_upload_allowed() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select (select count(*) from storage.objects
+           where bucket_id = 'payment-proofs' and created_at > now() - interval '1 hour') < 40;
+$$;
+revoke all on function private.proof_upload_allowed() from public;
+grant execute on function private.proof_upload_allowed() to anon;
+
+create policy "anon muat naik bukti" on storage.objects for insert to anon
+  with check (bucket_id = 'payment-proofs'
+              and name ~ '^[0-9a-f-]{36}\.(jpg|png|webp|pdf)$'
+              and private.proof_upload_allowed());
+create policy "admin baca bukti" on storage.objects for select to authenticated
+  using (bucket_id = 'payment-proofs' and (select public.is_admin()));
+create policy "admin padam bukti" on storage.objects for delete to authenticated
+  using (bucket_id = 'payment-proofs' and (select public.is_admin()));
+-- Pemicu guard_booking_insert dikemas kini: bukti bayaran wajib dan fail mesti wujud dalam bucket.

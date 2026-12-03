@@ -96,26 +96,52 @@ $("#useLoc").addEventListener("click",e=>{const b=e.target;
     ()=>{b.disabled=false;say("Lokasi tidak dibenarkan. Sila tulis alamat lengkap.",true)},{timeout:12000,maximumAge:60000})});
 
 
-f.addEventListener("submit",e=>{e.preventDefault();const err=$("#err");err.textContent="";
+const MAXB=5*1024*1024,EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","application/pdf":"pdf"};
+async function shrink(file){
+  if(file.type==="application/pdf"||file.size<=1200*1024)return file;
+  try{const bm=await createImageBitmap(file),k=Math.min(1,1600/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");
+    cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);
+    const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",.82));return bl&&bl.size<file.size?bl:file}catch(_){return file}}
+function uuid(){return crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})}
+function waMsg(p,t,s,conds){return["*TEMPAHAN BARU - "+C.business+"*","Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
+  "Jarak: "+f.km.value+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+f.date.value+" "+f.time.value,
+  "Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
+  "Harga pakej: "+rm(p),outside()?"Caj perjalanan: LUAR KAWASAN (sila maklumkan harga)":"Caj perjalanan: "+rm(t),
+  outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*","Deposit RM"+C.deposit+": bukti bayaran akan dihantar"].join("\n")}
+function fail(msg,url){const err=$("#err");err.textContent=msg+" ";
+  if(url){const l=document.createElement("a");l.href=url;l.target="_blank";l.rel="noopener";l.textContent="Hantar tempahan melalui WhatsApp";l.style.color="inherit";err.appendChild(l)}}
+function finish(){f.reset();oi.hidden=true;oi.value="";calc();
+  say("Tulis alamat lengkap (jalan, taman, poskod), kemudian tekan Kira jarak. Jarak dikira ikut jalan raya dari Teluk Panglima Garang.");
+  const dn=$("#done");dn.hidden=false;dn.scrollIntoView({behavior:"smooth",block:"center"})}
+$("#doneWa").href=wa+"?text="+encodeURIComponent("Salam, saya baru buat tempahan melalui laman.");
+
+f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err.textContent="";$("#done").hidden=true;
   if(!f.checkValidity()){err.textContent="Sila lengkapkan semua ruangan wajib.";f.reportValidity();return}
   if(!/^(\+?60|0)1\d{8,9}$/.test(f.phone.value.replace(/[\s-]/g,""))){err.textContent="No. telefon tidak sah.";return}
   const [p,t]=calc(),s=svc(),conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value===OTHER?OTHER+(f.otherText.value?" ("+f.otherText.value.trim()+")":""):x.value).join(", ")||"-";
-  const msg=["*TEMPAHAN BARU - "+C.business+"*","Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
-   "Jarak: "+f.km.value+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+f.date.value+" "+f.time.value,
-   "Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
-   "Harga pakej: "+rm(p),outside()?"Caj perjalanan: LUAR KAWASAN (sila maklumkan harga)":"Caj perjalanan: "+rm(t),outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*","Deposit RM"+C.deposit+": dibayar melalui QR (bukti pembayaran akan dihantar)","Baki selepas urutan: "+(outside()?rm(Math.max(0,p-C.deposit))+" + caj perjalanan":rm(Math.max(0,p+t-C.deposit)))].join("\n");
-  if(C.sheetUrl&&!f.website.value){try{fetch(C.sheetUrl,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({
-    name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),km:f.km.value,service:s.name+" ("+s.minutes+" min)",
-    date:f.date.value,time:f.time.value,conditions:conds,notes:f.health.value.trim(),price:p,
-    travel:outside()?"Luar kawasan":t,deposit:C.deposit,website:f.website.value})}).catch(()=>{})}catch(_){}}
-  const sb=C.supabase;if(sb&&sb.url&&sb.anonKey&&!f.website.value){try{fetch(sb.url.replace(/\/$/,"")+"/rest/v1/bookings",{method:"POST",keepalive:true,
-    headers:{"Content-Type":"application/json",apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,Prefer:"return=minimal"},
-    body:JSON.stringify({name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),km:parseFloat(f.km.value)||0,
-    service:s.name+" ("+s.minutes+" min)",booking_date:f.date.value,booking_time:f.time.value,conditions:conds,notes:f.health.value.trim(),
-    price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit})}).catch(()=>{})}catch(_){}}
-  window.open(wa+"?text="+encodeURIComponent(msg),"_blank","noopener");
-  // padam maklumat dalam borang selepas dihantar (termasuk sejarah kesihatan)
-  f.reset();oi.hidden=true;oi.value="";calc();say("Tulis alamat lengkap (jalan, taman, poskod), kemudian tekan Kira jarak. Jarak dikira ikut jalan raya dari Teluk Panglima Garang.");
-  const dn=$("#done");dn.hidden=false;dn.scrollIntoView({behavior:"smooth",block:"center"});
+  const url=wa+"?text="+encodeURIComponent(waMsg(p,t,s,conds)),sb=C.supabase,btn=f.querySelector("button[type=submit]");
+  if(f.website.value){finish();return}
+  if(!(sb&&sb.url&&sb.anonKey)){window.open(url,"_blank","noopener");finish();return}
+  let file=f.proof.files[0];
+  if(!file){err.textContent="Sila muat naik bukti pembayaran deposit.";return}
+  if(!EXT[file.type]){err.textContent="Bukti pembayaran mesti gambar (JPG, PNG, WEBP) atau PDF.";return}
+  const old=btn.textContent;btn.disabled=true;btn.textContent="Menghantar...";
+  try{
+    file=await shrink(file);
+    if(file.size>MAXB){err.textContent="Fail terlalu besar (maksimum 5 MB).";return}
+    const base=sb.url.replace(/\/$/,""),H={apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey},path=uuid()+"."+EXT[file.type];
+    const up=await fetch(base+"/storage/v1/object/payment-proofs/"+path,{method:"POST",headers:{...H,"Content-Type":file.type,"x-upsert":"false"},body:file});
+    if(!up.ok)throw new Error("upload");
+    const r=await fetch(base+"/rest/v1/bookings",{method:"POST",headers:{...H,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),km:parseFloat(f.km.value)||0,
+      service:s.name+" ("+s.minutes+" min)",booking_date:f.date.value,booking_time:f.time.value,conditions:conds,notes:f.health.value.trim(),
+      price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit,proof_path:path})});
+    if(!r.ok){let code="";try{code=(await r.json()).code}catch(_){}
+      if(code==="22023"){err.textContent="Maklumat tidak sah. Semak nombor telefon dan elak memasukkan pautan.";return}
+      if(code==="54000"){fail("Terlalu banyak tempahan dalam masa singkat. Sila cuba sebentar lagi atau",url);return}
+      throw new Error("insert")}
+    finish();
+  }catch(_){fail("Maaf, tempahan tidak dapat dihantar sekarang. Maklumat anda masih ada dalam borang.",url)}
+  finally{btn.disabled=false;btn.textContent=old}
 });
 })();
