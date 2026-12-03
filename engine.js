@@ -93,7 +93,17 @@ async function loadSlots(){
   if(seq!==sSeq)return;
   if(!r||!r.ok||!r.j||!r.j.ok){const c=r&&r.j&&r.j.code;info.textContent=c==="quote_invalid"?"Jarak perlu dikira semula. Ubah sedikit alamat atau tunggu sebentar.":"Tidak dapat memuatkan masa. Sila cuba lagi.";return}
   const s=r.j.slots||[];
-  if(!s.length){info.textContent="Tiada slot pada tarikh ini. Sila pilih tarikh lain.";return}
+  if(!s.length){info.textContent="Tiada slot pada tarikh ini. Mencari tarikh terdekat yang ada...";
+    const found=[],base=new Date(date+"T00:00:00Z");
+    for(let i=1;i<=14&&found.length<3;i++){
+      const d=new Date(base.getTime()+i*864e5).toISOString().slice(0,10);
+      const x=await rpc("get_slots",{p_service:f.service.value,p_date:d,p_quote:quote.quote_id}).catch(()=>null);
+      if(seq!==sSeq)return;
+      if(x&&x.ok&&x.j&&x.j.ok&&(x.j.slots||[]).length)found.push(d)}
+    info.textContent=found.length?"Tiada slot pada tarikh ini. Tarikh terdekat yang ada:":"Tiada slot pada tarikh ini. Sila pilih tarikh lain.";
+    found.forEach(d=>{const b=el("button","slot",new Date(d+"T00:00:00Z").toLocaleDateString("ms-MY",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}));b.type="button";
+      b.addEventListener("click",()=>{$("#eDate").value=d;loadSlots()});box.appendChild(b)});
+    return}
   info.textContent="Pilih masa mula:";
   s.forEach(t=>{const b=el("button","slot",t);b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked","false");
     b.addEventListener("click",()=>{slot=date+" "+t;[...box.children].forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b?"true":"false")})});box.appendChild(b)});
