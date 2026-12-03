@@ -57,6 +57,10 @@ f.addEventListener("submit",e=>{e.preventDefault();const err=$("#err");err.textC
    "Jarak: "+f.km.value+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+f.date.value+" "+f.time.value,
    "Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
    "Harga pakej: "+rm(p),outside()?"Caj perjalanan: LUAR KAWASAN (sila maklumkan harga)":"Caj perjalanan: "+rm(t),outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*","Deposit RM"+C.deposit+": dibayar melalui QR (bukti pembayaran akan dihantar)","Baki selepas urutan: "+(outside()?rm(Math.max(0,p-C.deposit))+" + caj perjalanan":rm(Math.max(0,p+t-C.deposit)))].join("\n");
+  if(C.sheetUrl){try{fetch(C.sheetUrl,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({
+    name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),km:f.km.value,service:s.name+" ("+s.minutes+" min)",
+    date:f.date.value,time:f.time.value,conditions:conds,notes:f.health.value.trim(),price:p,
+    travel:outside()?"Luar kawasan":t,deposit:C.deposit,website:f.website.value})}).catch(()=>{})}catch(_){}}
   window.open(wa+"?text="+encodeURIComponent(msg),"_blank","noopener");
 });
 })();

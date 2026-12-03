@@ -114,3 +114,4 @@ main,footer,.hero{position:relative;z-index:1}
 .wa-btn{font-size:1.05rem}
 footer p{font-size:1.05rem}
 .bal{font-weight:700;color:var(--g);margin-top:4px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}

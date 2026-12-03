@@ -4,6 +4,7 @@ const CONFIG = {
   whatsapp: "60163696370",          // format antarabangsa, tanpa +
   displayPhone: "016-369 6370",
   phoneTel: "+60163696370",
+  sheetUrl: "",                     // URL Web App Google Apps Script (lihat docs/SETUP-SHEETS.md); kosong = tidak simpan
   deposit: 30,                      // RM, jaminan tempahan
   origin: "Telok Panglima Garang",
   // Caj perjalanan ikut km dari lokasi asal. UBAH ikut kadar sebenar.
