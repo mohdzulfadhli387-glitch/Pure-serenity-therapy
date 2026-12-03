@@ -91,3 +91,19 @@ end $$;
 revoke all on function public.guard_booking_insert() from public, anon, authenticated;
 
 -- Tempahan 'Menunggu deposit' yang melebihi 3 jam tidak lagi menghalang slot (ruang dibuka semula untuk pelanggan lain).
+
+-- ===== Kod rujukan tempahan (PST-XXXXX), dijana di borang, disahkan & unik di pangkalan data =====
+alter table public.bookings add column if not exists ref text;
+create unique index if not exists bookings_ref_uq on public.bookings (ref) where ref is not null;
+create or replace function public.validate_booking_ref() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.ref is null or new.ref !~ '^PST-[A-HJ-NP-Z2-9]{5}$' then
+    raise exception 'rujukan tidak sah' using errcode = '22023';
+  end if;
+  return new;
+end $$;
+revoke all on function public.validate_booking_ref() from public, anon, authenticated;
+drop trigger if exists trg_validate_booking_ref on public.bookings;
+create trigger trg_validate_booking_ref before insert on public.bookings
+  for each row execute function public.validate_booking_ref();

@@ -25,7 +25,7 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#login
 $("#logout").addEventListener("click",async()=>{await sb.auth.signOut();rows=[];$("#list").replaceChildren();show()});
 $("#reload").addEventListener("click",load);
 $("#exportCsv").addEventListener("click",()=>{
-  const cols=["created_at","name","phone","address","km","service","booking_date","booking_time","conditions","notes","price","travel","deposit","status"];
+  const cols=["ref","created_at","name","phone","address","km","service","booking_date","booking_time","conditions","notes","price","travel","deposit","status"];
   const cell=v=>{let s=v==null?"":String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
   const csv="\ufeff"+[cols.join(",")].concat(rows.map(r=>cols.map(c=>cell(r[c])).join(","))).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
@@ -44,7 +44,7 @@ async function isAdmin(){const {data}=await sb.rpc("is_admin");return data===tru
 
 function render(){
   const fs=$("#fStatus").value,q=$("#fSearch").value.trim().toLowerCase();
-  const out=rows.filter(r=>(!fs||r.status===fs)&&(!q||(r.name+" "+r.phone).toLowerCase().includes(q)));
+  const out=rows.filter(r=>(!fs||r.status===fs)&&(!q||(r.name+" "+r.phone+" "+(r.ref||"")).toLowerCase().includes(q)));
   const cnt=s=>rows.filter(r=>r.status===s).length;
   $("#stats").replaceChildren(...STATUS.map(s=>{const d=el("div","stat");d.append(el("b",null,cnt(s)),el("span",null,s));return d}));
   const list=$("#list");list.replaceChildren();
@@ -53,7 +53,7 @@ function render(){
     const c=el("div","bk st-"+STATUS.indexOf(r.status));
     const h=el("div","bk-h");h.append(el("b",null,r.name),el("span","pill",r.status));c.appendChild(h);
     const rowsInfo=[
-      ["Masuk",fmt(r.created_at)],["Telefon",r.phone],["Pakej",r.service],
+      ["Rujukan",r.ref||"-"],["Masuk",fmt(r.created_at)],["Telefon",r.phone],["Pakej",r.service],
       ["Tarikh",(r.booking_date||"-")+" "+(r.booking_time||"")],
       ["Alamat",(r.address||"-")+(r.km!=null?" ("+r.km+" km)":"")],
       ["Harga",rm(r.price)+" · Caj perjalanan: "+(isNaN(Number(r.travel))?r.travel:rm(r.travel))],

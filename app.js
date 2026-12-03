@@ -47,6 +47,15 @@ function calc(){const p=svc().price,t=travel(),o=outside();
   $("#sTravel").textContent=o?"Luar kawasan (dimaklumkan melalui WhatsApp)":rm(t);
   $("#sTotal").textContent=o?rm(p)+" + caj perjalanan":rm(p+t);$("#sDeposit").textContent=rm(C.deposit);$("#sBalance").textContent=o?rm(Math.max(0,p-C.deposit))+" + caj perjalanan":rm(Math.max(0,p+t-C.deposit));return [p,t]}
 f.addEventListener("input",calc);calc();
+const REFCH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+let refNow="";
+function newRef(){const b=new Uint8Array(5);crypto.getRandomValues(b);refNow="PST-"+[...b].map(x=>REFCH[x%REFCH.length]).join("");$("#refCode").textContent=refNow}
+newRef();
+{const P=C.payment||{};if(P.accountNo){$("#bank").hidden=false;$("#bankName").textContent=[P.bankName,P.accountName].filter(Boolean).join(" · ");$("#bankAcc").textContent="No. akaun: "+P.accountNo}else{const b=document.querySelector("[data-copy=acc]");if(b)b.remove()}}
+document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",async()=>{
+  const t=b.dataset.copy==="ref"?refNow:(C.payment||{}).accountNo||"";const old=b.textContent;
+  try{await navigator.clipboard.writeText(t)}catch(_){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy")}catch(__){}x.remove()}
+  b.textContent="✔ Disalin";setTimeout(()=>{b.textContent=old},1800)}));
 f.date.min=new Date().toISOString().slice(0,10);
 // ===== Kira jarak automatik (OpenStreetMap Nominatim + OSRM) =====
 const info=$("#kmInfo");let originCache=null;
@@ -101,14 +110,14 @@ $("#useLoc").addEventListener("click",e=>{const b=e.target;
     ()=>{b.disabled=false;say("Lokasi tidak dibenarkan. Sila tulis alamat lengkap.",true)},{timeout:12000,maximumAge:60000})});
 
 
-function waMsg(p,t,s,conds){return["*TEMPAHAN BARU - "+C.business+"*","Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
+function waMsg(p,t,s,conds){return["*TEMPAHAN BARU - "+C.business+"*","Rujukan: "+refNow,"Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
   "Jarak: "+f.km.value+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+f.date.value+" "+f.time.value,
   "Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
   "Harga pakej: "+rm(p),outside()?"Caj perjalanan: LUAR KAWASAN (sila maklumkan harga)":"Caj perjalanan: "+rm(t),
   outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*","","Saya kemukakan resit pembayaran di bawah."].join("\n")}
 function finish(fallbackUrl){
-  $("#doneWa").href=fallbackUrl;
-  f.reset();oi.hidden=true;oi.value="";calc();
+  $("#doneWa").href=fallbackUrl;$("#doneRef").textContent=refNow;
+  f.reset();oi.hidden=true;oi.value="";calc();newRef();
   say("Tulis alamat lengkap (jalan, taman, poskod), kemudian tekan Kira jarak. Jarak dikira ikut jalan raya dari Teluk Panglima Garang.");
   const dn=$("#done");dn.hidden=false;dn.scrollIntoView({behavior:"smooth",block:"center"})}
 
@@ -118,7 +127,7 @@ f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err
   {const st=new Date(f.date.value+"T"+(f.time.value||"00:00"));if(isNaN(st)||st<new Date()){err.textContent="Tarikh atau masa sudah berlalu. Sila pilih masa akan datang.";return}}
   const [p,t]=calc(),s=svc(),conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value===OTHER?OTHER+(f.otherText.value?" ("+f.otherText.value.trim()+")":""):x.value).join(", ")||"-";
   const url=wa+"?text="+encodeURIComponent(waMsg(p,t,s,conds)),sb=C.supabase,btn=f.querySelector("button[type=submit]");
-  const fallback=wa+"?text="+encodeURIComponent("Hai, saya ada buat tempahan atas nama "+f.name.value.trim()+" ("+s.name+", "+f.date.value+" "+f.time.value+"). Saya kemukakan resit pembayaran di bawah.");
+  const fallback=wa+"?text="+encodeURIComponent("Hai, saya ada buat tempahan (rujukan "+refNow+") atas nama "+f.name.value.trim()+" ("+s.name+", "+f.date.value+" "+f.time.value+"). Saya kemukakan resit pembayaran di bawah.");
   if(f.website.value){finish(fallback);return}
   // buka tab WhatsApp serta-merta (dalam gerak balas klik) supaya tidak disekat penyemak imbas
   let w=null;try{w=window.open("","_blank")}catch(_){}
@@ -130,10 +139,11 @@ f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err
       try{
         const r=await fetch(sb.url.replace(/\/$/,"")+"/rest/v1/bookings",{method:"POST",
           headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json",Prefer:"return=minimal"},
-          body:JSON.stringify({name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),km:parseFloat(f.km.value)||0,
+          body:JSON.stringify({ref:refNow,name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),km:parseFloat(f.km.value)||0,
           service:s.name+" ("+s.minutes+" min)",booking_date:f.date.value,booking_time:f.time.value,conditions:conds,notes:f.health.value.trim(),
           price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit})});
         if(r.ok)saved=true;else{let code="",msg="";try{const j=await r.json();code=j.code;msg=j.message||""}catch(_){}
+          if(code==="23505"){if(w)w.close();newRef();err.textContent="Rujukan bertindih. Rujukan baharu telah dijana, sila tekan Hantar Tempahan sekali lagi.";return}
           if(code==="PS409"){if(w)w.close();err.textContent="Maaf, masa itu sudah ditempah. Sila pilih masa lain (antara tempahan ada rehat 30 minit).";return}
           if(code==="54000"&&/belum dibayar/.test(msg)){if(w)w.close();err.textContent="Terdapat terlalu banyak tempahan belum dibayar. Sila selesaikan deposit tempahan sedia ada atau hubungi kami melalui WhatsApp.";return}
           if(code==="22023"){if(w)w.close();err.textContent="Maklumat tidak sah. Semak nombor telefon, tarikh dan masa, serta elak memasukkan pautan. Jika masalah berterusan, hubungi kami melalui WhatsApp.";return}}

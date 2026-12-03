@@ -132,3 +132,10 @@ footer p{font-size:1.05rem}
 #kmInfo{margin:0}#kmInfo.err{color:var(--red);font-weight:700}
 .btn:disabled{opacity:.6;cursor:wait}
 .done{background:#e8f5e9;border:2px solid var(--g2);border-radius:12px;padding:12px;color:var(--g)}.done p{margin:6px 0 0;color:var(--ink)}
+
+.refbox{background:#f6f1e0;border-radius:12px;padding:10px;margin:10px 0}
+.refbox span{display:block;font-size:.9rem}
+.refbox b{display:block;font-size:1.7rem;letter-spacing:2px;color:var(--g);margin:4px 0}
+.bank{margin:8px 0}.bank p{margin:3px 0}
+.copy{margin:6px auto;display:inline-block}
+.pay .qr{max-width:340px;width:100%}
