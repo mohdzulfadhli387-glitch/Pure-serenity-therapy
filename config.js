@@ -11,9 +11,9 @@ const CONFIG = {
   originLatLon: null,                // [lat, lon] jika mahu titik tepat, contohnya [2.9, 101.5]
   mapboxToken: "pk.eyJ1IjoienVsZmFkaGxpMzg3IiwiYSI6ImNtd2VsdmttaDBndDAyem9tdzl1b2JjdjYifQ.Gty4_Er_CbBuaZ9NOfFGcg", // token AWAM (pk.) sahaja; hadkan URL di akaun Mapbox
   roadFactor: 1.3,                   // anggaran jika perkhidmatan laluan tidak tersedia
-  // Caj perjalanan ikut km dari lokasi asal. UBAH ikut kadar sebenar.
+  // Caj perjalanan ikut km dari lokasi asal. 0-freeKm = percuma; selepas itu perKm x (km - freeKm), dibundarkan ke atas. UBAH ikut kadar sebenar.
   // coverKm = had kawasan liputan; di luar had, harga berbeza dan dimaklumkan melalui WhatsApp.
-  travel: { perKm: 1.0, freeKm: 5, minCharge: 5, coverKm: 25 },
+  travel: { perKm: 1.0, freeKm: 5, minCharge: 1, coverKm: 25 },
   services: [
     { id: "p1", name: "Pakej 1: Santai Murni", minutes: 60, price: 70, popular: false, icon: "🌿",
       points: ["Urutan tradisional", "Sesuai untuk menghilangkan lenguh harian"] },
