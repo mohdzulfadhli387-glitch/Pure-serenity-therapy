@@ -17,3 +17,12 @@ from public.bookings
 order by created_at desc;
 
 revoke all on public.tempahan_ringkas from anon, authenticated;
+
+-- ===== Kebenaran diketatkan (selepas admin ditambah) =====
+-- anon hanya INSERT; authenticated hanya SELECT/UPDATE/DELETE (dikawal RLS is_admin()).
+revoke all on public.bookings from anon, authenticated;
+grant insert on public.bookings to anon;
+grant select, update, delete on public.bookings to authenticated;
+revoke all on public.tempahan_ringkas from anon, authenticated;
+revoke all on public.admin_users from anon, authenticated;
+alter table public.bookings force row level security;
