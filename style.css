@@ -131,3 +131,4 @@ footer p{font-size:1.05rem}
 .btn.ghost{background:#fff;color:var(--g);border:2px solid var(--g)}
 #kmInfo{margin:0}#kmInfo.err{color:var(--red);font-weight:700}
 .btn:disabled{opacity:.6;cursor:wait}
+.done{background:#e8f5e9;border:2px solid var(--g2);border-radius:12px;padding:12px;color:var(--g)}.done p{margin:6px 0 0;color:var(--ink)}

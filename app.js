@@ -114,5 +114,8 @@ f.addEventListener("submit",e=>{e.preventDefault();const err=$("#err");err.textC
     service:s.name+" ("+s.minutes+" min)",booking_date:f.date.value,booking_time:f.time.value,conditions:conds,notes:f.health.value.trim(),
     price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit})}).catch(()=>{})}catch(_){}}
   window.open(wa+"?text="+encodeURIComponent(msg),"_blank","noopener");
+  // padam maklumat dalam borang selepas dihantar (termasuk sejarah kesihatan)
+  f.reset();oi.hidden=true;oi.value="";calc();say("Tulis alamat lengkap (jalan, taman, poskod), kemudian tekan Kira jarak. Jarak dikira ikut jalan raya dari Teluk Panglima Garang.");
+  const dn=$("#done");dn.hidden=false;dn.scrollIntoView({behavior:"smooth",block:"center"});
 });
 })();
