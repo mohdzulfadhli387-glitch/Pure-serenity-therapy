@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin | Pure Serenity Therapy</title>
+<link rel="stylesheet" href="style.css?v=20261210">
+<link rel="stylesheet" href="admin.css?v=20261210">
+</head>
+<body class="adm">
+<header class="adm-top">
+  <b>🪷 Pure Serenity Therapy · Admin</b>
+  <button id="logout" class="lnk" hidden>Log keluar</button>
+</header>
+
+<section id="loginBox" class="adm-card">
+  <h2>Log masuk</h2>
+  <form id="loginForm">
+    <label>Emel<input type="email" name="email" required autocomplete="username"></label>
+    <label>Kata laluan<input type="password" name="password" required autocomplete="current-password"></label>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn gold" type="submit">Log masuk</button>
+  </form>
+</section>
+
+<section id="app" hidden>
+  <div class="adm-tools">
+    <select id="fStatus"><option value="">Semua status</option></select>
+    <input id="fSearch" type="search" placeholder="Cari nama / telefon">
+    <button id="reload" class="btn gold">Muat semula</button>
+  </div>
+  <div id="stats" class="stats"></div>
+  <p class="err" id="appErr" role="alert"></p>
+  <div id="list"></div>
+</section>
+
+<script src="lib/supabase.js"></script>
+<script src="config.js?v=20261210"></script>
+<script src="admin.js?v=20261210"></script>
+</body>
+</html>
