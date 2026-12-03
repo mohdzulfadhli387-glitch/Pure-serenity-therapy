@@ -133,7 +133,8 @@ f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err
           service:s.name+" ("+s.minutes+" min)",booking_date:f.date.value,booking_time:f.time.value,conditions:conds,notes:f.health.value.trim(),
           price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit})});
         if(r.ok)saved=true;else{let code="";try{code=(await r.json()).code}catch(_){}
-          if(code==="22023"){if(w)w.close();err.textContent="Maklumat tidak sah. Semak nombor telefon dan elak memasukkan pautan.";return}}
+          if(code==="PS409"){if(w)w.close();err.textContent="Maaf, masa itu sudah ditempah. Sila pilih masa lain (antara tempahan ada rehat 30 minit).";return}
+          if(code==="22023"){if(w)w.close();err.textContent="Maklumat tidak sah. Semak nombor telefon, tarikh dan masa, serta elak memasukkan pautan. Jika masalah berterusan, hubungi kami melalui WhatsApp.";return}}
       }catch(_){}
     }
     // WhatsApp sentiasa dibuka: jika sistem gagal, tempahan tetap sampai melalui WhatsApp
