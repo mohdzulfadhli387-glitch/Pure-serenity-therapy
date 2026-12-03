@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pure Serenity Therapy | Urutan Tradisional ke Rumah Anda</title>
 <meta name="description" content="Urutan tradisional terus ke rumah anda. Tempah melalui WhatsApp.">
-<link rel="stylesheet" href="style.css?v=20261207">
+<link rel="stylesheet" href="style.css?v=20261208">
 </head>
 <body>
 <header class="hero">
@@ -46,7 +46,7 @@
     <label>Nama penuh<input name="name" required autocomplete="name"></label>
     <label>No. telefon<input name="phone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="01X-XXXXXXX"></label>
     <label>Alamat lengkap<textarea name="address" rows="2" required></textarea></label>
-    <label>Jarak dari lokasi Ana (km)<input name="km" type="number" min="0" step="0.1" value="0" required></label>
+    <label>Jarak dari Teluk Panglima Garang (km)<input name="km" type="number" min="0" step="0.1" value="0" required></label>
     <label>Pakej<select name="service" id="serviceSelect" required></select></label>
     <div class="row">
       <label>Tarikh<input name="date" type="date" required></label>
@@ -55,26 +55,29 @@
     <fieldset>
       <legend>Sejarah kesihatan</legend>
       <div id="conditions" class="checks"></div>
-      <label>Catatan kesihatan lain / alahan / kecederaan<textarea name="health" rows="3"></textarea></label>
+      <label>Catatan kesihatan lain, alahan atau kecederaan<textarea name="health" rows="3"></textarea></label>
     </fieldset>
     <div class="summary" aria-live="polite">
       <div>Harga pakej: <b id="sPrice">RM0</b></div>
       <div>Caj perjalanan: <b id="sTravel">RM0</b></div>
       <div class="total">Jumlah: <b id="sTotal">RM0</b></div>
-      <div class="dep">Deposit tempahan (bayar sekarang): <b id="sDeposit">RM30</b></div>
-      <div class="bal">Baki dibayar kepada Ana selepas urutan: <b id="sBalance">RM0</b></div>
+      <div class="dep">Deposit tempahan (dibayar sekarang): <b id="sDeposit">RM30</b></div>
+      <div class="bal">Baki dibayar selepas sesi urutan: <b id="sBalance">RM0</b></div>
     </div>
     <div class="pay">
       <h3>Bayaran Deposit RM30 (QR)</h3>
-      <p>Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional. Ia sebagai jaminan jika pelanggan tidak jadi urut, supaya Ana boleh melayan pelanggan seterusnya. Deposit ditolak daripada jumlah bayaran jika urutan diteruskan. Jika pelanggan membatalkan tanpa memaklumkan awal, deposit tidak dikembalikan.</p>
-      <img src="images/duitnow-qr.jpg?v=20261207" alt="Malaysia National QR untuk bayaran deposit" class="qr">
-      <p class="small">Imbas dengan aplikasi bank atau e-wallet anda. Kemudian hantar bukti pembayaran melalui WhatsApp.</p>
+      <p>Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional.</p>
+      <p>Deposit akan ditolak daripada jumlah bayaran jika pelanggan meneruskan sesi urutan.</p>
+      <p>Jika pelanggan membatalkan tanpa memaklumkan lebih awal, deposit tidak dikembalikan.</p>
+      <img src="images/duitnow-qr.jpg?v=20261208" alt="Malaysia National QR untuk bayaran deposit" class="qr">
+      <a class="btn gold dl" href="images/duitnow-qr.jpg" download="QR-Pure-Serenity-Therapy.jpg">⬇ Muat turun QR</a>
+      <p class="small">Guna telefon yang sama? Tekan Muat turun QR, kemudian muat naik gambar itu dalam aplikasi bank atau e-wallet anda. Jika menggunakan telefon lain, imbas terus QR di atas. Selepas membayar, hantar bukti pembayaran melalui WhatsApp.</p>
     </div>
     <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label class="consent"><input type="checkbox" name="consent" required> Saya bersetuju maklumat ini dihantar kepada Pure Serenity Therapy melalui WhatsApp dan direkodkan sebagai tempahan.</label>
+    <label class="consent"><input type="checkbox" name="consent" required> Saya bersetuju maklumat ini dihantar kepada Pure Serenity Therapy melalui WhatsApp dan direkodkan untuk tempahan saya.</label>
     <p class="err" id="err" role="alert"></p>
     <button class="btn gold" type="submit">Hantar Tempahan melalui WhatsApp</button>
-    <p class="small">Maklumat tempahan dihantar kepada Pure Serenity Therapy untuk direkodkan, dan dimasukkan ke dalam mesej WhatsApp. Ia tidak dikongsi dengan pihak lain.</p>
+    <p class="small">Maklumat anda disimpan sebagai rekod tempahan dan dimasukkan ke dalam mesej WhatsApp. Ia tidak dikongsi dengan pihak lain.</p>
   </form>
 </section>
 
@@ -91,7 +94,7 @@
 
 <section class="contact">
   <h2>Hubungi Ana</h2>
-  <p>Tak guna WhatsApp? Anda boleh telefon terus.</p>
+  <p>Tidak menggunakan WhatsApp? Anda boleh telefon terus.</p>
   <a class="bignum" id="telLink" href="#"><span id="telNum"></span></a>
   <div class="cbtns">
     <a class="btn gold" id="telBtn" href="#">📞 Telefon Sekarang</a>
@@ -100,10 +103,10 @@
 </section>
 <a class="wa" id="waFloat" target="_blank" rel="noopener">💬 WhatsApp: <span id="waNum"></span></a>
 <footer>
-  <p>Slot terhad setiap hari, tempah awal untuk elak kekecewaan!</p>
+  <p>Slot terhad setiap hari. Tempah awal untuk mengelakkan kekecewaan.</p>
   <p>&copy; <span id="yr"></span> Pure Serenity Therapy. Hak cipta terpelihara.</p>
 </footer>
-<script src="config.js?v=20261207"></script>
-<script src="app.js?v=20261207"></script>
+<script src="config.js?v=20261208"></script>
+<script src="app.js?v=20261208"></script>
 </body>
 </html>

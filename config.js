@@ -7,7 +7,7 @@ const CONFIG = {
   sheetUrl: "",                     // URL Web App Google Apps Script (lihat docs/SETUP-SHEETS.md); kosong = tidak simpan
   supabase: { url: "https://qrftnqmxclkhqossmtxs.supabase.co", anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFyZnRucW14Y2xraHFvc3NtdHhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDA3MzUsImV4cCI6MjExMTgxNjczNX0.f8KybnCA1NfV480iHPrqdpbLtUDoF8kkvq48zN7ZQCI" }, // lihat docs/SETUP-SUPABASE.md; kosong = tidak simpan
   deposit: 30,                      // RM, jaminan tempahan
-  origin: "Telok Panglima Garang",
+  origin: "Teluk Panglima Garang",
   // Caj perjalanan ikut km dari lokasi asal. UBAH ikut kadar sebenar.
   // coverKm = had kawasan liputan; di luar had, harga berbeza dan dimaklumkan melalui WhatsApp.
   travel: { perKm: 1.0, freeKm: 5, minCharge: 5, coverKm: 25 },
@@ -20,14 +20,14 @@ const CONFIG = {
       points: ["Urutan penuh", "Urut Tradisional + Totok Wajah + Sengkak Perut"] }
   ],
   faq: [
-    ["Apa yang Ana bawa?", "Kami bawa alas urut, tuala dan minyak. Anda cuma sediakan ruang yang selesa."],
-    ["Adakah harga termasuk caj perjalanan?", "Tidak. Caj perjalanan dikira berdasarkan jarak (km) dari Telok Panglima Garang dan dipaparkan dalam borang tempahan."],
-    ["Bagaimana untuk menempah?", "Isi borang tempahan, kemudian tekan hantar. Anda akan dibawa ke WhatsApp dengan maklumat tempahan sedia terisi."],
-    ["Kawasan mana yang dilitupi?", "Kami melitupi Telok Panglima Garang dan kawasan sekitarnya. Di luar kawasan, caj perjalanan berbeza dan akan dimaklumkan melalui WhatsApp."],
-    ["Adakah slot terhad?", "Ya, slot terhad setiap hari. Tempah awal untuk elak kecewa."],
-    ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda, contohnya jika ada darah tinggi, hamil, atau kecederaan."],
-    ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 ialah jaminan tempahan. Jika pelanggan tidak jadi urut, Ana boleh melayan pelanggan seterusnya. Deposit ditolak daripada jumlah bayaran jika urutan diteruskan, dan tidak dikembalikan jika pelanggan membatalkan tanpa memaklumkan awal. Bayar melalui QR dalam borang tempahan dan hantar bukti melalui WhatsApp."],
-    ["Bagaimana pembayaran dibuat?", "Deposit RM30 dibayar melalui QR semasa tempahan. Baki dan kaedah bayaran selebihnya disahkan melalui WhatsApp."]
+    ["Apa yang Ana bawa?", "Kami bawa alas urut, tuala dan minyak sendiri. Anda hanya perlu menyediakan ruang yang selesa."],
+    ["Adakah harga termasuk caj perjalanan?", "Tidak. Caj perjalanan dikira berdasarkan jarak (km) dari Teluk Panglima Garang. Anda boleh melihat jumlahnya terus dalam borang tempahan."],
+    ["Bagaimana untuk menempah?", "Isi borang tempahan dan tekan Hantar. WhatsApp akan terbuka dengan maklumat tempahan anda sudah tersedia. Anda hanya perlu menekan hantar."],
+    ["Kawasan mana yang dilitupi?", "Kami melitupi Teluk Panglima Garang dan kawasan sekitarnya. Jika anda berada di luar kawasan, caj perjalanan akan berbeza dan akan dimaklumkan melalui WhatsApp."],
+    ["Adakah slot terhad?", "Ya, slot terhad setiap hari. Tempah awal untuk mengelakkan kekecewaan."],
+    ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda, contohnya jika anda mempunyai darah tinggi, sedang hamil atau mengalami kecederaan."],
+    ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional. Deposit akan ditolak daripada jumlah bayaran jika anda meneruskan sesi urutan. Jika anda membatalkan tanpa memaklumkan lebih awal, deposit tidak dikembalikan."],
+    ["Bagaimana pembayaran dibuat?", "Deposit RM30 dibayar melalui QR semasa anda menempah, kemudian hantar bukti pembayaran melalui WhatsApp. Baki dibayar selepas sesi urutan, dan kaedah bayarannya akan disahkan melalui WhatsApp."]
   ],
     // Ulasan pelanggan (nama dipendekkan untuk privasi).
   reviews: [
