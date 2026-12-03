@@ -115,6 +115,7 @@ function finish(fallbackUrl){
 f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err.textContent="";$("#done").hidden=true;
   if(!f.checkValidity()){err.textContent="Sila lengkapkan semua ruangan wajib.";f.reportValidity();return}
   if(!/^(\+?60|0)1\d{8,9}$/.test(f.phone.value.replace(/[\s-]/g,""))){err.textContent="No. telefon tidak sah.";return}
+  {const st=new Date(f.date.value+"T"+(f.time.value||"00:00"));if(isNaN(st)||st<new Date()){err.textContent="Tarikh atau masa sudah berlalu. Sila pilih masa akan datang.";return}}
   const [p,t]=calc(),s=svc(),conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value===OTHER?OTHER+(f.otherText.value?" ("+f.otherText.value.trim()+")":""):x.value).join(", ")||"-";
   const url=wa+"?text="+encodeURIComponent(waMsg(p,t,s,conds)),sb=C.supabase,btn=f.querySelector("button[type=submit]");
   const fallback=wa+"?text="+encodeURIComponent("Hai, saya ada buat tempahan atas nama "+f.name.value.trim()+" ("+s.name+", "+f.date.value+" "+f.time.value+"). Saya kemukakan resit pembayaran di bawah.");
@@ -132,8 +133,9 @@ f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err
           body:JSON.stringify({name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),km:parseFloat(f.km.value)||0,
           service:s.name+" ("+s.minutes+" min)",booking_date:f.date.value,booking_time:f.time.value,conditions:conds,notes:f.health.value.trim(),
           price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit})});
-        if(r.ok)saved=true;else{let code="";try{code=(await r.json()).code}catch(_){}
+        if(r.ok)saved=true;else{let code="",msg="";try{const j=await r.json();code=j.code;msg=j.message||""}catch(_){}
           if(code==="PS409"){if(w)w.close();err.textContent="Maaf, masa itu sudah ditempah. Sila pilih masa lain (antara tempahan ada rehat 30 minit).";return}
+          if(code==="54000"&&/belum dibayar/.test(msg)){if(w)w.close();err.textContent="Terdapat terlalu banyak tempahan belum dibayar. Sila selesaikan deposit tempahan sedia ada atau hubungi kami melalui WhatsApp.";return}
           if(code==="22023"){if(w)w.close();err.textContent="Maklumat tidak sah. Semak nombor telefon, tarikh dan masa, serta elak memasukkan pautan. Jika masalah berterusan, hubungi kami melalui WhatsApp.";return}}
       }catch(_){}
     }

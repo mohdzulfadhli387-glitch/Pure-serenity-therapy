@@ -39,6 +39,14 @@ begin
   end if;
 
   -- harga mesti sepadan dengan pakej
+  -- had tempahan belum bayar bagi satu nombor (elak memonopoli slot)
+  if (select count(*) from public.bookings
+        where phone = new.phone and status = 'Menunggu deposit'
+          and created_at > now() - interval '3 hours'
+          and start_at > (now() at time zone 'Asia/Kuala_Lumpur')) >= 2 then
+    raise exception 'terlalu banyak tempahan belum dibayar' using errcode = '54000';
+  end if;
+
   m := substring(coalesce(new.service,'') from '\((\d+) min\)')::int;
   exp_price := case m when 60 then 70 when 90 then 120 when 120 then 150 end;
   if exp_price is null or new.price is distinct from exp_price or new.deposit is distinct from 30 then
@@ -73,6 +81,7 @@ begin
   perform pg_advisory_xact_lock(7770001);
   if exists (select 1 from public.bookings
              where status <> 'Dibatalkan' and start_at is not null
+               and (status <> 'Menunggu deposit' or created_at > now() - interval '3 hours')
                and start_at < new.end_at + buffer and end_at + buffer > new.start_at) then
     raise exception 'slot sudah ditempah' using errcode = 'PS409';
   end if;
@@ -80,3 +89,5 @@ begin
   return new;
 end $$;
 revoke all on function public.guard_booking_insert() from public, anon, authenticated;
+
+-- Tempahan 'Menunggu deposit' yang melebihi 3 jam tidak lagi menghalang slot (ruang dibuka semula untuk pelanggan lain).
