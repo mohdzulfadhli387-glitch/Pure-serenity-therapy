@@ -5,7 +5,7 @@ const CONFIG = {
   displayPhone: "016-369 6370",
   phoneTel: "+60163696370",
   sheetUrl: "",                     // URL Web App Google Apps Script (lihat docs/SETUP-SHEETS.md); kosong = tidak simpan
-  supabase: { url: "", anonKey: "" }, // lihat docs/SETUP-SUPABASE.md; kosong = tidak simpan
+  supabase: { url: "https://qrftnqmxclkhqossmtxs.supabase.co", anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFyZnRucW14Y2xraHFvc3NtdHhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDA3MzUsImV4cCI6MjExMTgxNjczNX0.f8KybnCA1NfV480iHPrqdpbLtUDoF8kkvq48zN7ZQCI" }, // lihat docs/SETUP-SUPABASE.md; kosong = tidak simpan
   deposit: 30,                      // RM, jaminan tempahan
   origin: "Telok Panglima Garang",
   // Caj perjalanan ikut km dari lokasi asal. UBAH ikut kadar sebenar.
