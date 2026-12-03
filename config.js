@@ -10,6 +10,7 @@ const CONFIG = {
   origin: "Teluk Panglima Garang",
   originQuery: "Teluk Panglima Garang, Kuala Langat, Selangor, Malaysia", // titik mula pengiraan jarak
   originLatLon: null,                // [lat, lon] jika mahu titik tepat, contohnya [2.9, 101.5]
+  mapboxToken: "",   // letak token AWAL Mapbox (pk.) di sini jika mahu guna Mapbox; kosong = guna OpenStreetMap
   roadFactor: 1.3,                   // anggaran jika perkhidmatan laluan tidak tersedia
   // Caj perjalanan ikut km dari lokasi asal. UBAH ikut kadar sebenar.
   // coverKm = had kawasan liputan; di luar had, harga berbeza dan dimaklumkan melalui WhatsApp.

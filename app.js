@@ -53,7 +53,15 @@ const info=$("#kmInfo");let originCache=null;
 const say=(t,bad)=>{info.textContent=t;info.classList.toggle("err",!!bad)};
 async function getJSON(url){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
   try{const r=await fetch(url,{signal:ac.signal,headers:{Accept:"application/json"}});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
-async function geocode(q){const j=await getJSON("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my&q="+encodeURIComponent(q));
+async function geocode(q){
+  const tk=C.mapboxToken;
+  if(tk){try{
+    const o=C.originLatLon||originCache;const prox=o?"&proximity="+o[1]+","+o[0]:"";
+    const j=await getJSON("https://api.mapbox.com/search/geocode/v6/forward?q="+encodeURIComponent(q)+"&country=my&limit=1&language=ms"+prox+"&access_token="+encodeURIComponent(tk));
+    const g=j.features&&j.features[0]&&j.features[0].geometry&&j.features[0].geometry.coordinates;
+    if(g)return [g[1],g[0]];return null;
+  }catch(_){/* guna OpenStreetMap sebagai sandaran */}}
+  const j=await getJSON("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my&q="+encodeURIComponent(q));
   if(!j.length)return null;return [parseFloat(j[0].lat),parseFloat(j[0].lon)]}
 async function getOrigin(){if(originCache)return originCache;
   if(C.originLatLon){originCache=C.originLatLon;return originCache}
@@ -61,7 +69,11 @@ async function getOrigin(){if(originCache)return originCache;
 function haversine(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b[0]-a[0]),dLo=r(b[1]-a[1]);
   const h=Math.sin(dLa/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 async function roadKm(a,b){
-  try{const j=await getJSON("https://router.project-osrm.org/route/v1/driving/"+a[1]+","+a[0]+";"+b[1]+","+b[0]+"?overview=false");
+  const coords=a[1]+","+a[0]+";"+b[1]+","+b[0];
+  if(C.mapboxToken){try{
+    const j=await getJSON("https://api.mapbox.com/directions/v5/mapbox/driving/"+coords+"?overview=false&access_token="+encodeURIComponent(C.mapboxToken));
+    if(j.routes&&j.routes[0])return {km:j.routes[0].distance/1000,exact:true}}catch(_){}}
+  try{const j=await getJSON("https://router.project-osrm.org/route/v1/driving/"+coords+"?overview=false");
     if(j.routes&&j.routes[0])return {km:j.routes[0].distance/1000,exact:true}}catch(_){}
   return {km:haversine(a,b)*(C.roadFactor||1.3),exact:false}}
 async function applyDest(dest){
