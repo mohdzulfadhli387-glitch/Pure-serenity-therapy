@@ -47,6 +47,8 @@ function calc(){const p=svc().price,t=travel(),o=outside();
   $("#sTravel").textContent=o?"Luar kawasan (dimaklumkan melalui WhatsApp)":rm(t);
   $("#sTotal").textContent=o?rm(p)+" + caj perjalanan":rm(p+t);$("#sDeposit").textContent=rm(C.deposit);$("#sBalance").textContent=o?rm(Math.max(0,p-C.deposit))+" + caj perjalanan":rm(Math.max(0,p+t-C.deposit));return [p,t]}
 f.addEventListener("input",calc);calc();
+{const so=$("#social"),L={facebook:"Facebook",instagram:"Instagram",tiktok:"TikTok"};
+ Object.keys(L).forEach(k=>{const u=C.social&&C.social[k];if(u&&/^https:\/\//.test(u)){const a=document.createElement("a");a.className="flink";a.href=u;a.target="_blank";a.rel="noopener";a.textContent=L[k];if(so.childNodes.length)so.append(" · ");so.append(a)}})}
 f.date.min=new Date().toISOString().slice(0,10);
 // ===== Kira jarak automatik (OpenStreetMap Nominatim + OSRM) =====
 const info=$("#kmInfo");let originCache=null;

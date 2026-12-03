@@ -13,6 +13,8 @@ const CONFIG = {
   roadFactor: 1.3,                   // anggaran jika perkhidmatan laluan tidak tersedia
   // Caj perjalanan ikut km dari lokasi asal. 0-freeKm = percuma; selepas itu perKm x (km - freeKm), dibundarkan ke atas. UBAH ikut kadar sebenar.
   // coverKm = had kawasan liputan; di luar had, harga berbeza dan dimaklumkan melalui WhatsApp.
+  // Pautan sosial: isi URL penuh untuk memaparkannya di bahagian bawah laman. Kosong = tidak dipaparkan.
+  social: { facebook: "", instagram: "", tiktok: "" },
   travel: { perKm: 1.0, freeKm: 5, minCharge: 1, coverKm: 25 },
   services: [
     { id: "p1", name: "Pakej 1: Santai Murni", minutes: 60, price: 70, popular: false, icon: "🌿",
