@@ -1,21 +1,38 @@
 # Pure Serenity Therapy
 
 ## Projek
-Landing page untuk Pure Serenity Therapy. Dideploy automatik ke Vercel setiap kali ada push ke `main`.
+Laman tempahan urutan tradisional ke rumah (Teluk Panglima Garang, Selangor). HTML, CSS dan JavaScript biasa, tanpa framework dan tanpa langkah build. Backend ialah Supabase. Dideploy automatik ke Vercel setiap kali ada push ke `main`.
 
 ## Peraturan agen
 - Commit dan push terus ke `main`. Jangan buat branch atau PR.
-- Jalankan `npm run build` sebelum push. Kalau gagal, betulkan dulu, jangan push kod yang rosak.
-- Jangan commit rahsia (.env, kunci API).
+- Tiada `npm run build`. Sebelum push, semak fail yang diubah dengan membukanya (cth. `python3 -m http.server`) dan pastikan tiada ralat. Kalau rosak, betulkan dulu.
+- Jangan commit rahsia (.env, kunci rahsia, service role key). Kunci anon Supabase dan token Mapbox `pk.` dalam `config.js` memang awam, itu dibenarkan.
 - Jangan tambah GitHub Actions atau workflow.
-- Kalau arahan kurang jelas, pilih pilihan yang paling munasabah dan teruskan. Nyatakan andaian dalam mesej commit. Jangan berhenti untuk bertanya.
+- Jangan tambah dependency atau framework baharu tanpa sebab.
+- Kalau arahan kurang jelas, pilih pilihan yang paling munasabah dan teruskan. Nyatakan andaian dalam mesej commit.
 
-## Arahan
-- Install: `npm install`
-- Dev: `npm run dev`
-- Build: `npm run build`
+## Struktur
+- `index.html`, `dasar.html`: laman pelanggan dan dasar privasi
+- `style.css`: gaya laman pelanggan
+- `config.js`: tetapan (WhatsApp, pakej, harga, deposit, caj perjalanan, FAQ, Supabase, Mapbox)
+- `app.js`: logik borang tempahan lama
+- `engine.js`: enjin tempahan pintar (M02), aktif hanya jika pelayan melaporkan `enabled=true`
+- `admin.html`, `admin.css`, `admin.js`, `admin-m02.js`: halaman admin (log masuk Supabase Auth)
+- `lib/supabase.js`: supabase-js 2.58.0 (salinan setempat, jangan edit)
+- `supabase/functions`: Edge Functions
+- `docs/`: panduan persediaan dan SQL (`supabase.sql`, `supabase-validate.sql`, `supabase-extra.sql`, `SETUP-SUPABASE.md`, `SETUP-SHEETS.md`)
+
+## Peraturan perniagaan
+- Pakej: Santai Murni RM70 (60 min), Warisan Sebenar RM120 (90 min, popular), Serenity Premium RM150 (120 min).
+- Deposit RM30 setiap tempahan.
+- Caj perjalanan: 5 km pertama percuma, selepas itu RM1 setiap km (dibundar ke atas). Had kawasan 25 km.
+- Tempahan "Menunggu deposit" luput selepas 3 jam. Maksimum 2 tempahan belum bayar bagi satu nombor telefon.
+- Harga, deposit dan formula caj juga disahkan di pangkalan data. Jika ubah di `config.js`, ubah juga fungsi `guard_booking_insert` (lihat `docs/supabase-validate.sql`).
+
+## Data peribadi
+Tempahan mengandungi nama, telefon, alamat dan nota pelanggan. Ini data peribadi di bawah PDPA. Jangan log, salin atau commit data sebenar pelanggan.
 
 ## Gaya
-- Next.js (App Router) + Tailwind CSS.
+- Bahasa paparan: Bahasa Melayu.
 - Reka bentuk responsif, mesra telefon.
-- Komit ringkas dan deskriptif. Elak dependency baharu tanpa sebab.
+- Komit ringkas dan deskriptif.
