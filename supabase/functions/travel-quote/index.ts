@@ -4,15 +4,21 @@
 // - Tidak memulangkan koordinat asal atau laluan. Gagal = tiada sebut harga (fail-closed).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const SITE = "https://mohdzulfadhli387-glitch.github.io";
-const cors = {
-  "Access-Control-Allow-Origin": SITE,
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Vary": "Origin",
-};
-const json = (o: unknown, s = 200) =>
-  new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://mohdzulfadhli387-glitch.github.io")
+  .split(",")
+  .map((s) => s.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+function corsFor(req: Request): Record<string, string> {
+  const origin = (req.headers.get("origin") ?? "").replace(/\/$/, "");
+  const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
 
 async function sha256(s: string): Promise<string> {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -32,6 +38,10 @@ async function getJSON(url: string) {
 const inMY = (lat: number, lon: number) => lat > 0.8 && lat < 7.6 && lon > 98.9 && lon < 119.5;
 
 Deno.serve(async (req) => {
+  const cors = corsFor(req);
+  const json = (o: unknown, s = 200) =>
+    new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405);
   let body: Record<string, unknown>;
