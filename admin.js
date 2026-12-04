@@ -169,4 +169,5 @@ function render(){
     list.appendChild(c)});
 }
 show();
+window.PS_ADMIN_READY=1;
 })();
