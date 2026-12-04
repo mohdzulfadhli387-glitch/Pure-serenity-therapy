@@ -16,10 +16,15 @@
 -- ===== 1. Jadual admin_users =====
 create table if not exists public.admin_users (
   user_id    uuid primary key references auth.users (id) on delete cascade,
-  email      text not null,
+  email      text,
   note       text check (char_length(note) <= 200),
   created_at timestamptz not null default now()
 );
+
+-- Jika jadual sudah wujud daripada versi lama (user_id + created_at sahaja),
+-- tambah lajur rujukan tanpa menyentuh baris sedia ada.
+alter table public.admin_users add column if not exists email text;
+alter table public.admin_users add column if not exists note text;
 
 comment on table public.admin_users is
   'Akaun Supabase Auth yang dibenarkan mengakses halaman admin. Urus melalui SQL Editor sahaja.';
@@ -31,6 +36,12 @@ alter table public.admin_users no force row level security;
 revoke all on public.admin_users from public, anon, authenticated;
 
 create index if not exists admin_users_email_idx on public.admin_users (lower(email));
+
+-- Isi emel untuk baris lama daripada auth.users (rujukan sahaja, boleh diabaikan).
+update public.admin_users a
+   set email = u.email
+  from auth.users u
+ where u.id = a.user_id and a.email is null;
 
 -- ===== 2. Fungsi is_admin() =====
 create or replace function public.is_admin() returns boolean
@@ -47,6 +58,9 @@ grant execute on function public.is_admin() to anon, authenticated;
 select to_regprocedure('public.is_admin()') is not null as is_admin_wujud,
        to_regclass('public.admin_users') is not null as admin_users_wujud,
        (select count(*) from public.admin_users) as bilangan_admin;
+
+select a.user_id, coalesce(a.email, u.email) as emel, a.created_at
+from public.admin_users a left join auth.users u on u.id = a.user_id;
 
 -- ===== 4. Tambah admin (jalankan sekali sahaja, tukar emel) =====
 -- Emel mesti sudah mendaftar dalam Supabase Auth terlebih dahulu.
