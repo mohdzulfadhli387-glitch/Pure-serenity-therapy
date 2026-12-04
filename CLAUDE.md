@@ -1,7 +1,9 @@
 # Pure Serenity Therapy
 
 ## Projek
-Laman tempahan urutan tradisional ke rumah (Teluk Panglima Garang, Selangor). HTML, CSS dan JavaScript biasa, tanpa framework dan tanpa langkah build. Backend ialah Supabase. Dideploy automatik ke Vercel setiap kali ada push ke `main`.
+Laman tempahan urutan tradisional ke rumah (Teluk Panglima Garang, Selangor). HTML, CSS dan JavaScript biasa, tanpa framework dan tanpa langkah build. Backend ialah Supabase.
+
+Laman awam yang pelanggan buka: https://mohdzulfadhli387-glitch.github.io/Pure-serenity-therapy/ — GitHub Pages, dibina automatik daripada `main` setiap kali push (ambil masa ~1 minit). Ada juga projek Vercel dalam akaun (`az-family-legacy`), tetapi laman awam bukan di sana; jangan andaikan perubahan hanya sampai melalui Vercel.
 
 ## Peraturan agen
 - Commit dan push terus ke `main`. Jangan buat branch atau PR.
