@@ -59,6 +59,13 @@ Deno.serve(async (req) => {
   const { data: origin, error: oe } = await sb.rpc("get_origin_for_quote");
   if (oe || !origin || origin.lat == null) return json({ ok: false, code: "not_configured" }, 503);
 
+  // Semak bajet SEBELUM memanggil Mapbox. Setiap panggilan Mapbox berbayar,
+  // jadi had kadar mesti dipakai dahulu, bukan selepas rangkaian dipanggil.
+  const ip = (req.headers.get("x-forwarded-for") || "?").split(",")[0].trim();
+  const ipHash = await sha256(ip + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").slice(-16));
+  const { data: allowed } = await sb.rpc("claim_quote_slot", { p_ip_hash: ipHash });
+  if (allowed !== true) return json({ ok: false, code: "rate_limited" }, 429);
+
   try {
     let dLat = gLat, dLon = gLon;
     if (!useGps) {
@@ -82,8 +89,6 @@ Deno.serve(async (req) => {
     if (!route) return json({ ok: false, code: "no_route" });
 
     const norm = address.toLowerCase().replace(/\s+/g, " ").trim();
-    const ip = (req.headers.get("x-forwarded-for") || "?").split(",")[0].trim();
-    const ipHash = await sha256(ip + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").slice(-16));
     const { data, error } = await sb.rpc("record_travel_quote", {
       p_address_hash: await sha256(norm),
       p_lat: dLat, p_lon: dLon,
