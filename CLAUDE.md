@@ -9,6 +9,7 @@ Laman tempahan urutan tradisional ke rumah (Teluk Panglima Garang, Selangor). HT
 - Jangan commit rahsia (.env, kunci rahsia, service role key). Kunci anon Supabase dan token Mapbox `pk.` dalam `config.js` memang awam, itu dibenarkan.
 - Jangan tambah GitHub Actions atau workflow.
 - Jangan tambah dependency atau framework baharu tanpa sebab.
+- **Jangan padam tempahan.** Tiada hak DELETE pada `public.bookings` dan butang "Padam" sudah ditukar kepada "Batal". Pembatalan mesti melalui `public.admin_cancel()`. `TRUNCATE` disekat oleh trigger pada `bookings` dan `booking_events`.
 - Kalau arahan kurang jelas, pilih pilihan yang paling munasabah dan teruskan. Nyatakan andaian dalam mesej commit.
 
 ## Struktur

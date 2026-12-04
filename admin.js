@@ -68,12 +68,28 @@ function render(){
       const {error}=await sb.from("bookings").update({status:sel.value}).eq("id",r.id);
       if(error){$("#appErr").textContent=/PS403/.test(error.message||"")?"Peralihan ini perlu dibuat melalui butang tindakan di bawah tempahan.":"Gagal menukar status.";sel.value=r.status}else{r.status=sel.value;render()}
       sel.disabled=false});
-    const del=el("button","lnk danger","Padam");
-    del.addEventListener("click",async()=>{
-      if(!confirm("Padam tempahan "+r.name+"? Tindakan ini tidak boleh dibatalkan."))return;
-      const {error}=await sb.from("bookings").delete().eq("id",r.id);
-      if(error)$("#appErr").textContent="Gagal memadam.";else{rows=rows.filter(x=>x.id!==r.id);render()}});
-    act.append(w,t,sel,del);c.appendChild(act);
+    // Pembatalan, bukan padam: baris asal dan sejarahnya dikekalkan.
+    const cxl=el("button","lnk danger","Batal");
+    cxl.addEventListener("click",async()=>{
+      const st=r.booking_status||null;
+      if(st&&st!=="pending_payment"&&st!=="confirmed"){
+        $("#appErr").textContent="Tempahan ini ("+st+") tidak boleh dibatalkan lagi.";return}
+      let sebab="";
+      if(st==="confirmed"){
+        sebab=(prompt("Sebab pembatalan (sekurang-kurangnya 3 aksara):","")||"").trim();
+        if(sebab.length<3){$("#appErr").textContent="Sebab diperlukan untuk tempahan yang sudah disahkan.";return}
+      }else if(!confirm("Batalkan tempahan "+r.name+"? Rekod asal dikekalkan."))return;
+      cxl.disabled=true;
+      if(st){
+        const {data,error}=await sb.rpc("admin_cancel",{p_id:r.id,p_by:"admin",p_reason:sebab,p_forfeit:false});
+        if(error||(data&&data.ok===false))$("#appErr").textContent="Gagal membatalkan."+(data&&data.code?" ("+data.code+")":"");
+        else await load();
+      }else{
+        const {error}=await sb.from("bookings").update({status:"Dibatalkan"}).eq("id",r.id);
+        if(error)$("#appErr").textContent="Gagal membatalkan.";else{r.status="Dibatalkan";render()}
+      }
+      cxl.disabled=false});
+    act.append(w,t,sel,cxl);c.appendChild(act);
     if(window.PS_ADMIN_EXTRA)window.PS_ADMIN_EXTRA(c,act,r,{reload:load,err:m=>{$("#appErr").textContent=m||""}});
     list.appendChild(c)});
 }
