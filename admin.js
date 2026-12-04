@@ -15,6 +15,13 @@ const fmt=d=>new Date(d).toLocaleString("ms-MY",{dateStyle:"medium",timeStyle:"s
 
 let enrollId=null;
 
+// Semua elemen 2FA diakses dengan pagar. Jika HTML lama masih dalam cache
+// pelayar (tiada #mfaBox), skrip ini mesti tetap berfungsi untuk log masuk.
+const say=(sel,txt)=>{const e=$(sel);if(e)e.textContent=txt};
+const setH=(sel,v)=>{const e=$(sel);if(e)e.hidden=v};
+const on=(sel,ev,fn)=>{const e=$(sel);if(e)e.addEventListener(ev,fn)};
+const field=(f,name)=>{const e=f.querySelector('input[name="'+name+'"]');return e?e:null};
+
 async function show(){
   const {data:{session}}=await sb.auth.getSession();
   let needMfa=false;
@@ -24,62 +31,68 @@ async function show(){
       needMfa=!!aal&&aal.nextLevel==="aal2"&&aal.currentLevel!=="aal2";
     }catch(_){needMfa=false}
   }
-  $("#loginBox").hidden=!!session;$("#mfaBox").hidden=!needMfa;$("#app").hidden=!session||needMfa;$("#logout").hidden=!session;
+  setH("#loginBox",!!session);setH("#mfaBox",!needMfa);setH("#app",!session||needMfa);setH("#logout",!session);
   if(needMfa){const c=$("#mfaCode");if(c)c.focus();return}
   if(session){load();security()}
 }
 
 async function security(){
+  if(!$("#mfaStatus"))return;
   let totp=[];
   try{const {data}=await sb.auth.mfa.listFactors();totp=(data&&data.totp)||[]}catch(_){return}
   const aktif=totp.filter(f=>f.status==="verified");
-  $("#mfaStatus").textContent=aktif.length
+  say("#mfaStatus",aktif.length
     ? "Pengesahan dua langkah aktif ("+aktif.length+" pengesah). Polisi pangkalan data menolak sesi yang belum melalui kod."
-    : "Pengesahan dua langkah belum aktif. Akaun ini hanya dilindungi kata laluan, sedangkan satu akaun ini boleh membaca semua tempahan pelanggan.";
-  $("#mfaStart").hidden=aktif.length>0;
-  $("#mfaDisable").hidden=aktif.length===0;
+    : "Pengesahan dua langkah belum aktif. Akaun ini hanya dilindungi kata laluan, sedangkan satu akaun ini boleh membaca semua tempahan pelanggan.");
+  setH("#mfaStart",aktif.length>0);
+  setH("#mfaDisable",aktif.length===0);
 }
 
-$("#mfaForm").addEventListener("submit",async e=>{e.preventDefault();$("#mfaErr").textContent="";
-  const f=e.target,code=f.querySelector('input[name="code"]').value.trim();
+on("#mfaForm","submit",async e=>{e.preventDefault();say("#mfaErr","");
+  const f=e.target,cf=field(f,"code");if(!cf)return;
+  const code=cf.value.trim();
   const {data:lf}=await sb.auth.mfa.listFactors();
   const factor=((lf&&lf.totp)||[]).find(x=>x.status==="verified");
-  if(!factor){$("#mfaErr").textContent="Tiada pengesah berdaftar untuk akaun ini.";return}
+  if(!factor){say("#mfaErr","Tiada pengesah berdaftar untuk akaun ini.");return}
   const ch=await sb.auth.mfa.challenge({factorId:factor.id});
-  if(ch.error){$("#mfaErr").textContent="Cabaran gagal. Cuba lagi.";return}
+  if(ch.error){say("#mfaErr","Cabaran gagal. Cuba lagi.");return}
   const v=await sb.auth.mfa.verify({factorId:factor.id,challengeId:ch.data.id,code});
-  if(v.error){$("#mfaErr").textContent="Kod salah atau sudah tamat tempoh.";return}
-  f.querySelector('input[name="code"]').value="";show()});
+  if(v.error){say("#mfaErr","Kod salah atau sudah tamat tempoh.");return}
+  cf.value="";show()});
 
-$("#mfaStart").addEventListener("click",async()=>{
-  $("#secErr").textContent="";$("#mfaEnroll").hidden=false;$("#mfaStart").hidden=true;
+on("#mfaStart","click",async()=>{
+  say("#secErr","");setH("#mfaEnroll",false);setH("#mfaStart",true);
   const {data:lf}=await sb.auth.mfa.listFactors();
   for(const f of ((lf&&lf.all)||[])) if(f.status!=="verified") await sb.auth.mfa.unenroll({factorId:f.id});
   const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"Pure Serenity Admin"});
-  if(error){$("#secErr").textContent="Gagal mendaftar pengesah: "+(error.message||"ralat tidak diketahui");$("#mfaStart").hidden=false;$("#mfaEnroll").hidden=true;return}
+  if(error){say("#secErr","Gagal mendaftar pengesah: "+(error.message||"ralat tidak diketahui"));setH("#mfaStart",false);setH("#mfaEnroll",true);return}
   enrollId=data.id;
   const qr=(data.totp&&data.totp.qr_code)||"";
-  const box=$("#mfaQr");box.replaceChildren();
-  if(qr){const img=document.createElement("img");img.alt="Kod QR pengesah dua langkah";img.style.maxWidth="200px";
-    img.src=qr.charAt(0)==="<"?"data:image/svg+xml;utf-8,"+encodeURIComponent(qr):qr;box.appendChild(img)}
-  $("#mfaSecret").textContent=(data.totp&&data.totp.secret)||"";
+  const box=$("#mfaQr");
+  if(box){
+    box.replaceChildren();
+    if(qr){const img=document.createElement("img");img.alt="Kod QR pengesah dua langkah";img.style.maxWidth="200px";
+      img.src=qr.charAt(0)==="<"?"data:image/svg+xml;utf-8,"+encodeURIComponent(qr):qr;box.appendChild(img)}
+  }
+  say("#mfaSecret",(data.totp&&data.totp.secret)||"");
   const c=$("#mfaVerifyCode");if(c)c.focus()});
 
-$("#mfaVerify").addEventListener("submit",async e=>{e.preventDefault();$("#secErr").textContent="";
-  const f=e.target,code=f.querySelector('input[name="code"]').value.trim();
-  if(!enrollId){$("#secErr").textContent="Sesi pendaftaran tamat. Tekan \"Daftar pengesah\" semula.";return}
+on("#mfaVerify","submit",async e=>{e.preventDefault();say("#secErr","");
+  const f=e.target,cf=field(f,"code");if(!cf)return;
+  const code=cf.value.trim();
+  if(!enrollId){say("#secErr","Sesi pendaftaran tamat. Tekan \"Daftar pengesah\" semula.");return}
   const ch=await sb.auth.mfa.challenge({factorId:enrollId});
-  if(ch.error){$("#secErr").textContent="Cabaran gagal. Cuba lagi.";return}
+  if(ch.error){say("#secErr","Cabaran gagal. Cuba lagi.");return}
   const v=await sb.auth.mfa.verify({factorId:enrollId,challengeId:ch.data.id,code});
-  if(v.error){$("#secErr").textContent="Kod salah. Pastikan jam telefon tepat dan cuba kod terbaharu.";return}
-  enrollId=null;f.querySelector('input[name="code"]').value="";$("#mfaEnroll").hidden=true;
+  if(v.error){say("#secErr","Kod salah. Pastikan jam telefon tepat dan cuba kod terbaharu.");return}
+  enrollId=null;cf.value="";setH("#mfaEnroll",true);
   await security();load()});
 
-$("#mfaDisable").addEventListener("click",async()=>{
+on("#mfaDisable","click",async()=>{
   if(!confirm("Nyahaktifkan pengesahan dua langkah? Akaun ini akan kembali dilindungi kata laluan sahaja."))return;
   const {data:lf}=await sb.auth.mfa.listFactors();
   for(const f of ((lf&&lf.totp)||[])) if(f.status==="verified") await sb.auth.mfa.unenroll({factorId:f.id});
-  $("#mfaEnroll").hidden=true;await security()});
+  setH("#mfaEnroll",true);await security()});
 
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginErr").textContent="";
   const f=e.target,{error}=await sb.auth.signInWithPassword({email:f.querySelector('input[name="email"]').value.trim(),password:f.querySelector('input[name="password"]').value});
