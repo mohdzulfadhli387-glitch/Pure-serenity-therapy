@@ -3,109 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pure Serenity Therapy | Urutan Tradisional ke Rumah Anda</title>
-<meta name="description" content="Urutan tradisional terus ke rumah anda. Tempah melalui laman ini dan WhatsApp.">
-<link rel="stylesheet" href="style.css?v=20261230">
+<title>Pure Serenity Therapy | Urutan Tradisional Wanita ke Rumah Anda</title>
+<meta name="description" content="Urutan tradisional untuk wanita, terus ke rumah anda di Teluk Panglima Garang dan sekitarnya. Harga telus, caj perjalanan dikira automatik. Tempah dalam talian.">
+<meta name="theme-color" content="#0f3d22">
+<meta property="og:title" content="Pure Serenity Therapy | Urutan Tradisional Wanita ke Rumah">
+<meta property="og:description" content="Ketenangan sebenar, terus ke rumah anda. Tempah sekarang, harga dan caj perjalanan dikira automatik.">
+<meta property="og:image" content="images/hero-urut.jpg">
+<link rel="icon" href="images/logo.svg" type="image/svg+xml">
+<link rel="preload" href="images/hero-urut.jpg" as="image">
+<link rel="stylesheet" href="style.css?v=20270110">
 </head>
 <body>
-<header class="hero">
-  <img class="leaves" src="images/leaves.jpg" alt="" aria-hidden="true">
-  <div class="hero-in">
-    <div class="hero-text">
-      <div class="logo">🪷</div>
-      <h1>PURE SERENITY<span>THERAPY</span></h1>
-      <p class="tag">Ketenangan Sebenar, Terus ke Rumah Anda.</p>
-      <a class="btn gold" href="#tempah">Tempah Sekarang</a>
-      <a class="btn wa-btn" id="heroWa" target="_blank" rel="noopener">WhatsApp Ana</a>
+
+<nav class="nav" id="nav" aria-label="Utama">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="Pure Serenity Therapy, ke atas">
+      <img src="images/logo.svg" alt="" width="40" height="27">
+      <span><b>Pure Serenity</b><small>THERAPY</small></span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#pakej">Pakej</a>
+      <a href="#kenapa">Kenapa Kami</a>
+      <a href="#cara">Cara Tempah</a>
+      <a href="#ulasan">Ulasan</a>
+      <a href="#faq">Soalan Lazim</a>
     </div>
-    <img class="hero-img" src="images/stones.jpg" alt="Batu urut, tuala, bunga kemboja dan lilin">
+    <a class="btn gold nav-cta" href="#tempah">Tempah Sekarang</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-bg" role="img" aria-label="Wanita menerima urutan kepala tradisional"></div>
+  <div class="hero-in">
+    <p class="eyebrow">Urutan Tradisional Khas Wanita</p>
+    <h1>Ketenangan Sebenar,<br><em>Terus ke Rumah Anda.</em></h1>
+    <p class="lead">Badan letih, minda penat? Biarkan Ana bawa urutan tradisional terus ke ruang tamu anda. Kami bawa alas urut, tuala dan minyak. Anda hanya perlu berehat.</p>
+    <div class="hero-cta">
+      <a class="btn gold big" href="#tempah">Tempah Sekarang</a>
+      <a class="btn wa-btn big" id="heroWa" target="_blank" rel="noopener">WhatsApp Ana</a>
+    </div>
+    <ul class="hero-trust">
+      <li><b>★★★★★</b> Ulasan pelanggan</li>
+      <li>Terapis wanita</li>
+      <li>Harga telus, tiada caj tersembunyi</li>
+    </ul>
   </div>
 </header>
 
+<section class="stats" aria-label="Ringkasan perkhidmatan">
+  <div><b>RM70</b><span>Harga bermula</span></div>
+  <div><b>60–120</b><span>Minit setiap sesi</span></div>
+  <div><b>5 km</b><span>Pertama tanpa caj perjalanan</span></div>
+  <div><b>RM30</b><span>Deposit sahaja untuk tempah</span></div>
+</section>
+
 <main>
-<section id="pakej" class="lf">
-  <h2>Pakej Urutan</h2>
-  <div class="pkg-wrap">
-    <div id="services" class="cards"></div>
-    <img class="face" src="images/face.jpg" alt="Urutan dan totok wajah">
+<section id="pakej" class="sec">
+  <div class="sec-head">
+    <p class="eyebrow">Pakej Urutan</p>
+    <h2>Pilih Pakej Anda</h2>
+    <p>Harga pakej tetap. Caj perjalanan dikira automatik ikut jarak ke rumah anda semasa menempah.</p>
   </div>
-  <p class="notice">TIDAK TERMASUK CAJ PERJALANAN</p>
-  <p class="bring">✔ Kami bawa alas urut, tuala &amp; minyak</p>
-</section>
-
-<section class="quote lf">
-  <div class="quote-in">
-    <blockquote>“Badan letih, minda penat? Biarkan Ana bawa ketenangan terus ke ruang tamu anda.”</blockquote>
-    <img src="images/candles.jpg" alt="Batu urut, lilin dan bunga kemboja">
+  <div id="services" class="pkgs"></div>
+  <div class="pkg-note">
+    <span class="tag-red">Harga tidak termasuk caj perjalanan</span>
+    <span>✔ Kami bawa alas urut, tuala &amp; minyak</span>
   </div>
 </section>
 
-<section id="tempah" class="lf">
-  <h2>Borang Tempahan</h2>
-  <form id="bookForm" novalidate>
-    <label>Nama penuh<input name="name" required autocomplete="name"></label>
-    <label>No. telefon<input name="phone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="01X-XXXXXXX"></label>
-    <label>Alamat lengkap<textarea name="address" rows="2" required></textarea></label>
-    <div class="geo">
-      <button type="button" class="btn gold" id="calcKm">📍 Kira jarak dari alamat</button>
-      <button type="button" class="btn ghost" id="useLoc">Guna lokasi saya</button>
+<section id="kenapa" class="sec alt">
+  <div class="why">
+    <div class="why-img">
+      <img src="images/urut-minyak.jpg" alt="Terapis menuang minyak urut ke tangan" loading="lazy" width="1600" height="1066">
+      <div class="why-badge"><b>100%</b><span>Di rumah anda</span></div>
     </div>
-    <p class="small" id="kmInfo" aria-live="polite">Tulis alamat lengkap (jalan, taman, poskod), kemudian tekan Kira jarak. Jarak dikira ikut jalan raya dari Teluk Panglima Garang.</p>
-    <label>Jarak dari Teluk Panglima Garang (km)<input name="km" type="number" min="0" step="0.1" value="0" required></label>
-    <label>Pakej<select name="service" id="serviceSelect" required></select></label>
-    <div class="row">
-      <label>Tarikh<input name="date" type="date" required></label>
-      <label>Masa<input name="time" type="time" required></label>
+    <div class="why-text">
+      <p class="eyebrow">Kenapa Pure Serenity</p>
+      <h2>Rawatan Premium, Dalam Keselesaan Rumah Sendiri</h2>
+      <ul class="feats">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <div><b>Datang ke rumah anda</b><span>Tak perlu keluar, memandu atau menunggu. Berehat terus selepas sesi.</span></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 1 5 5c0 3-2 5-5 5s-5-2-5-5a5 5 0 0 1 5-5zm0 12c5 0 9 2.5 9 6v2H3v-2c0-3.5 4-6 9-6z"/></svg>
+          <div><b>Terapis wanita</b><span>Urutan oleh wanita, untuk wanita. Lebih selesa dan privasi terjaga.</span></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v4H4zm0 6h7v10H4zm9 0h7v4h-7zm0 6h7v4h-7z"/></svg>
+          <div><b>Harga telus &amp; automatik</b><span>Harga pakej dan caj perjalanan dikira terus dalam borang. Tiada kejutan.</span></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 4 7 8 7 12a7 7 0 0 1-14 0c0-4 3-8 7-12z"/></svg>
+          <div><b>Peralatan lengkap</b><span>Alas urut, tuala bersih dan minyak urut, semuanya kami bawa.</span></div>
+        </li>
+      </ul>
     </div>
-    <fieldset>
-      <legend>Sejarah kesihatan</legend>
-      <div id="conditions" class="checks"></div>
-      <label>Catatan kesihatan lain, alahan atau kecederaan<textarea name="health" rows="3"></textarea></label>
-    </fieldset>
-    <div class="summary" aria-live="polite">
-      <div>Harga pakej: <b id="sPrice">RM0</b></div>
-      <div>Caj perjalanan: <b id="sTravel">RM0</b></div>
-      <div class="total">Jumlah: <b id="sTotal">RM0</b></div>
-      <div class="dep">Deposit tempahan (dibayar sekarang): <b id="sDeposit">RM30</b></div>
-      <div class="bal">Baki dibayar selepas sesi urutan: <b id="sBalance">RM0</b></div>
-    </div>
-    <div class="pay">
-      <h3>Bayaran Deposit RM30 (QR)</h3>
-      <p>Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional.</p>
-      <p>Deposit akan ditolak daripada jumlah bayaran jika pelanggan meneruskan sesi urutan.</p>
-      <p>Jika pelanggan membatalkan tanpa memaklumkan lebih awal kepada pihak kami, deposit tidak dikembalikan.</p>
-      <div class="refbox"><span>Rujukan pembayaran anda</span><b id="refCode">-</b>
-        <button type="button" class="btn gold copy" data-copy="ref">📋 Salin rujukan</button>
-        <p class="small">Taip rujukan ini dalam ruangan <i>Rujukan / Reference</i> semasa membayar, supaya kami dapat memadankan bayaran anda dengan tempahan.</p></div>
-      <div class="bank" id="bank" hidden><p><b id="bankName"></b></p><p id="bankAcc"></p>
-        <button type="button" class="btn gold copy" data-copy="acc">📋 Salin no. akaun</button></div>
-      <p class="small"><b>Cara paling mudah:</b> salin no. akaun di atas dan bayar terus dalam aplikasi bank atau e-wallet anda, tanpa perlu muat turun QR.</p>
-      <img src="images/duitnow-qr.jpg?v=20261227" alt="Malaysia National QR untuk bayaran deposit" class="qr">
-      <a class="btn gold dl" href="images/duitnow-qr.jpg" download="QR-Pure-Serenity-Therapy.jpg">⬇ Muat turun QR</a>
-      <p class="small">Guna telefon yang sama? Tekan Muat turun QR, kemudian muat naik gambar itu dalam aplikasi bank atau e-wallet anda. Jika menggunakan telefon lain, imbas terus QR di atas. Jangan lupa taip rujukan pembayaran anda. Selepas membuat pembayaran, sila kemukakan resit sebagai bukti pembayaran melalui WhatsApp.</p>
-    </div>
-    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label class="consent"><input type="checkbox" name="consent" required> Saya bersetuju maklumat ini dihantar kepada Pure Serenity Therapy melalui WhatsApp dan direkodkan untuk tempahan saya.</label>
-    <p class="err" id="err" role="alert"></p>
-    <div class="done" id="done" role="status" hidden>
-      <b>✔ Tempahan anda sudah diterima.</b>
-      <p>Rujukan tempahan anda: <b id="doneRef"></b></p>
-      <p>WhatsApp telah dibuka untuk anda menghantar tempahan kepada kami. Selepas membuat pembayaran, sila kemukakan resit sebagai bukti pembayaran. Jika WhatsApp tidak terbuka, tekan butang di bawah. Maklumat dalam borang ini sudah dipadam daripada skrin anda.</p>
-      <a class="btn wa-btn" id="doneWa" target="_blank" rel="noopener">💬 Buka WhatsApp</a>
-    </div>
-    <button class="btn gold" type="submit">Hantar Tempahan</button>
-    <p class="small">Satu butang menyimpan tempahan anda dan membuka WhatsApp untuk dihantar kepada kami. Maklumat anda hanya boleh dilihat oleh Pure Serenity Therapy dan tidak dikongsi dengan pihak lain.</p>
-  </form>
+  </div>
 </section>
 
-<section id="ulasan" class="lf">
-  <h2>Ulasan Pelanggan</h2>
-  <div id="reviews" class="cards"></div>
+<section id="cara" class="sec">
+  <div class="sec-head">
+    <p class="eyebrow">Mudah &amp; Cepat</p>
+    <h2>Cara Menempah</h2>
+  </div>
+  <ol class="steps">
+    <li><span>1</span><b>Pilih pakej</b><p>Pilih pakej, tarikh dan masa yang sesuai dalam borang.</p></li>
+    <li><span>2</span><b>Isi alamat</b><p>Jarak dan caj perjalanan dikira automatik ikut jalan raya.</p></li>
+    <li><span>3</span><b>Bayar deposit RM30</b><p>Imbas QR DuitNow dan hantar resit melalui WhatsApp.</p></li>
+    <li><span>4</span><b>Berehat di rumah</b><p>Ana datang ke rumah anda pada masa ditetapkan. Baki dibayar selepas sesi.</p></li>
+  </ol>
 </section>
 
-<section id="faq" class="lf">
-  <h2>Soalan Lazim</h2>
-  <div id="faqList"></div>
+<section class="band">
+  <img src="images/minyak-herba.jpg" alt="" aria-hidden="true" loading="lazy">
+  <blockquote>“Badan letih, minda penat? Biarkan Ana bawa ketenangan terus ke ruang tamu anda.”</blockquote>
+  <a class="btn gold big" href="#tempah">Tempah Slot Anda</a>
+</section>
+
+<section id="tempah" class="sec">
+  <div class="sec-head">
+    <p class="eyebrow">Tempahan Dalam Talian</p>
+    <h2>Tempah Sesi Anda</h2>
+    <p>Isi borang di bawah. Jumlah bayaran dikira serta-merta.</p>
+  </div>
+  <div class="form-wrap">
+    <form id="bookForm" novalidate>
+        <label>Nama penuh<input name="name" required autocomplete="name"></label>
+        <label>No. telefon<input name="phone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="01X-XXXXXXX"></label>
+        <label>Alamat lengkap<textarea name="address" rows="2" required></textarea></label>
+        <div class="geo">
+          <button type="button" class="btn gold" id="calcKm">📍 Kira jarak dari alamat</button>
+          <button type="button" class="btn ghost" id="useLoc">Guna lokasi saya</button>
+        </div>
+        <p class="small" id="kmInfo" aria-live="polite">Tulis alamat lengkap (jalan, taman, poskod), kemudian tekan Kira jarak. Jarak dikira ikut jalan raya dari Teluk Panglima Garang.</p>
+        <label>Jarak dari Teluk Panglima Garang (km)<input name="km" type="number" min="0" step="0.1" value="0" required></label>
+        <label>Pakej<select name="service" id="serviceSelect" required></select></label>
+        <div class="row">
+          <label>Tarikh<input name="date" type="date" required></label>
+          <label>Masa<input name="time" type="time" required></label>
+        </div>
+        <fieldset>
+          <legend>Sejarah kesihatan</legend>
+          <div id="conditions" class="checks"></div>
+          <label>Catatan kesihatan lain, alahan atau kecederaan<textarea name="health" rows="3"></textarea></label>
+        </fieldset>
+        <div class="summary" aria-live="polite">
+          <div>Harga pakej: <b id="sPrice">RM0</b></div>
+          <div>Caj perjalanan: <b id="sTravel">RM0</b></div>
+          <div class="total">Jumlah: <b id="sTotal">RM0</b></div>
+          <div class="dep">Deposit tempahan (dibayar sekarang): <b id="sDeposit">RM30</b></div>
+          <div class="bal">Baki dibayar selepas sesi urutan: <b id="sBalance">RM0</b></div>
+        </div>
+        <div class="pay">
+          <h3>Bayaran Deposit RM30 (QR)</h3>
+          <p>Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional.</p>
+          <p>Deposit akan ditolak daripada jumlah bayaran jika pelanggan meneruskan sesi urutan.</p>
+          <p>Jika pelanggan membatalkan tanpa memaklumkan lebih awal kepada pihak kami, deposit tidak dikembalikan.</p>
+          <div class="refbox"><span>Rujukan pembayaran anda</span><b id="refCode">-</b>
+            <button type="button" class="btn gold copy" data-copy="ref">📋 Salin rujukan</button>
+            <p class="small">Taip rujukan ini dalam ruangan <i>Rujukan / Reference</i> semasa membayar, supaya kami dapat memadankan bayaran anda dengan tempahan.</p></div>
+          <div class="bank" id="bank" hidden><p><b id="bankName"></b></p><p id="bankAcc"></p>
+            <button type="button" class="btn gold copy" data-copy="acc">📋 Salin no. akaun</button></div>
+          <p class="small"><b>Cara paling mudah:</b> salin no. akaun di atas dan bayar terus dalam aplikasi bank atau e-wallet anda, tanpa perlu muat turun QR.</p>
+          <img src="images/duitnow-qr.jpg?v=20261227" alt="Malaysia National QR untuk bayaran deposit" class="qr">
+          <a class="btn gold dl" href="images/duitnow-qr.jpg" download="QR-Pure-Serenity-Therapy.jpg">⬇ Muat turun QR</a>
+          <p class="small">Guna telefon yang sama? Tekan Muat turun QR, kemudian muat naik gambar itu dalam aplikasi bank atau e-wallet anda. Jika menggunakan telefon lain, imbas terus QR di atas. Jangan lupa taip rujukan pembayaran anda. Selepas membuat pembayaran, sila kemukakan resit sebagai bukti pembayaran melalui WhatsApp.</p>
+        </div>
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="consent"><input type="checkbox" name="consent" required> Saya bersetuju maklumat ini dihantar kepada Pure Serenity Therapy melalui WhatsApp dan direkodkan untuk tempahan saya.</label>
+        <p class="err" id="err" role="alert"></p>
+        <div class="done" id="done" role="status" hidden>
+          <b>✔ Tempahan anda sudah diterima.</b>
+          <p>Rujukan tempahan anda: <b id="doneRef"></b></p>
+          <p>WhatsApp telah dibuka untuk anda menghantar tempahan kepada kami. Selepas membuat pembayaran, sila kemukakan resit sebagai bukti pembayaran. Jika WhatsApp tidak terbuka, tekan butang di bawah. Maklumat dalam borang ini sudah dipadam daripada skrin anda.</p>
+          <a class="btn wa-btn" id="doneWa" target="_blank" rel="noopener">💬 Buka WhatsApp</a>
+        </div>
+        <button class="btn gold" type="submit">Hantar Tempahan</button>
+        <p class="small">Satu butang menyimpan tempahan anda dan membuka WhatsApp untuk dihantar kepada kami. Maklumat anda hanya boleh dilihat oleh Pure Serenity Therapy dan tidak dikongsi dengan pihak lain.</p>
+      </form>
+  </div>
+</section>
+
+<section id="ulasan" class="sec alt">
+  <div class="sec-head">
+    <p class="eyebrow">Testimoni</p>
+    <h2>Apa Kata Pelanggan Kami</h2>
+  </div>
+  <div id="reviews" class="reviews"></div>
+</section>
+
+<section class="sec gallery" aria-label="Galeri">
+  <img src="images/urut-badan.jpg" alt="Urutan badan dengan minyak" loading="lazy">
+  <img src="images/batu-panas.jpg" alt="Batu panas di atas belakang" loading="lazy">
+  <img src="images/urut-tangan.jpg" alt="Urutan tangan dan lengan" loading="lazy">
+  <img src="images/tuala-bunga.jpg" alt="Tuala, lilin dan bunga" loading="lazy">
+</section>
+
+<section id="faq" class="sec">
+  <div class="sec-head">
+    <p class="eyebrow">Ada Soalan?</p>
+    <h2>Soalan Lazim</h2>
+  </div>
+  <div id="faqList" class="faq"></div>
 </section>
 </main>
 
@@ -114,18 +215,45 @@
   <p>Tidak menggunakan WhatsApp? Anda boleh telefon terus.</p>
   <a class="bignum" id="telLink" href="#"><span id="telNum"></span></a>
   <div class="cbtns">
-    <a class="btn gold" id="telBtn" href="#">📞 Telefon Sekarang</a>
-    <a class="btn wa-btn" id="contactWa" target="_blank" rel="noopener">💬 WhatsApp</a>
+    <a class="btn gold big" id="telBtn" href="#">📞 Telefon Sekarang</a>
+    <a class="btn wa-btn big" id="contactWa" target="_blank" rel="noopener">💬 WhatsApp</a>
   </div>
 </section>
-<a class="wa" id="waFloat" target="_blank" rel="noopener">💬 WhatsApp: <span id="waNum"></span></a>
-<footer>
-  <p>Slot terhad setiap hari. Tempah awal untuk mengelakkan kekecewaan.</p>
-  <p><a class="flink" href="dasar.html">Dasar &amp; Syarat Perkhidmatan</a></p>
-  <p>&copy; <span id="yr"></span> Pure Serenity Therapy. Hak cipta terpelihara.</p>
+
+<a class="wa" id="waFloat" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp: <span id="waNum"></span></span></a>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <a class="brand light" href="#top"><img src="images/logo.svg" alt="" width="40" height="27"><span><b>Pure Serenity</b><small>THERAPY</small></span></a>
+      <p>Urutan tradisional khas wanita, terus ke rumah anda. Slot terhad setiap hari, tempah awal untuk mengelakkan kekecewaan.</p>
+    </div>
+    <div>
+      <h3>Pautan</h3>
+      <a href="#pakej">Pakej &amp; Harga</a>
+      <a href="#tempah">Tempahan</a>
+      <a href="#faq">Soalan Lazim</a>
+      <a href="dasar.html">Dasar &amp; Syarat Perkhidmatan</a>
+    </div>
+    <div>
+      <h3>Kawasan</h3>
+      <p>Teluk Panglima Garang, Sijangkang dan kawasan sekitar Kuala Langat, Selangor (sehingga 25 km).</p>
+    </div>
+  </div>
+  <p class="copy-line">&copy; <span id="yr"></span> Pure Serenity Therapy. Hak cipta terpelihara.</p>
 </footer>
+
 <script src="config.js?v=20261227"></script>
 <script src="app.js?v=20261227"></script>
 <script src="engine.js?v=20270102"></script>
+<script>
+(function(){
+  var n=document.getElementById("nav"),t=document.getElementById("navToggle"),l=document.getElementById("navLinks");
+  function onScroll(){n.classList.toggle("solid",window.scrollY>40)}
+  window.addEventListener("scroll",onScroll,{passive:true});onScroll();
+  t.addEventListener("click",function(){var o=n.classList.toggle("open");t.setAttribute("aria-expanded",o)});
+  l.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");t.setAttribute("aria-expanded","false")}});
+})();
+</script>
 </body>
 </html>
