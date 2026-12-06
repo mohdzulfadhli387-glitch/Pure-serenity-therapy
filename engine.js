@@ -8,7 +8,7 @@ const rpc=(n,b)=>fetch(base+"/rest/v1/rpc/"+n,{method:"POST",headers:H,body:JSON
 const rm=n=>"RM"+(Math.round(Number(n)*100)/100);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const MSG={invalid:"Maklumat tidak sah. Semak nama, nombor telefon dan alamat serta elak memasukkan pautan.",
- terms_required:"Sila setuju dengan terma deposit.",rate_limited:"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi atau hubungi kami melalui WhatsApp.",
+ terms_required:"Sila setuju dengan terma deposit.",too_many_unpaid:"Anda sudah ada 2 tempahan belum dibayar. Sila bayar deposit atau tunggu ia luput dahulu.",busy:"Terlalu ramai sedang menempah. Sila cuba lagi dalam beberapa minit atau hubungi kami melalui WhatsApp.",rate_limited:"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi atau hubungi kami melalui WhatsApp.",
  quote_invalid:"Jarak perlu dikira semula. Ubah sedikit alamat atau tunggu sebentar, kemudian pilih masa semula.",
  quote_mismatch:"Alamat telah diubah selepas jarak dikira. Sila tunggu jarak dikira semula.",out_of_radius:"Alamat berada di luar kawasan perkhidmatan.",
  closed:"Kami tidak beroperasi pada masa itu. Sila pilih masa lain.",blocked:"Tarikh atau masa itu tidak tersedia.",too_soon:"Masa itu terlalu hampir. Sila pilih masa yang lebih lewat.",

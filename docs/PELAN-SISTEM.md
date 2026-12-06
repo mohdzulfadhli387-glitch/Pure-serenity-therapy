@@ -87,3 +87,6 @@ Status: `pending_deposit → pending_review → confirmed → on_the_way → in_
 
 ## 12. Ujian serentak (Fasa 6, separa)
 Lulus pada Postgres tempatan: tiada double-booking walaupun 15 permintaan serentak; constraint DB berdiri sendiri; buffer 45 min tepat. Lihat `docs/tests/README.md`. Belum: `create_booking` penuh dan polisi 24 jam.
+
+## 13. Loophole 1 dan 2 ditutup
+`016_close_legacy_limit_holds.sql`: INSERT lama oleh anon hanya bila enjin mati; hold 60 minit; had 2 belum bayar bagi satu telefon dan 8 global dalam `create_booking`; terma `v2` (24 jam, 60 minit). Mesej `too_many_unpaid` dan `busy` ditambah dalam `engine.js`.
