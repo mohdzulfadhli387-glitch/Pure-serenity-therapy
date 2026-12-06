@@ -1,6 +1,6 @@
 // Edge Function: telegram-bot. Webhook Telegram: arahan tetap untuk admin (bukan AI).
 // Keselamatan: (1) pengepala X-Telegram-Bot-Api-Secret-Token mesti sepadan (diterbitkan daripada token bot, tiada rahsia baharu);
-// (2) hanya chat.id = TELEGRAM_CHAT_ID dilayan, selain itu diabaikan senyap; (3) hasil tiada nama/telefon/alamat (PDPA).
+// (2) hanya chat.id DAN from.id = TELEGRAM_CHAT_ID (chat peribadi admin) dilayan, selain itu diabaikan senyap; (3) hasil tiada nama/telefon/alamat (PDPA).
 // Tetapan webhook: POST ?setup=1 (idempotent; hanya menuding ke fungsi ini).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
   let u: any; try { u = await req.json(); } catch { return json({ ok: true }); }
   const cq = u?.callback_query;
   if (cq) { // tekan butang Ya/Tidak
-    if (String(cq.message?.chat?.id) !== String(chat) || typeof cq.data !== "string") return json({ ok: true });
+    if (String(cq.message?.chat?.id) !== String(chat) || String(cq.from?.id) !== String(chat) || typeof cq.data !== "string") return json({ ok: true });
     const sbc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
     const [yn, aid] = cq.data.split(":");
     let out = "Dibatalkan, tiada tindakan.";
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
   const m = u?.message;
-  if (!m || String(m.chat?.id) !== String(chat) || typeof m.text !== "string") return json({ ok: true }); // abaikan senyap
+  if (!m || String(m.chat?.id) !== String(chat) || String(m.from?.id) !== String(chat) || typeof m.text !== "string") return json({ ok: true }); // abaikan senyap
 
   const [cmdRaw, ...rest] = m.text.trim().split(/\s+/);
   const cmd = cmdRaw.toLowerCase().replace(/@.*$/, "").replace(/-/g, "_");
