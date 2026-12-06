@@ -32,6 +32,12 @@ Deno.serve(async (req) => {
   const secret = (await hex(token + ":pst-webhook")).slice(0, 64);
   const url = new URL(req.url);
 
+  if (url.searchParams.get("info") === "1") { // baca sahaja: keadaan webhook (tiada rahsia)
+    const i = (await (await fetch("https://api.telegram.org/bot" + token + "/getWebhookInfo")).json().catch(() => null))?.result;
+    const me = (await (await fetch("https://api.telegram.org/bot" + token + "/getMe")).json().catch(() => null))?.result;
+    return json({ bot: me?.username ?? null, url_ok: i?.url === Deno.env.get("SUPABASE_URL")! + "/functions/v1/telegram-bot", pending: i?.pending_update_count ?? null, last_error: i?.last_error_message ?? null, last_error_date: i?.last_error_date ?? null });
+  }
+
   if (url.searchParams.get("setup") === "1") {
     const hook = Deno.env.get("SUPABASE_URL")! + "/functions/v1/telegram-bot";
     const r = await fetch("https://api.telegram.org/bot" + token + "/setWebhook", {
