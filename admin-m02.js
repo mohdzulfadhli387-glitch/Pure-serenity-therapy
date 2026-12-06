@@ -81,6 +81,17 @@ async function panel(){
     const a=el("a","lnk",d.reminded?"Hantar semula":"Hantar WhatsApp");a.href="https://wa.me/"+n+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";
     a.addEventListener("click",async()=>{await call("admin_mark_reminded",{p_id:d.id},ctx);setTimeout(panel,500)});
     row.appendChild(a);rem.appendChild(row)});
+  // kesihatan sistem
+  const hl=sec("Kesihatan sistem");
+  const {data:hs}=await sb.rpc("admin_health");
+  if(my!==seq)return;
+  if(!hs||!hs.length)hl.appendChild(el("p","muted","Belum ada semakan. Semakan berjalan tiap 30 minit."));
+  else{
+    const last=Math.max.apply(null,hs.map(h=>new Date(h.checked_at).getTime()));
+    const old=(Date.now()-last)/60000;
+    if(old>90)hl.appendChild(el("p","muted","⚠ Semakan terakhir "+Math.round(old)+" minit lalu — pemantauan mungkin terhenti (cron)."));
+    hs.forEach(h=>{const row=el("div","kv");row.append(el("span","k",(h.ok?"✔ ":"⚠ ")+h.key),el("span","v",(h.detail||"")+" · "+fmt(h.checked_at)));hl.appendChild(row)});
+  }
   // nombor disekat
   const blk=sec("Nombor disekat");
   const {data:blocked}=await sb.rpc("admin_list_blocked");

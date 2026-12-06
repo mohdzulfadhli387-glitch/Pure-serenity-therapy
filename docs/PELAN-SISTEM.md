@@ -102,3 +102,6 @@ Kotak bayaran (QR, no. akaun, rujukan) disembunyikan sebelum hantar dan dipapark
 
 ## 17. Penambahbaikan audit (019)
 `019_status_block_backup_expiring.sql`: `check_booking_status` (semak.html), jadual `blocked_phones` + RPC admin + semakan dalam `create_booking`, cron sandaran harian (`backup-bookings` ke baldi peribadi `backups`, 30 hari), peringatan Telegram bila pelanggan kata dah bayar dan hold tinggal ~12 minit (cron tiap 5 min). Borang: kotak pengesahan wanita (dikuatkuasakan dalam `engine.js`; borang guna `novalidate`). Dokumen: `docs/SOP-KESELAMATAN.md`.
+
+## 18. Pemantauan Mapbox dan cron (020)
+`020_health_monitor.sql` + Edge Function `health-check` (cron `pst-health-check` tiap 30 min, had 10 min antara semakan untuk lindungi kuota Mapbox). Menyemak: Mapbox (geocode + laluan), semua kerja cron (lewat/gagal), umur sandaran (<36 jam), hold tersangkut. Telegram hanya bila keadaan berubah (rosak/pulih) atau ulang tiap 6 jam selagi rosak; tiada data pelanggan. Panel admin "Kesihatan sistem" memaparkan keadaan dan amaran jika semakan terakhir >90 min. Titik buta: jika pg_cron sendiri mati, tiada amaran Telegram; hanya cap masa lapuk di panel.
