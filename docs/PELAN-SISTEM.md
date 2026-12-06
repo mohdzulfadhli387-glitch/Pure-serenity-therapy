@@ -76,3 +76,7 @@ Status: `pending_deposit → pending_review → confirmed → on_the_way → in_
 - **Fasa 4 (therapist)**: TIDAK DIPERLUKAN (1 therapist, tiada tugasan).
 - **Fasa 5 (notifikasi & polisi)**: SEBAHAGIAN. `admin_cancel`, no-show, `admin_reschedule` ada. Tiada peringatan H-1/2 jam; WhatsApp hanya pautan `wa.me`.
 - **Jurang**: (a) polisi 24 jam tidak automatik: pembatalan pelanggan hangus/pulang ikut pilihan admin (`p_forfeit`); (b) cron hanya sekali sehari, `expire_stale` tidak berjalan tiap minit; (c) tiada peringatan; (d) tiada ujian serentak.
+
+## 10. Fasa 1b dilaksanakan
+- `docs/m02/014_policy24_cron5.sql` (migrasi `m02_014_policy24_cron5`): `admin_cancel` kuatkuasa polisi 24 jam untuk pembatalan pelanggan (≥24j = pulang, <24j = hangus; `p_forfeit` diabaikan). Budi bicara admin kekal melalui "Kami batal" dan "Pulangkan deposit".
+- Cron `pst-expire-holds` tiap 5 minit melepaskan hold luput. Peringatan H-1/2 jam dan ujian serentak masih belum.

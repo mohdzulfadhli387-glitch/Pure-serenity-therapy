@@ -34,8 +34,8 @@ window.PS_ADMIN_EXTRA=(card,act,r,ctx)=>{
     B("Selesai",async()=>{if(confirm("Tandakan sesi selesai? Deposit ditolak daripada bayaran."))await done("admin_set_state",{p_id:r.id,p_event:"service_completed",p_reason:""})},"btn gold");
     B("Tidak hadir",async()=>{const why=ask("Sebab:","Pelanggan tidak hadir");if(why)await done("admin_set_state",{p_id:r.id,p_event:"no_show_recorded",p_reason:why})},"lnk danger");
     B("Pelanggan batal",async()=>{const why=ask("Sebab pembatalan (wajib):","");if(!why)return;
-      const forfeit=confirm("Deposit HANGUS (tidak dikembalikan) mengikut terma?\nOK = hangus\nCancel = pulangkan deposit");
-      await done("admin_cancel",{p_id:r.id,p_by:"customer",p_reason:why,p_forfeit:forfeit})},"lnk danger");
+      if(!confirm("Polisi 24 jam dikuatkuasakan automatik oleh sistem:\n24 jam atau lebih sebelum mula = deposit dipulangkan\nKurang 24 jam = deposit hangus\nTeruskan?"))return;
+      await done("admin_cancel",{p_id:r.id,p_by:"customer",p_reason:why,p_forfeit:true})},"lnk danger");
     B("Kami batal",async()=>{const why=ask("Sebab pembatalan (wajib):","");if(why&&confirm("Deposit perlu dipulangkan kepada pelanggan. Teruskan?"))await done("admin_cancel",{p_id:r.id,p_by:"business",p_reason:why,p_forfeit:false})},"lnk danger");
     if(r.row_version!=null)B("Ubah masa",async()=>{const t=ask("Masa baharu (YYYY-MM-DD HH:MM):",(r.booking_date||"")+" "+(r.booking_time||""));if(!t)return;const why=ask("Sebab (persetujuan pelanggan):","");if(why)await done("admin_reschedule",{p_id:r.id,p_new_start_local:t,p_reason:why,p_expected_version:r.row_version})});
   }
