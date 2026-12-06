@@ -108,3 +108,6 @@ Kotak bayaran (QR, no. akaun, rujukan) disembunyikan sebelum hantar dan dipapark
 
 ## 20. Permohonan batal / refund pelanggan (021)
 `021_customer_requests.sql`: RPC `request_booking_action(ref, telefon, 'cancel'|'refund')` (anon, ref + telefon mesti sepadan, had kadar, satu mesej bagi setiap tempahan bagi setiap jenis). Butang pada `semak.html`: "Mohon batal" (tempahan belum bayar/disahkan) dan "Tanya status pemulangan deposit" (dibatalkan, refund belum selesai). Telegram (`notify-admin` v7) memaparkan rujukan, masa ke servis dan sama ada layak pulang (>=24 jam). Ia hanya PERMOHONAN: admin menghubungi pelanggan dan membatalkan melalui `admin_cancel`. Masalah sistem sudah dilapor oleh `health-check` (bahagian 18).
+
+## 21. Arahan Telegram (022)
+`022_telegram_bot.sql` + Edge Function `telegram-bot` (webhook, bukan AI): `/hari_ini`, `/esok`, `/belum_bayar`, `/refund`, `/status PST-XXXXX`, `/kesihatan`, `/bantuan`. Keselamatan: pengepala rahsia webhook diterbitkan daripada token bot (tiada rahsia baharu), hanya `TELEGRAM_CHAT_ID` dilayan (lain diabaikan senyap), fungsi `bot_*` hanya `service_role`, hasil tanpa nama/telefon/alamat. Webhook didaftar dengan `POST /functions/v1/telegram-bot?setup=1` (idempotent). Ujian: panggilan tanpa rahsia = 401. Ujian arahan sebenar bergantung pada mesej daripada chat admin.
