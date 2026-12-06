@@ -69,3 +69,10 @@ Status: `pending_deposit → pending_review → confirmed → on_the_way → in_
 - M02 sudah aktif (`engine_enabled=true`): constraint `bookings_no_overlap` (EXCLUDE gist), buffer 45 min, hold 180 min, `payment_ledger`, `booking_events` sedia ada. Tiada jadual baharu diperlukan.
 - Dilaksanakan: `docs/m02/013_buffer_45.sql` (migrasi `m02_013_buffer_45`) — buffer laluan lama 30 → 45 min.
 - Baki: Fasa 2 hingga 6 perlu disemak semula terhadap M02 sebelum mula; banyak mungkin sudah ada.
+
+## 9. Audit Fasa 2–6 terhadap M02
+- **Fasa 2 (slot & hold)**: SIAP. `get_slots`, `create_booking`, `claim_quote_slot`, hold 180 min, `expire_stale`, cron `pst-nightly-maintenance` (19:00 UTC).
+- **Fasa 3 (deposit manual)**: SIAP. `admin_confirm_deposit`, `payment_ledger`, `admin_refund` (decide/initiate/confirm/fail), pemulihan tempahan luput.
+- **Fasa 4 (therapist)**: TIDAK DIPERLUKAN (1 therapist, tiada tugasan).
+- **Fasa 5 (notifikasi & polisi)**: SEBAHAGIAN. `admin_cancel`, no-show, `admin_reschedule` ada. Tiada peringatan H-1/2 jam; WhatsApp hanya pautan `wa.me`.
+- **Jurang**: (a) polisi 24 jam tidak automatik: pembatalan pelanggan hangus/pulang ikut pilihan admin (`p_forfeit`); (b) cron hanya sekali sehari, `expire_stale` tidak berjalan tiap minit; (c) tiada peringatan; (d) tiada ujian serentak.
