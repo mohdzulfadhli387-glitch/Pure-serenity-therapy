@@ -100,7 +100,7 @@ $("#calcKm").addEventListener("click",e=>run(e.target,async()=>{
   if(d&&org&&haversine(org,d)>150){say("Alamat ini dijumpai terlalu jauh ("+Math.round(haversine(org,d))+" km). Sila tambah nama taman/bandar dan poskod, atau guna butang lokasi semasa.",true);return}
   if(!d){say("Alamat tidak ditemui. Cuba tambah nama taman, bandar dan poskod, atau masukkan jarak sendiri.",true);return}
   await applyDest(d)}));
-let adT=null,adLast="";const adRun=()=>{clearTimeout(adT);const v=f.address.value.trim();if(v.length<8||v===adLast||$("#calcKm").disabled)return;adLast=v;$("#calcKm").click()};
+let adT=null,adLast="";const adRun=()=>{clearTimeout(adT);const v=f.address.value.trim();if(v.length<8||v===adLast||!$("#calcKm")||$("#calcKm").disabled)return;adLast=v;$("#calcKm").click()};
 f.address.addEventListener("input",()=>{clearTimeout(adT);say("Jarak akan dikira automatik...");adT=setTimeout(adRun,1200)});
 f.address.addEventListener("blur",adRun);f.address.addEventListener("change",adRun);
 $("#useLoc").addEventListener("click",e=>{const b=e.target;

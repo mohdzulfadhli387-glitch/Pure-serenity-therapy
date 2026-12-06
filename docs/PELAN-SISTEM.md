@@ -96,3 +96,6 @@ Lulus pada Postgres tempatan: tiada double-booking walaupun 15 permintaan serent
 
 ## 15. Butang "Saya dah bayar" (018)
 `018_paid_claim.sql`: RPC `report_paid(ref, telefon)` (anon, had kadar, ref + telefon mesti sepadan) merekod tuntutan bayaran sekali dan memicu mesej Telegram "Pelanggan kata dah bayar". Ia hanya TUNTUTAN; admin masih mengesahkan deposit selepas semak resit di WhatsApp. Butang berada pada skrin selepas tempahan (`engine.js`).
+
+## 16. Bayar selepas hantar
+Kotak bayaran (QR, no. akaun, rujukan) disembunyikan sebelum hantar dan dipaparkan dalam skrin siap dengan rujukan tempahan sebenar (`engine.js`). Sebelum ini kotak bayaran memaparkan rujukan BARU selepas hantar (versi lama sahih menunjukkan rujukan tidak sepadan). Ujian pelayar (Playwright, respons Supabase palsu): rujukan sama pada skrin siap, kotak bayaran, `create_booking` dan `report_paid`; tiada ralat konsol. Ralat `#calcKm` null dalam `app.js` dibetulkan.

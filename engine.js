@@ -22,12 +22,17 @@ const QMSG={address_not_found:"Alamat tidak ditemui. Tambah nama taman, bandar d
 let cat=null,quote=null,gps=null,slot=null,idem=null,busy=false,qSeq=0,sSeq=0,adT=null,lastAddr="";
 const REFCH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const genRef=()=>{const b=new Uint8Array(5);crypto.getRandomValues(b);return"PST-"+[...b].map(x=>REFCH[x%REFCH.length]).join("")};
-const setRef=r=>{$("#refCode").textContent=r};
-const curRef=()=>$("#refCode").textContent;
+let nextRef=null;
+const setRef=r=>{nextRef=r};
+const curRef=()=>nextRef||(nextRef=genRef());
 
 async function init(){
   try{const r=await rpc("get_catalog");if(!r.ok||!r.j||!r.j.enabled)return;cat=r.j}catch(_){return}
   document.body.classList.add("engine-on");
+  // Bayaran selepas hantar: kotak bayaran disembunyi dan dipaparkan dalam skrin siap bersama rujukan tempahan sebenar.
+  const payBox=document.querySelector(".pay");
+  if(payBox){payBox.hidden=true;const n=el("p","small","Selepas anda tekan Hantar Tempahan, arahan bayaran deposit RM30 dan rujukan tempahan anda akan dipaparkan. Sila bayar selepas itu supaya bayaran dapat dipadankan dengan tempahan anda.");n.id="payNote";payBox.before(n)}
+  setRef(genRef());
   // sembunyi medan lama
   f.km.required=false;f.date.required=false;f.time.required=false;
   // buang medan lama dari paparan: simpan input kosong dalam bekas tersembunyi supaya app.js tidak ralat
@@ -147,8 +152,10 @@ document.addEventListener("submit",async e=>{
     $("#doneWa").href=url;$("#doneRef").textContent=ref;
     let h=document.getElementById("doneHold");if(!h){h=el("p");h.id="doneHold";$("#doneRef").closest("p").after(h)}
     h.textContent="Slot anda ditahan sehingga "+hold(res)+". Sila bayar deposit "+rm(res.deposit)+" sebelum waktu itu dan kemukakan resit melalui WhatsApp. Tempahan yang belum dibayar akan dilepaskan.";
+    const pay=document.querySelector(".pay");
+    if(pay){$("#refCode").textContent=ref;pay.hidden=false;$("#done").appendChild(pay)}
     let pb=document.getElementById("donePaid");
-    if(!pb){pb=el("button","btn","✅ Saya dah bayar deposit");pb.id="donePaid";pb.type="button";$("#doneWa").after(" ",pb);
+    if(!pb){pb=el("button","btn","✅ Saya dah bayar deposit");pb.id="donePaid";pb.type="button";(pay||$("#doneWa")).after(pb);
       const pm=el("p","small");pm.id="donePaidMsg";pb.after(pm)}
     pb.disabled=false;pb.textContent="✅ Saya dah bayar deposit";document.getElementById("donePaidMsg").textContent="Tekan selepas anda bayar dan hantar resit melalui WhatsApp supaya kami semak dengan segera.";
     pb.onclick=async()=>{pb.disabled=true;const m=document.getElementById("donePaidMsg");
