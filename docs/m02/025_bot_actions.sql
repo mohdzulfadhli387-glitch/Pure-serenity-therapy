@@ -1,4 +1,4 @@
--- STATUS: DRAF, BELUM DIAPPLY ke pangkalan data (menunggu persetujuan pemilik). Jangan apply tanpa kebenaran.
+-- STATUS: DIAPPLY (m02_025_bot_actions) atas arahan pemilik.
 -- 025: tindakan admin melalui Telegram (bot). Dua langkah: prepare (pratonton + id sekali guna) kemudian execute (selepas admin tekan "Ya").
 -- Hanya service_role (Edge Function telegram-bot, selepas mengesahkan chat admin). Tindakan dijalankan melalui fungsi admin SEDIA ADA
 -- (mesin keadaan, polisi 24 jam, jejak audit) dengan mewakili akaun admin dalam satu transaksi. Tiada tindakan padam.

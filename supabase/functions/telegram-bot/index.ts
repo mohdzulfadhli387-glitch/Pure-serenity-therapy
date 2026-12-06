@@ -11,7 +11,18 @@ const STATUS: Record<string, string> = { pending_payment: "Menunggu deposit", co
 const myr = (n: unknown) => "RM" + Math.round(Number(n) * 100) / 100;
 const klTime = (t: string) => new Date(t).toLocaleTimeString("ms-MY", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit" });
 
-const HELP = "🤖 <b>Arahan</b>\n/hari_ini: tempahan hari ini\n/esok: tempahan esok\n/belum_bayar: menunggu deposit\n/refund: deposit perlu dipulangkan\n/status PST-XXXXX: semak satu tempahan\n/kesihatan: keadaan sistem\n\nButiran pelanggan: buka halaman admin.";
+const ACTIONS: Record<string, string> = { "/sahkan": "sahkan", "/batal": "batal", "/kamibatal": "kamibatal", "/selesai": "selesai", "/tidakhadir": "tidakhadir" };
+const ACT_TITLE: Record<string, string> = { sahkan: "Sahkan deposit", batal: "Batal (pelanggan minta)", kamibatal: "Batal (kami batal)", selesai: "Tandakan selesai", tidakhadir: "Tandakan tidak hadir" };
+function describeResult(r: any): string {
+  if (!r?.ok) return "❌ Tidak berjaya: " + esc(r?.code ?? "ralat") + (r?.status ? " (status: " + esc(STATUS[r.status] ?? r.status) + ")" : "");
+  if (r.action === "sahkan") return r.result === "confirmed" ? "✅ Deposit disahkan." : "⚠ Keputusan: " + esc(r.result);
+  if (r.action === "batal" || r.action === "kamibatal") return "✅ Dibatalkan. " + (r.event === "cancelled_before_payment" ? "Tiada deposit." : r.forfeited ? "Deposit hangus (kurang 24 jam)." : "Deposit perlu dipulangkan: /refund");
+  if (r.action === "selesai") return "✅ Ditandakan selesai.";
+  return "✅ Ditandakan tidak hadir (deposit hangus).";
+}
+const tg = (token: string, method: string, body: unknown) => fetch("https://api.telegram.org/bot" + token + "/" + method, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+const HELP = "🤖 <b>Arahan</b>\n/hari_ini: tempahan hari ini\n/esok: tempahan esok\n/belum_bayar: menunggu deposit\n/refund: deposit perlu dipulangkan\n/status PST-XXXXX: semak satu tempahan\n/kesihatan: keadaan sistem\n\n<b>Tindakan</b> (minta pengesahan Ya/Tidak dahulu)\n/sahkan PST-XXXXX: sahkan deposit (semak resit dahulu!)\n/batal PST-XXXXX: pelanggan minta batal (polisi 24 jam)\n/kamibatal PST-XXXXX [sebab]: kami batalkan\n/selesai PST-XXXXX: tandakan selesai\n/tidakhadir PST-XXXXX [sebab]: pelanggan tak hadir\n\nButiran pelanggan: buka halaman admin.";
 
 function line(b: any): string {
   return "• <code>" + esc(b.ref) + "</code> " + esc(b.date) + " " + esc(b.time) + " · " + esc(b.service) + " · " + esc(STATUS[b.status] ?? b.status) +
@@ -56,14 +67,14 @@ Deno.serve(async (req) => {
     const hook = Deno.env.get("SUPABASE_URL")! + "/functions/v1/telegram-bot";
     const r = await fetch("https://api.telegram.org/bot" + token + "/setWebhook", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: hook, secret_token: secret, allowed_updates: ["message"], drop_pending_updates: true }),
+      body: JSON.stringify({ url: hook, secret_token: secret, allowed_updates: ["message", "callback_query"], drop_pending_updates: true }),
     });
     await fetch("https://api.telegram.org/bot" + token + "/setMyCommands", { // menu butang di Telegram
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ commands: [
         { command: "hari_ini", description: "Tempahan hari ini" }, { command: "esok", description: "Tempahan esok" },
         { command: "belum_bayar", description: "Menunggu deposit" }, { command: "refund", description: "Deposit perlu dipulangkan" },
-        { command: "kesihatan", description: "Keadaan sistem" }, { command: "bantuan", description: "Senarai arahan" } ] }),
+        { command: "kesihatan", description: "Keadaan sistem" }, { command: "sahkan", description: "Sahkan deposit" }, { command: "batal", description: "Batal tempahan" }, { command: "selesai", description: "Tandakan selesai" }, { command: "bantuan", description: "Senarai arahan" } ] }),
     });
     const info = await (await fetch("https://api.telegram.org/bot" + token + "/getWebhookInfo")).json().catch(() => null);
     return json({ ok: r.ok, set: r.ok, pending: info?.result?.pending_update_count ?? null, last_error: info?.result?.last_error_message ?? null });
@@ -71,6 +82,20 @@ Deno.serve(async (req) => {
 
   if (req.headers.get("x-telegram-bot-api-secret-token") !== secret) return json({ ok: false }, 401);
   let u: any; try { u = await req.json(); } catch { return json({ ok: true }); }
+  const cq = u?.callback_query;
+  if (cq) { // tekan butang Ya/Tidak
+    if (String(cq.message?.chat?.id) !== String(chat) || typeof cq.data !== "string") return json({ ok: true });
+    const sbc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const [yn, aid] = cq.data.split(":");
+    let out = "Dibatalkan, tiada tindakan.";
+    if (yn === "y" && /^[0-9a-f-]{36}$/.test(aid ?? "")) {
+      const { data, error } = await sbc.rpc("bot_action_execute", { p_id: aid });
+      out = error ? "❌ Ralat sistem. Cuba di halaman admin." : describeResult(data) + (data?.ref ? "\nRujukan: <code>" + esc(data.ref) + "</code>" : "");
+    }
+    await tg(token, "answerCallbackQuery", { callback_query_id: cq.id });
+    await tg(token, "editMessageText", { chat_id: chat, message_id: cq.message.message_id, text: out, parse_mode: "HTML" });
+    return json({ ok: true });
+  }
   const m = u?.message;
   if (!m || String(m.chat?.id) !== String(chat) || typeof m.text !== "string") return json({ ok: true }); // abaikan senyap
 
@@ -86,6 +111,22 @@ Deno.serve(async (req) => {
       const { data, error } = await sb.rpc("bot_list", { p_scope: scope });
       if (error) throw error;
       text = "📅 <b>" + title + "</b> (" + data.length + ")\n" + (data.length ? data.map(line).join("\n") : "Tiada.");
+    } else if (ACTIONS[cmd]) {
+      const action = ACTIONS[cmd], ref = (rest[0] ?? "").toUpperCase(), arg = rest.slice(1).join(" ");
+      if (!/^PST-[A-HJ-NP-Z2-9]{5}$/.test(ref)) text = "Guna: " + cmd + " PST-XXXXX" + (action === "kamibatal" || action === "tidakhadir" ? " [sebab]" : "");
+      else {
+        const { data, error } = await sb.rpc("bot_action_prepare", { p_action: action, p_ref: ref, p_arg: arg });
+        if (error) throw error;
+        if (!data?.ok) text = data?.code === "not_found" ? "Tempahan tidak ditemui." : "❌ Tidak boleh: tempahan berstatus <b>" + esc(STATUS[data?.status] ?? data?.status ?? "?") + "</b>.";
+        else {
+          const hint = action === "sahkan" ? "\n⚠ Pastikan resit RM" + esc(data.deposit) + " sudah disemak di WhatsApp."
+            : action === "batal" ? (data.status === "confirmed" ? "\n" + (data.hours_to_start != null && data.hours_to_start < 24 ? "Kurang 24 jam: deposit HANGUS." : "24 jam atau lebih: deposit dipulangkan.") : "\nBelum bayar: tiada deposit.")
+            : action === "kamibatal" ? "\nDeposit akan dipulangkan." : action === "tidakhadir" ? "\nDeposit hangus." : "";
+          await tg(token, "sendMessage", { chat_id: chat, parse_mode: "HTML", text: "❓ <b>" + ACT_TITLE[action] + "</b>\n" + line(data) + hint + (arg ? "\nSebab: " + esc(arg) : "") + "\n\nTeruskan?",
+            reply_markup: { inline_keyboard: [[{ text: "✅ Ya, teruskan", callback_data: "y:" + data.id }, { text: "❌ Tidak", callback_data: "n:" + data.id }]] } });
+          return json({ ok: true });
+        }
+      }
     } else if (cmd === "/status") {
       const ref = (rest[0] ?? "").toUpperCase();
       if (!/^PST-[A-HJ-NP-Z2-9]{5}$/.test(ref)) text = "Guna: /status PST-XXXXX";
