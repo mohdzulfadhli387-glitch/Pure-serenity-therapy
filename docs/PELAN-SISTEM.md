@@ -58,5 +58,9 @@ Status: `pending_deposit → pending_review → confirmed → on_the_way → in_
 5. **Fasa 5 – Notifikasi & polisi**: WhatsApp, peringatan, refund/no-show, laporan.
 6. **Fasa 6 – Ujian**: ujian serentak (2 klik sama), webhook ulang, luput hold; semak RLS.
 
-## 7. Perlu disahkan
-Polisi refund/no-show, gateway pilihan, buffer perjalanan (cadangan 30 min), berapa therapist, dan sama ada pelanggan perlu akaun log masuk atau cukup nombor telefon.
+## 7. Keputusan disahkan
+- Refund: >24 jam sebelum = deposit dipulangkan; <24 jam atau no-show = hangus.
+- **Tiada gateway**: deposit manual sahaja (resit/bukti bayar, admin sahkan). Auto-sahkan webhook ditangguh. Fasa 3 dipermudah.
+- **1 therapist** sahaja: tiada tugasan automatik; `therapist_id` tetap satu, constraint anti-bertindih kekal.
+- **Tiada akaun pelanggan**: tempahan terus dari landing page, dikenal pasti melalui telefon.
+- Buffer perjalanan **45 minit**.
