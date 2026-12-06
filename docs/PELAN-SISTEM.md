@@ -99,3 +99,6 @@ Lulus pada Postgres tempatan: tiada double-booking walaupun 15 permintaan serent
 
 ## 16. Bayar selepas hantar
 Kotak bayaran (QR, no. akaun, rujukan) disembunyikan sebelum hantar dan dipaparkan dalam skrin siap dengan rujukan tempahan sebenar (`engine.js`). Sebelum ini kotak bayaran memaparkan rujukan BARU selepas hantar (versi lama sahih menunjukkan rujukan tidak sepadan). Ujian pelayar (Playwright, respons Supabase palsu): rujukan sama pada skrin siap, kotak bayaran, `create_booking` dan `report_paid`; tiada ralat konsol. Ralat `#calcKm` null dalam `app.js` dibetulkan.
+
+## 17. Penambahbaikan audit (019)
+`019_status_block_backup_expiring.sql`: `check_booking_status` (semak.html), jadual `blocked_phones` + RPC admin + semakan dalam `create_booking`, cron sandaran harian (`backup-bookings` ke baldi peribadi `backups`, 30 hari), peringatan Telegram bila pelanggan kata dah bayar dan hold tinggal ~12 minit (cron tiap 5 min). Borang: kotak pengesahan wanita (dikuatkuasakan dalam `engine.js`; borang guna `novalidate`). Dokumen: `docs/SOP-KESELAMATAN.md`.

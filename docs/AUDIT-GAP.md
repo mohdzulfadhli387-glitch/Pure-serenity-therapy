@@ -9,6 +9,8 @@ Berasaskan kod repo, konfigurasi Supabase live (baca sahaja) dan penasihat kesel
 3. **Akaun admin lemah.** 2FA tidak aktif (pilihan anda), perlindungan kata laluan bocor mati (penasihat Supabase), satu akaun admin. Admin memegang nama, telefon, alamat, kesihatan. **Pembetulan:** hidupkan perlindungan kata laluan bocor, kata laluan panjang unik, sekurang-kurangnya akaun pemulihan kedua.
 
 ## B. Gap operasi
+> **Status 2026-12-06:** item 4 (notifikasi Telegram), 5 (halaman `semak.html`), 7 (sandaran harian ke baldi peribadi `backups`) dan 10 (senarai sekat + `docs/SOP-KESELAMATAN.md` + kotak pengesahan wanita) DIBUAT. Peringatan hold hampir luput (Telegram) juga ada. Item 6, 8 (pemantauan), 9 dan perlindungan kata laluan bocor masih terbuka.
+
 4. **Tiada notifikasi tempahan baharu kepada admin** (sistem notifikasi dibuang). Deposit dibayar tetapi admin tidak tahu, hold luput dan slot dilepaskan. Ada pemulihan 14 hari, tetapi pelanggan tetap menunggu. Cadangan: Telegram bot atau emel melalui Edge Function ketika tempahan masuk.
 5. **Pelanggan tiada cara semak status.** Tiada halaman semak (rujukan + telefon), tiada pembatalan atau tukar jadual sendiri. Cadangan: RPC baca-sahaja berkadar terhad untuk semak status, dan pautan WhatsApp siap mesej untuk batal atau tukar.
 6. **Peringatan masih manual** (wa.me). Penghantaran automatik perlu WhatsApp Business API.

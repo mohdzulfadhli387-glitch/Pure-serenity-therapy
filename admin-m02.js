@@ -24,6 +24,7 @@ window.PS_ADMIN_EXTRA=(card,act,r,ctx)=>{
   const B=(txt,fn,cls)=>{const b=el("button",cls||"lnk",txt);b.type="button";b.addEventListener("click",async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}});act.appendChild(b)};
   const done=async(fn,args,msg)=>{const d=await call(fn,args,ctx);if(d){if(msg)ctx.err("");await ctx.reload();if(d.result&&d.result!=="confirmed")ctx.err("Keputusan: "+d.result)}};
   const st=r.booking_status,pay=r.payment_status,disp=r.deposit_disposition;
+  if(r.phone)B("Sekat nombor",async()=>{const why=ask("Sebab sekatan (wajib, ringkas; elak data peribadi tambahan):","");if(why&&confirm("Sekat nombor ini daripada menempah dalam talian?"))await done("admin_block_phone",{p_phone:r.phone,p_reason:why})},"lnk danger");
   if(st==="pending_payment"||(st==="expired"&&pay==="unpaid"))B("Sahkan deposit",async()=>{
     const amt=ask("Jumlah deposit diterima (RM):",String(r.deposit_amount||r.deposit||30));if(amt==null)return;
     const m=ask("Kaedah (contoh DuitNow / Tunai):","DuitNow");if(m==null)return;
@@ -80,6 +81,15 @@ async function panel(){
     const a=el("a","lnk",d.reminded?"Hantar semula":"Hantar WhatsApp");a.href="https://wa.me/"+n+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";
     a.addEventListener("click",async()=>{await call("admin_mark_reminded",{p_id:d.id},ctx);setTimeout(panel,500)});
     row.appendChild(a);rem.appendChild(row)});
+  // nombor disekat
+  const blk=sec("Nombor disekat");
+  const {data:blocked}=await sb.rpc("admin_list_blocked");
+  if(my!==seq)return;
+  if(!blocked||!blocked.length)blk.appendChild(el("p","muted","Tiada nombor disekat."));
+  (blocked||[]).forEach(b=>{const row=el("div","kv");row.append(el("span","k",b.phone),el("span","v",(b.reason||"")+" · "+fmt(b.created_at)));
+    const x=el("button","lnk","Buang sekatan");x.type="button";
+    x.addEventListener("click",async()=>{if(!confirm("Buang sekatan untuk nombor ini?"))return;const d=await call("admin_unblock_phone",{p_phone:b.phone},ctx);if(d)panel()});
+    row.appendChild(x);blk.appendChild(row)});
   // jam operasi
   const oh=sec("Jam operasi");
   const {data:hrs}=await sb.from("opening_hours").select("*").order("weekday").order("open_time");

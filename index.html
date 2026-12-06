@@ -172,6 +172,7 @@
           <p class="small">Guna telefon yang sama? Tekan Muat turun QR, kemudian muat naik gambar itu dalam aplikasi bank atau e-wallet anda. Jika menggunakan telefon lain, imbas terus QR di atas. Jangan lupa taip rujukan pembayaran anda. Selepas membuat pembayaran, sila kemukakan resit sebagai bukti pembayaran melalui WhatsApp.</p>
         </div>
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="consent"><input type="checkbox" name="women" required> Perkhidmatan ini khas untuk pelanggan wanita. Saya mengesahkan tempahan ini untuk diri saya atau wanita lain yang berada bersama saya di rumah.</label>
         <label class="consent"><input type="checkbox" name="consent" required> Saya bersetuju maklumat ini dihantar kepada Pure Serenity Therapy melalui WhatsApp dan direkodkan untuk tempahan saya.</label>
         <p class="err" id="err" role="alert"></p>
         <div class="done" id="done" role="status" hidden>
@@ -179,6 +180,7 @@
           <p>Rujukan tempahan anda: <b id="doneRef"></b></p>
           <p>Langkah seterusnya: bayar deposit RM30 di bawah dengan menaip rujukan di atas, kemudian hantar resit melalui WhatsApp dan tekan <b>Saya dah bayar deposit</b>. WhatsApp telah dibuka untuk anda menghantar tempahan; jika tidak terbuka, tekan butang di bawah. Maklumat dalam borang ini sudah dipadam daripada skrin anda.</p>
           <a class="btn wa-btn" id="doneWa" target="_blank" rel="noopener">💬 Buka WhatsApp</a>
+          <p class="small">Simpan rujukan ini. Anda boleh <a href="semak.html">semak status tempahan</a> pada bila-bila masa dengan rujukan dan nombor telefon anda.</p>
         </div>
         <button class="btn gold" type="submit">Hantar Tempahan</button>
         <p class="small">Satu butang menyimpan tempahan anda dan membuka WhatsApp untuk dihantar kepada kami. Maklumat anda hanya boleh dilihat oleh Pure Serenity Therapy dan tidak dikongsi dengan pihak lain.</p>
@@ -233,7 +235,7 @@
       <a href="#pakej">Pakej &amp; Harga</a>
       <a href="#tempah">Tempahan</a>
       <a href="#faq">Soalan Lazim</a>
-      <a href="dasar.html">Dasar &amp; Syarat Perkhidmatan</a>
+      <a href="dasar.html">Dasar &amp; Syarat Perkhidmatan</a> · <a href="semak.html">Semak status tempahan</a>
     </div>
     <div>
       <h3>Kawasan</h3>
@@ -245,7 +247,7 @@
 
 <script src="config.js?v=20261227"></script>
 <script src="app.js?v=20270207"></script>
-<script src="engine.js?v=20270207"></script>
+<script src="engine.js?v=20270209"></script>
 <script>
 (function(){
   var n=document.getElementById("nav"),t=document.getElementById("navToggle"),l=document.getElementById("navLinks");

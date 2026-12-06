@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semak Status Tempahan | Pure Serenity Therapy</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css?v=20270110">
+</head>
+<body>
+<header class="hero small-hero">
+  <div class="hero-in one"><div class="hero-text">
+    <h1>PURE SERENITY<span>THERAPY</span></h1>
+    <p class="tag">Semak Status Tempahan</p>
+  </div></div>
+</header>
+<main>
+<section class="policy">
+  <p>Masukkan rujukan tempahan dan nombor telefon yang anda gunakan semasa menempah.</p>
+  <form id="semak" novalidate>
+    <label>Rujukan tempahan<input name="ref" placeholder="PST-XXXXX" autocapitalize="characters" autocomplete="off" required maxlength="9"></label>
+    <label>No. telefon<input name="phone" type="tel" inputmode="tel" placeholder="01x-xxxxxxx" autocomplete="tel" required maxlength="30"></label>
+    <p class="err" id="sErr" role="alert"></p>
+    <button class="btn gold" type="submit">Semak</button>
+  </form>
+  <div class="done" id="sRes" role="status" hidden></div>
+  <p class="small"><a href="index.html">&larr; Kembali ke laman utama</a></p>
+</section>
+</main>
+<script src="config.js?v=20261216"></script>
+<script>
+(function(){
+const C=CONFIG,sb=C.supabase,$=s=>document.querySelector(s),f=$("#semak"),res=$("#sRes"),err=$("#sErr");
+const base=sb.url.replace(/\/$/,""),H={apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json"};
+const rm=n=>"RM"+(Math.round(Number(n)*100)/100);
+const fmt=t=>new Date(t).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kuala_Lumpur"});
+const wa="https://wa.me/"+C.whatsapp;
+function label(j){
+  const s=j.status,p=j.payment,d=j.disposition;
+  if(s==="pending_payment")return["Menunggu deposit","Slot anda ditahan sehingga "+(j.hold_expires_at?fmt(j.hold_expires_at):"-")+". Sila bayar deposit "+rm(j.deposit)+" dan hantar resit melalui WhatsApp. Selepas itu kami akan mengesahkan."];
+  if(s==="confirmed")return["Disahkan ✔","Deposit diterima. Kami akan datang pada waktu yang dijadualkan."];
+  if(s==="completed")return["Selesai","Terima kasih kerana memilih kami."];
+  if(s==="expired")return["Luput","Slot telah dilepaskan kerana deposit belum disahkan. Jika anda sudah membayar, sila hubungi kami melalui WhatsApp dengan resit anda."];
+  if(s==="no_show")return["Tidak hadir","Sesi ini ditanda sebagai tidak hadir."];
+  if(s==="cancelled"){
+    if(d==="refund_due"||p==="refund_pending")return["Dibatalkan","Deposit anda akan dipulangkan. Kami akan menghubungi anda."];
+    if(d==="refunded"||p==="refunded")return["Dibatalkan","Deposit telah dipulangkan."];
+    return["Dibatalkan",d==="forfeited"?"Pembatalan kurang daripada 24 jam; deposit tidak dikembalikan mengikut terma.":"Tempahan ini telah dibatalkan."];
+  }
+  return["Dalam proses","Sila hubungi kami melalui WhatsApp untuk maklumat lanjut."];
+}
+f.addEventListener("submit",async e=>{e.preventDefault();err.textContent="";res.hidden=true;
+  const ref=f.ref.value.trim().toUpperCase(),phone=f.phone.value.trim();
+  if(!/^PST-[A-HJ-NP-Z2-9]{5}$/.test(ref)||phone.length<6){err.textContent="Semak semula rujukan dan nombor telefon.";return}
+  const b=f.querySelector("button");b.disabled=true;
+  try{
+    const r=await fetch(base+"/rest/v1/rpc/check_booking_status",{method:"POST",headers:H,body:JSON.stringify({p_ref:ref,p_phone:phone})});
+    const j=await r.json();
+    if(!r.ok||!j||j.ok!==true){err.textContent=j&&j.code==="rate_limited"?"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.":"Tempahan tidak ditemui. Pastikan rujukan dan nombor telefon sama dengan semasa menempah.";return}
+    const [t,m]=label(j);
+    res.replaceChildren();
+    const mk=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
+    res.append(mk("b",t),mk("p",(j.service||"")+" · "+j.date+" "+j.time),mk("p",m));
+    const a=document.createElement("a");a.className="btn wa-btn";a.href=wa;a.target="_blank";a.rel="noopener";a.textContent="💬 WhatsApp kami";res.append(a);
+    res.hidden=false;
+  }catch(_){err.textContent="Sistem tidak dapat dihubungi. Sila cuba lagi."}
+  finally{b.disabled=false}
+});
+})();
+</script>
+</body>
+</html>

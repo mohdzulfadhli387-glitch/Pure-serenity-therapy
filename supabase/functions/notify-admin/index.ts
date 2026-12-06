@@ -10,21 +10,24 @@ const esc = (s: unknown) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&a
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405);
-  let id: number, paid = false;
-  try { const b = await req.json(); id = Number(b.booking_id); paid = b.kind === "paid"; } catch { return json({ ok: false, code: "invalid" }, 400); }
+  let id: number, kind: "new" | "paid" | "expiring" = "new";
+  try { const b = await req.json(); id = Number(b.booking_id); if (b.kind === "paid" || b.kind === "expiring") kind = b.kind; } catch { return json({ ok: false, code: "invalid" }, 400); }
   if (!Number.isSafeInteger(id) || id <= 0) return json({ ok: false, code: "invalid" }, 400);
 
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN"), chat = Deno.env.get("TELEGRAM_CHAT_ID");
   if (!token || !chat) return json({ ok: false, code: "not_configured" }); // belum tuntut: boleh dicuba semula
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-  const claimFn = paid ? "claim_paid_notification" : "claim_admin_notification";
-  const releaseFn = paid ? "release_paid_notification" : "release_admin_notification";
+  const claimFn = { new: "claim_admin_notification", paid: "claim_paid_notification", expiring: "claim_expiring_notification" }[kind]!;
+  const releaseFn = { new: "release_admin_notification", paid: "release_paid_notification", expiring: "release_expiring_notification" }[kind]!;
   const { data: d, error } = await sb.rpc(claimFn, { p_id: id });
   if (error) return json({ ok: false, code: "db" }, 500);
   if (!d) return json({ ok: true, ignored: true });
 
-  const text = paid
+  const text = kind === "expiring"
+    ? "⏰ <b>Slot hampir luput</b> (" + esc(d.minutes) + " minit lagi)\nRujukan: <code>" + esc(d.ref) + "</code>\n" + esc(d.service) + "\n" + esc(d.date) + " " + esc(d.time) +
+      "\nPelanggan kata dah bayar deposit RM" + esc(d.deposit) + " tetapi belum disahkan.\nSemak resit di WhatsApp dan sahkan di halaman admin sekarang."
+    : kind === "paid"
     ? "💰 <b>Pelanggan kata dah bayar deposit</b>\nRujukan: <code>" + esc(d.ref) + "</code>\n" + esc(d.service) + "\n" + esc(d.date) + " " + esc(d.time) +
       "\nDeposit RM" + esc(d.deposit) + (d.status === "expired" ? "\n⚠ Slot sudah luput; semak ketersediaan." : "") +
       "\nSemak bukti di WhatsApp, kemudian sahkan deposit di halaman admin."
