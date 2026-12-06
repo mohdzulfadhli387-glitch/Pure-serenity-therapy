@@ -280,3 +280,32 @@ footer:not(.foot){text-align:center;padding:40px 20px 80px}
 .guide img{width:100%;height:auto;display:block}
 .guide-cta{text-align:center;margin:26px 0 0}
 @media(max-width:720px){.guide{gap:18px}}
+
+/* ===== Tema gelap (latar hitam, selesa untuk mata). Tidak melibatkan halaman admin (body.adm). ===== */
+body:not(.adm){--cream:#0b100d;--mint:#101813;--paper:#151e18;--ink:#e6eee8;--mute:#9db0a3;--line:#27372d;--hd:#eaf3ec;--shadow:0 10px 30px rgba(0,0,0,.55);--shadow2:0 18px 50px rgba(0,0,0,.65);color-scheme:dark;background:#0b100d}
+body:not(.adm) h1,body:not(.adm) h2,body:not(.adm) h3,body:not(.adm) label,body:not(.adm) legend,body:not(.adm) .stats b,body:not(.adm) .feats b,body:not(.adm) .steps b,body:not(.adm) .refbox b,body:not(.adm) .reviews .body>b,body:not(.adm) .faq summary,body:not(.adm) .done{color:var(--hd)}
+body:not(.adm) .price{color:var(--gold2)}
+body:not(.adm) .stats,body:not(.adm) .pkgs .card,body:not(.adm) .pkg-note span,body:not(.adm) .feats svg,body:not(.adm) .steps li,body:not(.adm) form,body:not(.adm) .refbox,body:not(.adm) .slot,body:not(.adm) .reviews .card,body:not(.adm) .faq details,body:not(.adm) .btn.ghost{background:var(--paper)}
+body:not(.adm) .btn.ghost{color:var(--hd)}
+body:not(.adm) .feats svg{fill:var(--g3)}
+body:not(.adm) input,body:not(.adm) select,body:not(.adm) textarea{background:#0e1511;border-color:#33463a;color:var(--ink)}
+body:not(.adm) input:focus,body:not(.adm) select:focus,body:not(.adm) textarea:focus{background:#101a14}
+body:not(.adm) input::placeholder,body:not(.adm) textarea::placeholder{color:#6f8276}
+body:not(.adm) .slot{color:var(--hd)}
+body:not(.adm) .slot.on{background:var(--g2);color:#fff;border-color:var(--g3)}
+body:not(.adm) .done{background:#10241a;border-color:var(--g3)}
+body:not(.adm) .pay,body:not(.adm) .terms{background:#0e1511}
+body:not(.adm) a{color:var(--gold2)}
+body:not(.adm) .btn,body:not(.adm) .nav a.btn{color:var(--g)}
+body:not(.adm) .btn.wa-btn{color:#fff}
+body:not(.adm) .nav.solid{background:rgba(11,16,13,.94);box-shadow:0 4px 20px rgba(0,0,0,.5)}
+body:not(.adm) .nav.solid .brand,body:not(.adm) .nav.solid .nav-links a{color:var(--hd)}
+body:not(.adm) .nav.solid .nav-links a:hover{color:var(--gold2)}
+body:not(.adm) .faq details[open] summary::after{background:var(--g2)}
+body:not(.adm) .faq summary::after,body:not(.adm) .pkgs li::before{background:#1b2a21;color:var(--gold2)}
+body:not(.adm) .gallery img,body:not(.adm) .guide a{box-shadow:var(--shadow)}
+body:not(.adm) .sec.alt+.gallery{background:linear-gradient(var(--mint) 50%,var(--cream) 50%)}
+@media(max-width:900px){body:not(.adm) .nav.open .brand{color:var(--hd)}body:not(.adm) .nav.open{background:#0b100d}}
+body:not(.adm) .reviews p{color:#c9d6cd}
+body:not(.adm) .wa,body:not(.adm) .wa:visited{color:#fff}
+body:not(.adm) .nav-cta,body:not(.adm) .nav-cta:visited{color:var(--g)}

@@ -30,3 +30,16 @@ body.adm::before,body.adm::after{display:none}
 .m02f input,.m02f select{padding:8px;border:1px solid var(--gold);border-radius:8px;font-size:16px}
 .m02f .days{display:flex;flex-wrap:wrap;gap:6px 12px}
 .m02f{flex-direction:column;align-items:flex-start}
+
+/* ===== Tema gelap admin ===== */
+body.adm{--cream:#151e18;--ink:#e6eee8;--mute:#9db0a3;--line:#27372d;background:#0b100d;color:#e6eee8;color-scheme:dark}
+body.adm .adm-card,body.adm .stat,body.adm .bk,body.adm .pill{background:#151e18;color:#e6eee8}
+body.adm .bk{border-color:#2a3a31}
+body.adm .stat b,body.adm h1,body.adm h2,body.adm h3{color:#eaf3ec}
+body.adm .kv .k,body.adm .muted{color:#9db0a3}
+body.adm input,body.adm select,body.adm textarea{background:#0e1511;color:#e6eee8;border-color:#33463a}
+body.adm .btn:not(.gold){background:#1d2a22;color:#e6eee8}
+body.adm a{color:#f2d27a}
+body.adm .adm-top{background:#0f1f15}
+body.adm label,body.adm .days label{color:#d9e8dd}
+body.adm .small,body.adm small{color:#9db0a3}
