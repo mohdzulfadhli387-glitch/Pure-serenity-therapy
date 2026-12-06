@@ -32,10 +32,17 @@ Deno.serve(async (req) => {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true }),
     });
-    if (!r.ok) throw new Error("telegram " + r.status);
-  } catch (_) {
+    if (!r.ok) {
+      let desc = "";
+      try { desc = String((await r.json()).description ?? ""); } catch (_) { /* abaikan */ }
+      await sb.rpc("release_admin_notification", { p_id: id });
+      console.error("telegram", r.status, desc);
+      return json({ ok: false, code: "send_failed", telegram_status: r.status, telegram: desc.slice(0, 120) }, 502);
+    }
+  } catch (e) {
     await sb.rpc("release_admin_notification", { p_id: id });
-    return json({ ok: false, code: "send_failed" }, 502);
+    console.error("telegram fetch gagal", String(e).replace(token, "***"));
+    return json({ ok: false, code: "send_failed", telegram: "rangkaian" }, 502);
   }
   return json({ ok: true });
 });
