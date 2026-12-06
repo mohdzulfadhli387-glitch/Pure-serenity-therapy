@@ -67,6 +67,19 @@ async function panel(){
   const m=el("button","btn",'Jalankan penyelenggaraan');m.type="button";
   m.addEventListener("click",async()=>{const d=await call("admin_run_maintenance",{},ctx);if(d){err.textContent="Selesai: luput "+d.expired+", pelanggaran jadual "+d.violations;panel()}});
   head.append(t," ",m);
+  // peringatan H-1 (manual melalui WhatsApp)
+  const rem=sec("Peringatan pelanggan (36 jam akan datang)");
+  const {data:due,error:dueErr}=await sb.rpc("admin_due_reminders");
+  if(my!==seq)return;
+  if(dueErr)rem.appendChild(el("p","muted","Senarai peringatan tidak dapat dimuatkan."));
+  else if(!due||!due.length)rem.appendChild(el("p","muted","Tiada tempahan disahkan dalam 36 jam akan datang."));
+  (due||[]).forEach(d=>{
+    const row=el("div","kv");row.append(el("span","k",fmt(d.start_ts)+" · "+(d.ref||d.id)),el("span","v",d.name+(d.reminded?" · ✓ dihantar":"")));
+    let n=String(d.phone||"").replace(/[^0-9]/g,"");if(n.startsWith("0"))n="60"+n.slice(1);
+    const msg="Salam "+d.name+", peringatan daripada Pure Serenity Therapy: urutan anda ("+(d.service||"")+") dijadualkan pada "+fmt(d.start_ts)+" (rujukan "+(d.ref||"")+"). Sila pastikan alamat betul dan ada seseorang di rumah. Terima kasih.";
+    const a=el("a","lnk",d.reminded?"Hantar semula":"Hantar WhatsApp");a.href="https://wa.me/"+n+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";
+    a.addEventListener("click",async()=>{await call("admin_mark_reminded",{p_id:d.id},ctx);setTimeout(panel,500)});
+    row.appendChild(a);rem.appendChild(row)});
   // jam operasi
   const oh=sec("Jam operasi");
   const {data:hrs}=await sb.from("opening_hours").select("*").order("weekday").order("open_time");

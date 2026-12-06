@@ -80,3 +80,7 @@ Status: `pending_deposit → pending_review → confirmed → on_the_way → in_
 ## 10. Fasa 1b dilaksanakan
 - `docs/m02/014_policy24_cron5.sql` (migrasi `m02_014_policy24_cron5`): `admin_cancel` kuatkuasa polisi 24 jam untuk pembatalan pelanggan (≥24j = pulang, <24j = hangus; `p_forfeit` diabaikan). Budi bicara admin kekal melalui "Kami batal" dan "Pulangkan deposit".
 - Cron `pst-expire-holds` tiap 5 minit melepaskan hold luput. Peringatan H-1/2 jam dan ujian serentak masih belum.
+
+## 11. Peringatan H-1 (Fasa 5a)
+- `docs/m02/015_reminders.sql`: jadual `booking_reminders`, RPC `admin_due_reminders()` dan `admin_mark_reminded()`. Alamat tidak dipulangkan.
+- Admin: panel "Peringatan pelanggan" senaraikan tempahan disahkan dalam 36 jam; admin tekan pautan WhatsApp, kemudian ia ditanda dihantar. Penghantaran automatik memerlukan WhatsApp API (belum ada).
