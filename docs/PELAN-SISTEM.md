@@ -105,3 +105,6 @@ Kotak bayaran (QR, no. akaun, rujukan) disembunyikan sebelum hantar dan dipapark
 
 ## 18. Pemantauan Mapbox dan cron (020)
 `020_health_monitor.sql` + Edge Function `health-check` (cron `pst-health-check` tiap 30 min, had 10 min antara semakan untuk lindungi kuota Mapbox). Menyemak: Mapbox (geocode + laluan), semua kerja cron (lewat/gagal), umur sandaran (<36 jam), hold tersangkut. Telegram hanya bila keadaan berubah (rosak/pulih) atau ulang tiap 6 jam selagi rosak; tiada data pelanggan. Panel admin "Kesihatan sistem" memaparkan keadaan dan amaran jika semakan terakhir >90 min. Titik buta: jika pg_cron sendiri mati, tiada amaran Telegram; hanya cap masa lapuk di panel.
+
+## 20. Permohonan batal / refund pelanggan (021)
+`021_customer_requests.sql`: RPC `request_booking_action(ref, telefon, 'cancel'|'refund')` (anon, ref + telefon mesti sepadan, had kadar, satu mesej bagi setiap tempahan bagi setiap jenis). Butang pada `semak.html`: "Mohon batal" (tempahan belum bayar/disahkan) dan "Tanya status pemulangan deposit" (dibatalkan, refund belum selesai). Telegram (`notify-admin` v7) memaparkan rujukan, masa ke servis dan sama ada layak pulang (>=24 jam). Ia hanya PERMOHONAN: admin menghubungi pelanggan dan membatalkan melalui `admin_cancel`. Masalah sistem sudah dilapor oleh `health-check` (bahagian 18).

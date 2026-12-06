@@ -10,21 +10,32 @@ const esc = (s: unknown) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&a
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405);
-  let id: number, kind: "new" | "paid" | "expiring" = "new";
-  try { const b = await req.json(); id = Number(b.booking_id); if (b.kind === "paid" || b.kind === "expiring") kind = b.kind; } catch { return json({ ok: false, code: "invalid" }, 400); }
+  let id: number, kind: "new" | "paid" | "expiring" | "cancel_req" | "refund_req" = "new";
+  try { const b = await req.json(); id = Number(b.booking_id); if (b.kind === "paid" || b.kind === "expiring" || b.kind === "cancel_req" || b.kind === "refund_req") kind = b.kind; } catch { return json({ ok: false, code: "invalid" }, 400); }
   if (!Number.isSafeInteger(id) || id <= 0) return json({ ok: false, code: "invalid" }, 400);
 
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN"), chat = Deno.env.get("TELEGRAM_CHAT_ID");
   if (!token || !chat) return json({ ok: false, code: "not_configured" }); // belum tuntut: boleh dicuba semula
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-  const claimFn = { new: "claim_admin_notification", paid: "claim_paid_notification", expiring: "claim_expiring_notification" }[kind]!;
-  const releaseFn = { new: "release_admin_notification", paid: "release_paid_notification", expiring: "release_expiring_notification" }[kind]!;
-  const { data: d, error } = await sb.rpc(claimFn, { p_id: id });
+  const isReq = kind === "cancel_req" || kind === "refund_req";
+  const reqKind = kind === "cancel_req" ? "cancel" : "refund";
+  const claimFn = { new: "claim_admin_notification", paid: "claim_paid_notification", expiring: "claim_expiring_notification", cancel_req: "claim_request_notification", refund_req: "claim_request_notification" }[kind]!;
+  const releaseFn = { new: "release_admin_notification", paid: "release_paid_notification", expiring: "release_expiring_notification", cancel_req: "release_request_notification", refund_req: "release_request_notification" }[kind]!;
+  const args = isReq ? { p_id: id, p_kind: reqKind } : { p_id: id };
+  const { data: d, error } = await sb.rpc(claimFn, args);
   if (error) return json({ ok: false, code: "db" }, 500);
   if (!d) return json({ ok: true, ignored: true });
 
-  const text = kind === "expiring"
+  const when = esc(d.date) + " " + esc(d.time);
+  const text = kind === "cancel_req"
+    ? "🙋 <b>Pelanggan mohon BATAL</b>\nRujukan: <code>" + esc(d.ref) + "</code>\n" + esc(d.service) + "\n" + when +
+      (d.hours_to_start != null ? "\nMasa ke servis: " + esc(d.hours_to_start) + " jam → " + (d.hours_to_start >= 24 ? "layak deposit dipulangkan (≥24 jam)" : "deposit hangus (<24 jam)") : "") +
+      "\nDeposit RM" + esc(d.deposit) + ". Hubungi pelanggan, kemudian batalkan di halaman admin jika setuju."
+    : kind === "refund_req"
+    ? "💸 <b>Pelanggan tanya REFUND</b>\nRujukan: <code>" + esc(d.ref) + "</code>\n" + esc(d.service) + "\n" + when +
+      "\nDeposit RM" + esc(d.deposit) + " (status bayaran: " + esc(d.payment) + ")\nSemak dan pulangkan di halaman admin."
+    : kind === "expiring"
     ? "⏰ <b>Slot hampir luput</b> (" + esc(d.minutes) + " minit lagi)\nRujukan: <code>" + esc(d.ref) + "</code>\n" + esc(d.service) + "\n" + esc(d.date) + " " + esc(d.time) +
       "\nPelanggan kata dah bayar deposit RM" + esc(d.deposit) + " tetapi belum disahkan.\nSemak resit di WhatsApp dan sahkan di halaman admin sekarang."
     : kind === "paid"
@@ -44,12 +55,12 @@ Deno.serve(async (req) => {
     if (!r.ok) {
       let desc = "";
       try { desc = String((await r.json()).description ?? ""); } catch (_) { /* abaikan */ }
-      await sb.rpc(releaseFn, { p_id: id });
+      await sb.rpc(releaseFn, args);
       console.error("telegram", r.status, desc);
       return json({ ok: false, code: "send_failed", telegram_status: r.status, telegram: desc.slice(0, 120) }, 502);
     }
   } catch (e) {
-    await sb.rpc(releaseFn, { p_id: id });
+    await sb.rpc(releaseFn, args);
     console.error("telegram fetch gagal", String(e).replace(token, "***"));
     return json({ ok: false, code: "send_failed", telegram: "rangkaian" }, 502);
   }
