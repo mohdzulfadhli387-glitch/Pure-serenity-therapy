@@ -84,3 +84,6 @@ Status: `pending_deposit → pending_review → confirmed → on_the_way → in_
 ## 11. Peringatan H-1 (Fasa 5a)
 - `docs/m02/015_reminders.sql`: jadual `booking_reminders`, RPC `admin_due_reminders()` dan `admin_mark_reminded()`. Alamat tidak dipulangkan.
 - Admin: panel "Peringatan pelanggan" senaraikan tempahan disahkan dalam 36 jam; admin tekan pautan WhatsApp, kemudian ia ditanda dihantar. Penghantaran automatik memerlukan WhatsApp API (belum ada).
+
+## 12. Ujian serentak (Fasa 6, separa)
+Lulus pada Postgres tempatan: tiada double-booking walaupun 15 permintaan serentak; constraint DB berdiri sendiri; buffer 45 min tepat. Lihat `docs/tests/README.md`. Belum: `create_booking` penuh dan polisi 24 jam.
