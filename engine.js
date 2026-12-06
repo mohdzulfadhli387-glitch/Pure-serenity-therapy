@@ -141,11 +141,20 @@ document.addEventListener("submit",async e=>{
       if(c==="duplicate"){setRef(genRef());idem=null}
       if(c==="unavailable"||c==="quote_invalid"||c==="closed"||c==="blocked"||c==="too_soon"){loadSlots()}
       err.textContent=c==="busy"?"Sistem sibuk. Sila cuba lagi sebentar lagi.":(MSG[c]||"Tempahan tidak dapat diproses. Sila cuba lagi atau hubungi kami melalui WhatsApp.");return}
+    const paidPhone=f.phone.value.trim();
     const url="https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(waMsg(res,s,conds,ref));
     let opened=false;if(w){try{w.opener=null;w.location.href=url;opened=true}catch(_){}}
     $("#doneWa").href=url;$("#doneRef").textContent=ref;
     let h=document.getElementById("doneHold");if(!h){h=el("p");h.id="doneHold";$("#doneRef").closest("p").after(h)}
     h.textContent="Slot anda ditahan sehingga "+hold(res)+". Sila bayar deposit "+rm(res.deposit)+" sebelum waktu itu dan kemukakan resit melalui WhatsApp. Tempahan yang belum dibayar akan dilepaskan.";
+    let pb=document.getElementById("donePaid");
+    if(!pb){pb=el("button","btn","✅ Saya dah bayar deposit");pb.id="donePaid";pb.type="button";$("#doneWa").after(" ",pb);
+      const pm=el("p","small");pm.id="donePaidMsg";pb.after(pm)}
+    pb.disabled=false;pb.textContent="✅ Saya dah bayar deposit";document.getElementById("donePaidMsg").textContent="Tekan selepas anda bayar dan hantar resit melalui WhatsApp supaya kami semak dengan segera.";
+    pb.onclick=async()=>{pb.disabled=true;const m=document.getElementById("donePaidMsg");
+      const r2=await rpc("report_paid",{p_ref:ref,p_phone:paidPhone}).catch(()=>null);
+      if(r2&&r2.ok&&r2.j&&r2.j.ok){pb.textContent="✔ Kami telah dimaklumkan";m.textContent="Terima kasih. Kami akan sahkan selepas semak resit anda di WhatsApp. Pastikan resit sudah dihantar."}
+      else{pb.disabled=false;m.textContent=r2&&r2.j&&r2.j.code==="rate_limited"?"Terlalu banyak percubaan. Sila hubungi kami melalui WhatsApp.":"Tidak berjaya dimaklumkan. Sila hantar resit melalui WhatsApp."}};
     f.reset();quote=null;slot=null;gps=null;idem=null;lastAddr="";$("#eSlots").replaceChildren();$("#eDate").value="";$("#eDate").disabled=true;
     setRef(genRef());say("Tulis alamat lengkap (jalan, taman, bandar, poskod). Jarak dikira automatik ikut jalan raya.");paint();
     $("#done").hidden=false;$("#done").scrollIntoView({behavior:"smooth",block:"center"});

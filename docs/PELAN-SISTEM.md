@@ -93,3 +93,6 @@ Lulus pada Postgres tempatan: tiada double-booking walaupun 15 permintaan serent
 
 ## 14. 2FA dibuang + notifikasi tempahan baharu
 `017_no_mfa_admin_notify.sql`: `is_admin()` tidak lagi menuntut aal2 dan faktor TOTP dipadam; kod 2FA dibuang daripada `admin.html`/`admin.js`. Notifikasi: pemicu `after insert` pada `bookings` → `pg_net` → Edge Function `notify-admin` → Telegram (tanpa nama/telefon/alamat), idempotent melalui `claim_admin_notification`. Tambahan: admin berbunyi dan tajuk tab berubah bila tempahan belum bayar bertambah (semak tiap 30 saat). Telegram aktif selepas `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` ditetapkan.
+
+## 15. Butang "Saya dah bayar" (018)
+`018_paid_claim.sql`: RPC `report_paid(ref, telefon)` (anon, had kadar, ref + telefon mesti sepadan) merekod tuntutan bayaran sekali dan memicu mesej Telegram "Pelanggan kata dah bayar". Ia hanya TUNTUTAN; admin masih mengesahkan deposit selepas semak resit di WhatsApp. Butang berada pada skrin selepas tempahan (`engine.js`).

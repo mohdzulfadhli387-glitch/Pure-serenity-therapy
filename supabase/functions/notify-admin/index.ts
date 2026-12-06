@@ -10,19 +10,25 @@ const esc = (s: unknown) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&a
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405);
-  let id: number;
-  try { id = Number((await req.json()).booking_id); } catch { return json({ ok: false, code: "invalid" }, 400); }
+  let id: number, paid = false;
+  try { const b = await req.json(); id = Number(b.booking_id); paid = b.kind === "paid"; } catch { return json({ ok: false, code: "invalid" }, 400); }
   if (!Number.isSafeInteger(id) || id <= 0) return json({ ok: false, code: "invalid" }, 400);
 
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN"), chat = Deno.env.get("TELEGRAM_CHAT_ID");
   if (!token || !chat) return json({ ok: false, code: "not_configured" }); // belum tuntut: boleh dicuba semula
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-  const { data: d, error } = await sb.rpc("claim_admin_notification", { p_id: id });
+  const claimFn = paid ? "claim_paid_notification" : "claim_admin_notification";
+  const releaseFn = paid ? "release_paid_notification" : "release_admin_notification";
+  const { data: d, error } = await sb.rpc(claimFn, { p_id: id });
   if (error) return json({ ok: false, code: "db" }, 500);
   if (!d) return json({ ok: true, ignored: true });
 
-  const text = "🔔 <b>Tempahan baharu</b> (menunggu deposit)\n" +
+  const text = paid
+    ? "💰 <b>Pelanggan kata dah bayar deposit</b>\nRujukan: <code>" + esc(d.ref) + "</code>\n" + esc(d.service) + "\n" + esc(d.date) + " " + esc(d.time) +
+      "\nDeposit RM" + esc(d.deposit) + (d.status === "expired" ? "\n⚠ Slot sudah luput; semak ketersediaan." : "") +
+      "\nSemak bukti di WhatsApp, kemudian sahkan deposit di halaman admin."
+    : "🔔 <b>Tempahan baharu</b> (menunggu deposit)\n" +
     "Rujukan: <code>" + esc(d.ref) + "</code>\n" + esc(d.service) + "\n" + esc(d.date) + " " + esc(d.time) +
     "\nJumlah RM" + esc(d.total) + " · deposit RM" + esc(d.deposit) +
     (d.hold_expires_at ? "\nSlot ditahan hingga " + new Date(d.hold_expires_at).toLocaleTimeString("ms-MY", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit" }) : "") +
@@ -35,12 +41,12 @@ Deno.serve(async (req) => {
     if (!r.ok) {
       let desc = "";
       try { desc = String((await r.json()).description ?? ""); } catch (_) { /* abaikan */ }
-      await sb.rpc("release_admin_notification", { p_id: id });
+      await sb.rpc(releaseFn, { p_id: id });
       console.error("telegram", r.status, desc);
       return json({ ok: false, code: "send_failed", telegram_status: r.status, telegram: desc.slice(0, 120) }, 502);
     }
   } catch (e) {
-    await sb.rpc("release_admin_notification", { p_id: id });
+    await sb.rpc(releaseFn, { p_id: id });
     console.error("telegram fetch gagal", String(e).replace(token, "***"));
     return json({ ok: false, code: "send_failed", telegram: "rangkaian" }, 502);
   }
