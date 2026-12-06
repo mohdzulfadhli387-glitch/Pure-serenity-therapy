@@ -114,3 +114,6 @@ Kotak bayaran (QR, no. akaun, rujukan) disembunyikan sebelum hantar dan dipapark
 
 ## 22. Ringkasan harian + menu arahan (023)
 `023_daily_digest.sql`: cron `pst-daily-digest` (00:00 UTC = 8:00 pagi Malaysia) memanggil `telegram-bot?digest=1`, yang menghantar ringkasan (hari ini, esok, menunggu deposit, deposit perlu dipulangkan, status sistem). `bot_digest_claim()` mengehadkan satu ringkasan setiap 12 jam supaya panggilan palsu tidak membanjiri chat. `?setup=1` juga mendaftar menu arahan Telegram (butang `/` di sebelah kotak mesej).
+
+## 23. Pemantauan aliran pelanggan (024)
+`health-check` kini juga menyemak: `laman` (GitHub Pages hidup dan memuatkan `engine.js`), `tempahan-online` (ujian sebenar melalui API awam: sebut harga perjalanan kemudian `get_slots`; juga gagal jika enjin dimatikan atau tiada jam operasi), `bayaran-tertunggak` (tuntutan "dah bayar" tidak disemak >2 jam, deposit perlu dipulangkan >72 jam). Semuanya menghantar Telegram bila rosak dan bila pulih, dan muncul di panel "Kesihatan sistem" serta `/kesihatan`. Ujian live: semua OK. Tidak dilindungi: ralat khusus pada satu peranti pelanggan, dan kegagalan pembayaran di bank (bayaran manual di luar sistem).

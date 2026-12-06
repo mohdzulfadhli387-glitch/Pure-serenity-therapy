@@ -35,6 +35,31 @@ Deno.serve(async (req) => {
   }
 
   // Pangkalan data: cron, sandaran, tempahan tersangkut
+  // Aliran pelanggan: laman awam hidup, dan laluan tempahan (sebut harga -> slot) berfungsi melalui API awam (kunci anon)
+  const site = await fetch("https://mohdzulfadhli387-glitch.github.io/Pure-serenity-therapy/", { signal: AbortSignal.timeout(8000) }).then(async (r) => ({ s: r.status, t: r.ok ? await r.text() : "" })).catch(() => ({ s: 0, t: "" }));
+  checks.push({ key: "laman", ok: site.s === 200 && site.t.includes("engine.js"), detail: site.s === 200 ? (site.t.includes("engine.js") ? "laman awam OK" : "laman dimuat tetapi kandungan tidak lengkap") : "laman awam tidak dapat dibuka (" + (site.s || "tiada sambungan") + ")" });
+  if (snap) {
+    const base = Deno.env.get("SUPABASE_URL")!, anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+    const H = { apikey: anon, Authorization: "Bearer " + anon, "Content-Type": "application/json" };
+    let flow = "";
+    if (!snap.engine_enabled) flow = "enjin tempahan dimatikan (pelanggan guna borang lama)";
+    else if (!snap.open_hours) flow = "tiada jam operasi ditetapkan: tiada slot ditawarkan";
+    else {
+      try {
+        const q = await (await fetch(base + "/functions/v1/travel-quote", { method: "POST", headers: H, body: JSON.stringify({ address: "Teluk Panglima Garang, Selangor" }), signal: AbortSignal.timeout(15000) })).json();
+        if (!q?.ok || !q.quote_id) flow = "sebut harga perjalanan gagal (" + (q?.code ?? "tiada respons") + ")";
+        else {
+          const d = new Date(Date.now() + 8 * 3600e3 + 86400e3 * 2).toISOString().slice(0, 10);
+          const sl = await (await fetch(base + "/rest/v1/rpc/get_slots", { method: "POST", headers: H, body: JSON.stringify({ p_service: snap.service_code, p_date: d, p_quote: q.quote_id }), signal: AbortSignal.timeout(15000) })).json();
+          if (!sl?.ok) flow = "pemilih slot gagal (" + (sl?.code ?? sl?.message ?? "tiada respons") + ")";
+        }
+      } catch (_) { flow = "aliran tempahan tamat masa atau tiada sambungan"; }
+    }
+    checks.push({ key: "tempahan-online", ok: !flow, detail: flow || "sebut harga dan pemilih slot OK" });
+    const un = snap.unattended_claims ?? 0, rf = snap.old_refunds ?? 0;
+    checks.push({ key: "bayaran-tertunggak", ok: un === 0 && rf === 0, detail: un === 0 && rf === 0 ? "tiada bayaran tertunggak" : (un ? un + " tuntutan 'dah bayar' belum disemak lebih 2 jam" : "") + (un && rf ? "; " : "") + (rf ? rf + " deposit belum dipulangkan lebih 72 jam" : "") });
+  }
+
   if (error || !snap) checks.push({ key: "database", ok: false, detail: "health_snapshot gagal" });
   else {
     for (const j of snap.cron ?? []) {
