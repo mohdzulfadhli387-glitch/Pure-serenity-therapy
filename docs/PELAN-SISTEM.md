@@ -64,3 +64,8 @@ Status: `pending_deposit → pending_review → confirmed → on_the_way → in_
 - **1 therapist** sahaja: tiada tugasan automatik; `therapist_id` tetap satu, constraint anti-bertindih kekal.
 - **Tiada akaun pelanggan**: tempahan terus dari landing page, dikenal pasti melalui telefon.
 - Buffer perjalanan **45 minit**.
+
+## 8. Status Fasa 1 (disemak pada Supabase live)
+- M02 sudah aktif (`engine_enabled=true`): constraint `bookings_no_overlap` (EXCLUDE gist), buffer 45 min, hold 180 min, `payment_ledger`, `booking_events` sedia ada. Tiada jadual baharu diperlukan.
+- Dilaksanakan: `docs/m02/013_buffer_45.sql` (migrasi `m02_013_buffer_45`) — buffer laluan lama 30 → 45 min.
+- Baki: Fasa 2 hingga 6 perlu disemak semula terhadap M02 sebelum mula; banyak mungkin sudah ada.
