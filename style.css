@@ -273,3 +273,11 @@ footer:not(.foot){text-align:center;padding:40px 20px 80px}
   .wa>span{display:none}
   .band{padding:80px 18px}
 }
+
+/* Panduan (infografik) */
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1040px;margin:0 auto}
+.guide a{display:block;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.guide img{width:100%;height:auto;display:block}
+.guide-note{text-align:center;color:var(--mute);font-size:.85rem;margin:22px auto 0;max-width:640px}
+.guide-cta{text-align:center;margin:26px 0 0}
+@media(max-width:720px){.guide{grid-template-columns:1fr;gap:18px}}
