@@ -90,3 +90,6 @@ Lulus pada Postgres tempatan: tiada double-booking walaupun 15 permintaan serent
 
 ## 13. Loophole 1 dan 2 ditutup
 `016_close_legacy_limit_holds.sql`: INSERT lama oleh anon hanya bila enjin mati; hold 60 minit; had 2 belum bayar bagi satu telefon dan 8 global dalam `create_booking`; terma `v2` (24 jam, 60 minit). Mesej `too_many_unpaid` dan `busy` ditambah dalam `engine.js`.
+
+## 14. 2FA dibuang + notifikasi tempahan baharu
+`017_no_mfa_admin_notify.sql`: `is_admin()` tidak lagi menuntut aal2 dan faktor TOTP dipadam; kod 2FA dibuang daripada `admin.html`/`admin.js`. Notifikasi: pemicu `after insert` pada `bookings` → `pg_net` → Edge Function `notify-admin` → Telegram (tanpa nama/telefon/alamat), idempotent melalui `claim_admin_notification`. Tambahan: admin berbunyi dan tajuk tab berubah bila tempahan belum bayar bertambah (semak tiap 30 saat). Telegram aktif selepas `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` ditetapkan.

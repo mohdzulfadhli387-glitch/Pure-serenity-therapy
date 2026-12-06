@@ -113,5 +113,19 @@ async function panel(){
     (sa||[]).forEach(f=>{const row=el("div","kv");row.append(el("span","k","⚠ "+f.local_date+" "+f.kind),el("span","v","perlu "+Math.round(f.required_min||0)+" min, ada "+Math.round(f.actual_min||0)+" min (tempahan "+f.booking_a+(f.booking_b?" & "+f.booking_b:"")+")"));
       const k=el("button","lnk","Tandakan diketahui");k.type="button";k.addEventListener("click",async()=>{const n=ask("Nota (cara ia ditangani):","");if(n){await call("admin_ack_finding",{p_id:f.id,p_note:n},ctx);panel()}});row.appendChild(k);al.appendChild(row)})}
 }
-sb.auth.onAuthStateChange((ev,sess)=>{if(sess)panel();else P.replaceChildren()});
+// Notifikasi dalam halaman: semak tempahan belum bayar tiap 30 saat; bunyi + tajuk tab bila bertambah.
+let known=null,timer=null;const baseTitle=document.title;
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(()=>{o.stop();a.close()},350)}catch(_){}}
+async function watchNew(){
+  const {count,error}=await sb.from("bookings").select("id",{count:"exact",head:true}).eq("booking_status","pending_payment");
+  if(error||count==null)return;
+  if(known!=null&&count>known){beep();document.title="("+count+") Tempahan baharu · "+baseTitle;
+    if(window.Notification&&Notification.permission==="granted")try{new Notification("Tempahan baharu menunggu deposit")}catch(_){}
+    panel()}
+  else if(count===0)document.title=baseTitle;
+  known=count}
+function startWatch(){if(timer)return;watchNew();timer=setInterval(watchNew,30000);
+  if(window.Notification&&Notification.permission==="default")document.addEventListener("click",()=>Notification.requestPermission(),{once:true})}
+function stopWatch(){clearInterval(timer);timer=null;known=null;document.title=baseTitle}
+sb.auth.onAuthStateChange((ev,sess)=>{if(sess){panel();startWatch()}else{P.replaceChildren();stopWatch()}});
 })();

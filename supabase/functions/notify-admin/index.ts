@@ -1,0 +1,41 @@
+// Edge Function: notify-admin. Dipanggil oleh pemicu pangkalan data selepas tempahan baharu.
+// Tiada rahsia dikongsi: fungsi hanya bertindak jika claim_admin_notification() mengesahkan tempahan
+// benar-benar baharu (<15 minit) dan belum diberitahu, jadi panggilan palsu tidak berbuat apa-apa.
+// Rahsia (tetapkan di Supabase > Edge Functions > Secrets): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+// Mesej TIDAK mengandungi nama, telefon atau alamat pelanggan (PDPA).
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return json({ ok: false, code: "method" }, 405);
+  let id: number;
+  try { id = Number((await req.json()).booking_id); } catch { return json({ ok: false, code: "invalid" }, 400); }
+  if (!Number.isSafeInteger(id) || id <= 0) return json({ ok: false, code: "invalid" }, 400);
+
+  const token = Deno.env.get("TELEGRAM_BOT_TOKEN"), chat = Deno.env.get("TELEGRAM_CHAT_ID");
+  if (!token || !chat) return json({ ok: false, code: "not_configured" }); // belum tuntut: boleh dicuba semula
+
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const { data: d, error } = await sb.rpc("claim_admin_notification", { p_id: id });
+  if (error) return json({ ok: false, code: "db" }, 500);
+  if (!d) return json({ ok: true, ignored: true });
+
+  const text = "🔔 <b>Tempahan baharu</b> (menunggu deposit)\n" +
+    "Rujukan: <code>" + esc(d.ref) + "</code>\n" + esc(d.service) + "\n" + esc(d.date) + " " + esc(d.time) +
+    "\nJumlah RM" + esc(d.total) + " · deposit RM" + esc(d.deposit) +
+    (d.hold_expires_at ? "\nSlot ditahan hingga " + new Date(d.hold_expires_at).toLocaleTimeString("ms-MY", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit" }) : "") +
+    "\nButiran pelanggan: buka halaman admin.";
+  try {
+    const r = await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true }),
+    });
+    if (!r.ok) throw new Error("telegram " + r.status);
+  } catch (_) {
+    await sb.rpc("release_admin_notification", { p_id: id });
+    return json({ ok: false, code: "send_failed" }, 502);
+  }
+  return json({ ok: true });
+});
