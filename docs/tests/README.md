@@ -24,4 +24,16 @@ Persediaan: `persediaan-create-booking.sql` (aktifkan enjin, jam operasi, terma,
 | `admin_cancel` pelanggan, 30 jam sebelum mula, `p_forfeit=true` | deposit **pulang** (`refund_due`) |
 | `admin_cancel` business (kami batal), 5 jam sebelum | `refund_due` |
 
-Nota: migrasi live `m02_010` hingga `m02_012` kini sudah dieksport ke `docs/m02/` (formula caj: 5 km pertama percuma). Ujian tempatan di atas dijalankan sebelum itu, jadi belum merangkumi `free_km`.
+## Diulang dengan migrasi 010 hingga 012 (2026-12-06)
+Pangkalan data ujian dibina semula dengan `010`, `011`, `012`; `pg_cron` diganti stub tempatan. Semua keputusan di atas kekal sama.
+
+| Ujian caj perjalanan (`caj-perjalanan.sh`, pakej RM70) | Caj | Jumlah |
+|---|---|---|
+| 4 km | 0 | 70 |
+| 5 km | 0 | 70 |
+| 5.1 km | 1 | 71 |
+| 8.2 km | 4 | 74 |
+| 25 km | 20 | 90 |
+| 26 km | ditolak `out_of_radius` | - |
+
+Selaras dengan CLAUDE.md: 5 km pertama percuma, RM1 setiap km selepas itu (dibundar ke atas), had 25 km. Dua cron (`pst-nightly-maintenance`, `pst-expire-holds`) berdaftar.
