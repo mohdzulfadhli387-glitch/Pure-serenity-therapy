@@ -11,3 +11,17 @@ Disediakan dengan Postgres 16 tempatan: stub `auth`/`storage` + peranan `anon`, 
 
 Belum diuji: `create_booking` penuh (perlu sebut harga perjalanan Mapbox) dan `admin_cancel` polisi 24 jam.
 Skrip memanggil `psql -d t` sebagai pengguna `postgres`; laraskan jika persediaan berbeza.
+
+## Ujian lanjutan (create_booking dan polisi 24 jam)
+Persediaan: `persediaan-create-booking.sql` (aktifkan enjin, jam operasi, terma, admin ujian). `create-booking.sh` memanggil `record_travel_quote` kemudian `create_booking`.
+
+| Ujian | Keputusan |
+|---|---|
+| `create_booking` tunggal | berjaya |
+| Slot sama kali kedua | `unavailable` |
+| 10 `create_booking` serentak, slot sama | 1 berjaya, 9 `unavailable` |
+| `admin_cancel` pelanggan, 23 jam sebelum mula, `p_forfeit=false` | deposit **hangus** (pelayan mengatasi) |
+| `admin_cancel` pelanggan, 30 jam sebelum mula, `p_forfeit=true` | deposit **pulang** (`refund_due`) |
+| `admin_cancel` business (kami batal), 5 jam sebelum | `refund_due` |
+
+Had: ujian tempatan menggunakan migrasi dalam repo sahaja. Migrasi live `m02_010` hingga `m02_012` (kunci kutipan, `free_km`, penyelenggaraan malam) TIADA dalam repo, jadi formula caj tempatan tidak sama dengan live (5 km pertama percuma).
