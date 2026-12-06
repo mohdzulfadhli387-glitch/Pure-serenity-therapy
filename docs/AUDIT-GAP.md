@@ -32,3 +32,11 @@ Berasaskan kod repo, konfigurasi Supabase live (baca sahaja) dan penasihat kesel
 
 ## Keutamaan cadangan
 1. Tutup laluan lama (item 1), kemudian 2 dan 3. 2. Notifikasi admin (4). 3. Halaman semak status (5). 4. Sandaran (7). 5. Senarai sekat dan SOP (10).
+
+## 18. Item 9 disemak: masa perjalanan antara tempahan
+Enjin M02 tidak guna buffer tetap sahaja. `gap_min` = maksimum(45 min, anggaran pemanduan antara dua alamat). Anggaran: jarak garis lurus x 1.5 (faktor jalan) / 35 km/j, dibundar ke 15 min, +10% margin, +5 min. Contoh: dua alamat berjarak 25 km = ~88 min; 10 km = ~45 min. Tetapan live disemak (est_road_factor 1.5, est_speed_kmh 35, margin 10%, overhead 5). Tiada perubahan kod. Kalau pengalaman sebenar lebih perlahan, naikkan `est_road_factor` atau turunkan `est_speed_kmh` dalam `business_settings`.
+
+## 19. Baki yang memerlukan tindakan anda
+- Aktifkan "Leaked password protection" (Supabase > Authentication > Providers/Password).
+- Peringatan automatik kepada pelanggan memerlukan WhatsApp Business API (kini pautan wa.me manual).
+- Pertimbang `/revoke` token bot Telegram yang pernah tertera dalam tangkapan skrin, kemudian kemas kini rahsia `TELEGRAM_BOT_TOKEN`.
