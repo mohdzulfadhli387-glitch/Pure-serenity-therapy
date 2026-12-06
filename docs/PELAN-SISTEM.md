@@ -1,0 +1,62 @@
+# Pelan Sistem Tempahan (Draf — belum ada kod)
+
+## 1. Keputusan
+- **Workflow hibrid**: slot dikunci sementara (hold 3 jam) sebaik tempahan dihantar. Deposit online disahkan webhook → auto-sahkan. Deposit manual (resit WhatsApp/upload) → admin sahkan.
+- **Roles**: Pelanggan (wanita), Admin/pemilik, Therapist.
+- **Payment**: deposit RM30 (FPX/DuitNow QR) + fallback resit manual. Baki tunai/QR selepas servis.
+- **Edge case utama**: double-booking & therapist bertindih (termasuk masa perjalanan).
+
+## 2. Workflow
+1. Pelanggan pilih pakej → tarikh/masa → alamat (Mapbox, semak had 25 km) → caj perjalanan dikira.
+2. Sistem cipta tempahan `pending_deposit` + **hold slot** (luput 3 jam).
+3. Bayar deposit: (a) gateway → webhook → `confirmed`; (b) upload resit → `pending_review` → admin lulus/tolak.
+4. Admin/auto tugaskan therapist yang kosong. Pelanggan terima WhatsApp pengesahan.
+5. Hari servis: therapist `on_the_way` → `in_service` → `completed`. Baki dibayar, direkod.
+6. Pembatalan melalui `admin_cancel()` sahaja (tiada DELETE).
+
+Status: `pending_deposit → pending_review → confirmed → on_the_way → in_service → completed`; cabang: `expired`, `cancelled`, `no_show`, `rejected`.
+
+## 3. Seni bina
+- **Frontend**: HTML/CSS/JS biasa (sedia ada) — `index.html`, `admin.html`, tambah `therapist.html`.
+- **Backend**: Supabase (Postgres + Auth + RLS + Edge Functions + pg_cron).
+- **Edge Functions**: `create-booking`, `payment-webhook`, `assign-therapist`, `notify-whatsapp`.
+- **Cron**: luputkan hold setiap minit; peringatan H-1 dan H-2 jam.
+- **Pihak ketiga**: gateway (Billplz/Toyyibpay), Mapbox, WhatsApp (pautan wa.me dulu; API kemudian).
+- **Keselamatan**: RLS ketat; therapist hanya nampak tempahan sendiri; alamat penuh dinampakkan ≤ 2 jam sebelum servis (PDPA).
+
+## 4. Skema pangkalan data
+| Jadual | Medan utama |
+|---|---|
+| `profiles` | id (auth), role (`customer/admin/therapist`), nama, telefon |
+| `therapists` | id, profile_id, aktif, kawasan_servis, nota |
+| `therapist_availability` | therapist_id, hari/tarikh, mula, tamat, jenis (`biasa/cuti`) |
+| `packages` | id, nama, harga, minit, aktif |
+| `bookings` | id, customer_id, package_id, therapist_id, `slot tstzrange`, alamat, lat, lng, jarak_km, caj_perjalanan, jumlah, deposit, status, hold_expires_at, nota |
+| `payments` | id, booking_id, jenis (`deposit/baki`), kaedah (`gateway/manual/tunai`), jumlah, status, rujukan_gateway (unique), resit_url |
+| `booking_events` | id, booking_id, aksi, oleh, masa (audit, append-only) |
+| `blocked_customers` | telefon, sebab |
+| `settings` | harga, deposit, had_km, buffer_minit |
+
+**Anti double-booking (teras):** constraint `EXCLUDE USING gist (therapist_id WITH =, slot WITH &&) WHERE status IN (aktif)` dengan `slot` termasuk **buffer perjalanan** (cth. +30 min selepas servis). Jadi pangkalan data sendiri menolak pertindihan walaupun dua pelanggan klik serentak.
+
+## 5. Edge case
+- **Serentak**: dua tempahan slot sama → constraint menolak satu; UI minta pilih slot lain.
+- **Therapist bertindih**: buffer perjalanan; jarak antara dua alamat > ambang → jarak masa lebih panjang.
+- **Hold luput** tapi bayaran masuk lewat: webhook semak slot; jika masih kosong → sahkan, jika tidak → tandakan untuk refund + hubungi pelanggan.
+- **Webhook berulang**: idempotent melalui `rujukan_gateway` unique.
+- **Batal**: >24 jam = deposit dipulangkan/dikreditkan; <24 jam atau no-show = deposit hangus (polisi perlu disahkan anda).
+- **Therapist sakit/cuti**: tempahan ditanda `needs_reassign`, admin tukar atau jadual semula.
+- **Alamat luar 25 km / salah**: ditolak di UI dan pangkalan data; admin boleh override.
+- **Spam**: maksimum 2 tempahan belum bayar bagi satu telefon (sedia ada).
+- **Keselamatan**: senarai sekat, aduan, nombor dikongsi dengan therapist hanya selepas sahkan.
+
+## 6. Pelan pelaksanaan
+1. **Fasa 1 – Asas data**: jadual `therapists`, `availability`, `payments`; constraint EXCLUDE + buffer; migrasi tanpa merosakkan `bookings` sedia ada.
+2. **Fasa 2 – Slot & hold**: fungsi `get_available_slots()`, `create_booking()`, cron luput.
+3. **Fasa 3 – Payment**: integrasi gateway + webhook idempotent; aliran resit manual + skrin semakan admin.
+4. **Fasa 4 – Therapist**: log masuk, jadual sendiri, kemas kini status, tugasan automatik/manual.
+5. **Fasa 5 – Notifikasi & polisi**: WhatsApp, peringatan, refund/no-show, laporan.
+6. **Fasa 6 – Ujian**: ujian serentak (2 klik sama), webhook ulang, luput hold; semak RLS.
+
+## 7. Perlu disahkan
+Polisi refund/no-show, gateway pilihan, buffer perjalanan (cadangan 30 min), berapa therapist, dan sama ada pelanggan perlu akaun log masuk atau cukup nombor telefon.
