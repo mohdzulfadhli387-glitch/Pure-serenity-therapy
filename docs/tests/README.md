@@ -24,4 +24,4 @@ Persediaan: `persediaan-create-booking.sql` (aktifkan enjin, jam operasi, terma,
 | `admin_cancel` pelanggan, 30 jam sebelum mula, `p_forfeit=true` | deposit **pulang** (`refund_due`) |
 | `admin_cancel` business (kami batal), 5 jam sebelum | `refund_due` |
 
-Had: ujian tempatan menggunakan migrasi dalam repo sahaja. Migrasi live `m02_010` hingga `m02_012` (kunci kutipan, `free_km`, penyelenggaraan malam) TIADA dalam repo, jadi formula caj tempatan tidak sama dengan live (5 km pertama percuma).
+Nota: migrasi live `m02_010` hingga `m02_012` kini sudah dieksport ke `docs/m02/` (formula caj: 5 km pertama percuma). Ujian tempatan di atas dijalankan sebelum itu, jadi belum merangkumi `free_km`.
