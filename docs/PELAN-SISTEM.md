@@ -111,3 +111,6 @@ Kotak bayaran (QR, no. akaun, rujukan) disembunyikan sebelum hantar dan dipapark
 
 ## 21. Arahan Telegram (022)
 `022_telegram_bot.sql` + Edge Function `telegram-bot` (webhook, bukan AI): `/hari_ini`, `/esok`, `/belum_bayar`, `/refund`, `/status PST-XXXXX`, `/kesihatan`, `/bantuan`. Keselamatan: pengepala rahsia webhook diterbitkan daripada token bot (tiada rahsia baharu), hanya `TELEGRAM_CHAT_ID` dilayan (lain diabaikan senyap), fungsi `bot_*` hanya `service_role`, hasil tanpa nama/telefon/alamat. Webhook didaftar dengan `POST /functions/v1/telegram-bot?setup=1` (idempotent). Ujian: panggilan tanpa rahsia = 401. Ujian arahan sebenar bergantung pada mesej daripada chat admin.
+
+## 22. Ringkasan harian + menu arahan (023)
+`023_daily_digest.sql`: cron `pst-daily-digest` (00:00 UTC = 8:00 pagi Malaysia) memanggil `telegram-bot?digest=1`, yang menghantar ringkasan (hari ini, esok, menunggu deposit, deposit perlu dipulangkan, status sistem). `bot_digest_claim()` mengehadkan satu ringkasan setiap 12 jam supaya panggilan palsu tidak membanjiri chat. `?setup=1` juga mendaftar menu arahan Telegram (butang `/` di sebelah kotak mesej).

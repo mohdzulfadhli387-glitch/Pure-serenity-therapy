@@ -38,11 +38,32 @@ Deno.serve(async (req) => {
     return json({ bot: me?.username ?? null, url_ok: i?.url === Deno.env.get("SUPABASE_URL")! + "/functions/v1/telegram-bot", pending: i?.pending_update_count ?? null, last_error: i?.last_error_message ?? null, last_error_date: i?.last_error_date ?? null });
   }
 
+  if (url.searchParams.get("digest") === "1") { // ringkasan harian (cron 8 pagi); had 12 jam di pangkalan data
+    const sb0 = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const { data: ok } = await sb0.rpc("bot_digest_claim");
+    if (!ok) return json({ ok: true, skipped: true });
+    const get = async (sc: string) => (await sb0.rpc("bot_list", { p_scope: sc })).data ?? [];
+    const [t, e, un, rf] = [await get("today"), await get("tomorrow"), await get("unpaid"), await get("refund")];
+    const h = (await sb0.rpc("bot_health")).data ?? [];
+    const bad = h.filter((x: any) => !x.ok);
+    const sec = (title: string, a: any[]) => "\n<b>" + title + "</b> (" + a.length + ")" + (a.length ? "\n" + a.map(line).join("\n") : "");
+    await reply(token, String(chat), "☀️ <b>Ringkasan pagi</b>" + sec("Hari ini", t) + sec("Esok", e) + sec("Menunggu deposit", un) + sec("Deposit perlu dipulangkan", rf) +
+      "\n\n" + (bad.length ? "🚨 " + bad.length + " masalah sistem: /kesihatan" : "✅ Sistem OK"));
+    return json({ ok: true });
+  }
+
   if (url.searchParams.get("setup") === "1") {
     const hook = Deno.env.get("SUPABASE_URL")! + "/functions/v1/telegram-bot";
     const r = await fetch("https://api.telegram.org/bot" + token + "/setWebhook", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url: hook, secret_token: secret, allowed_updates: ["message"], drop_pending_updates: true }),
+    });
+    await fetch("https://api.telegram.org/bot" + token + "/setMyCommands", { // menu butang di Telegram
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ commands: [
+        { command: "hari_ini", description: "Tempahan hari ini" }, { command: "esok", description: "Tempahan esok" },
+        { command: "belum_bayar", description: "Menunggu deposit" }, { command: "refund", description: "Deposit perlu dipulangkan" },
+        { command: "kesihatan", description: "Keadaan sistem" }, { command: "bantuan", description: "Senarai arahan" } ] }),
     });
     const info = await (await fetch("https://api.telegram.org/bot" + token + "/getWebhookInfo")).json().catch(() => null);
     return json({ ok: r.ok, set: r.ok, pending: info?.result?.pending_update_count ?? null, last_error: info?.result?.last_error_message ?? null });
