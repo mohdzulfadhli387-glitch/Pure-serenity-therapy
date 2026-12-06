@@ -309,3 +309,7 @@ body:not(.adm) .sec.alt+.gallery{background:linear-gradient(var(--mint) 50%,var(
 body:not(.adm) .reviews p{color:#c9d6cd}
 body:not(.adm) .wa,body:not(.adm) .wa:visited{color:#fff}
 body:not(.adm) .nav-cta,body:not(.adm) .nav-cta:visited{color:var(--g)}
+
+/* Banner jenama */
+.brand-banner{padding:56px max(20px,calc(50% - 560px)) 0;background:var(--mint)}
+.brand-banner img{width:100%;max-width:880px;height:auto;margin:0 auto;border-radius:20px;box-shadow:var(--shadow2)}
