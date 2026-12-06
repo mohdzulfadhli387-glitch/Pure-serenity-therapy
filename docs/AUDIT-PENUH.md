@@ -18,7 +18,7 @@ Kaedah: penasihat keselamatan dan prestasi Supabase, semakan hak (grant) dan pol
 ## Terbuka (keutamaan)
 1. **Leaked password protection** dimatikan (Supabase Auth). Tindakan pemilik: hidupkan. Risiko rendah (hanya akaun admin).
 2. **Token bot Telegram** pernah kelihatan dalam tangkapan skrin. Cadangan `/revoke` di BotFather, kemudian kemas kini rahsia `TELEGRAM_BOT_TOKEN`. Bot kini boleh sahkan deposit dan batal tempahan, jadi risiko kini lebih tinggi daripada sebelum ini. KEUTAMAAN TINGGI.
-3. **Polisi storan "admin padam bukti"** membenarkan admin memadam fail resit pembayaran. Bercanggah dengan semangat "jangan padam". Cadangan: gugurkan polisi (perlu kebenaran pemilik, tidak diubah).
+3. ~~Polisi storan "admin padam bukti"~~ DIGUGURKAN atas kebenaran pemilik (`026_drop_proof_delete_policy.sql`). Tiada kod yang menggunakannya. Hanya polisi baca kekal.
 4. **`pg_net` dalam skema `public`** (amaran). Memindahkan boleh merosakkan pemicu sedia ada; ditangguh, risiko rendah.
 5. Prestasi (INFO, abaikan pada skala ini): indeks untuk 2 kunci asing, polisi permisif berganda pada `blocked_dates`/`opening_hours`, indeks `bookings_slot_idx` tidak digunakan.
 
