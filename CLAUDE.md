@@ -23,7 +23,7 @@ Laman awam yang pelanggan buka: https://mohdzulfadhli387-glitch.github.io/Pure-s
 - `admin.html`, `admin.css`, `admin.js`, `admin-m02.js`: halaman admin (log masuk Supabase Auth)
 - `lib/supabase.js`: supabase-js 2.58.0 (salinan setempat, jangan edit)
 - `supabase/functions`: Edge Functions
-- `docs/`: panduan persediaan dan SQL (`supabase.sql`, `supabase-validate.sql`, `supabase-extra.sql`, `SETUP-SUPABASE.md`, `SETUP-SHEETS.md`)
+- `docs/`: panduan persediaan dan SQL (`supabase.sql`, `supabase-validate.sql`, `supabase-extra.sql`, `SETUP-SUPABASE.md`)
 
 ## Peraturan perniagaan
 - Pakej: Santai Murni RM70 (60 min), Warisan Sebenar RM120 (90 min, popular), Serenity Premium RM150 (120 min).

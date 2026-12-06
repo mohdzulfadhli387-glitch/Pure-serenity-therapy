@@ -8,10 +8,8 @@ Repo ini menggunakan Claude Code. Peraturan agen: lihat `CLAUDE.md`.
 ## Cara guna
 - Buka issue guna templat "Tugasan untuk Claude".
 
-## Simpan tempahan (Google Sheets)
-Lihat `docs/SETUP-SHEETS.md`. Letak URL Web App dalam `sheetUrl` di `config.js`.
-
-Atau guna Supabase: `docs/SETUP-SUPABASE.md`.
+## Simpan tempahan
+Guna Supabase: `docs/SETUP-SUPABASE.md`.
 
 ## Admin
 Halaman `admin.html` (log masuk Supabase Auth). Akses hanya untuk akaun dalam jadual `admin_users`.
