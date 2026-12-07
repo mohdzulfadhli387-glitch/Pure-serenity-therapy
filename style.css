@@ -313,3 +313,24 @@ body:not(.adm) .nav-cta,body:not(.adm) .nav-cta:visited{color:var(--g)}
 /* Banner jenama */
 .brand-banner{padding:56px max(20px,calc(50% - 560px)) 0;background:var(--mint)}
 .brand-banner img{width:100%;max-width:880px;height:auto;margin:0 auto;border-radius:20px;box-shadow:var(--shadow2)}
+
+/* ===== Paparan telefon ===== */
+.mbar,.swipe-hint{display:none}
+@media (max-width:640px){
+  .mbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:16;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(11,16,13,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid #27372d;transform:translateY(110%);transition:transform .25s}
+  .mbar.show{transform:none}
+  .mbar .btn{flex:1;padding:14px 10px;font-size:1rem;text-align:center;justify-content:center}
+  .mbar .btn.gold{flex:1.4}
+  body:has(.mbar) .wa{display:none}
+  body{padding-bottom:76px}
+  /* Infografik: leret mendatar */
+  .swipe-hint{display:inline}
+  .guide{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:4px 18px 14px;scroll-padding:0 18px;-webkit-overflow-scrolling:touch}
+  .guide a{flex:0 0 86%;scroll-snap-align:start}
+  /* Sasaran sentuhan lebih besar */
+  .foot-in a:not(.brand){padding:9px 0;margin:0}
+  input[type=checkbox]{width:22px;height:22px;margin-top:1px}
+  .nav-toggle,.brand{min-height:44px}
+  .pkgs .card::before{aspect-ratio:16/8}
+}
+body:not(.adm) .nav.solid .nav-toggle span,body:not(.adm) .nav.open .nav-toggle span{background:var(--hd)}
