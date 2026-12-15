@@ -27,7 +27,7 @@ const CONFIG = {
     ["Apa yang Ana bawa?", "Kami bawa alas urut, tuala dan minyak sendiri. Anda hanya perlu menyediakan ruang yang selesa."],
     ["Adakah harga termasuk caj perjalanan?", "Tidak. Caj perjalanan dikira berdasarkan jarak (km) dari Teluk Panglima Garang. Anda boleh melihat jumlahnya terus dalam borang tempahan."],
     ["Bagaimana untuk menempah?", "Isi borang tempahan dan tekan Hantar. Tempahan anda disimpan dan WhatsApp akan terbuka dengan maklumat tempahan sedia terisi. Selepas membuat pembayaran deposit, sila kemukakan resit sebagai bukti pembayaran."],
-    ["Kawasan mana yang dilitupi?", "Kami melitupi Teluk Panglima Garang dan kawasan sekitarnya. Jika anda berada di luar kawasan, caj perjalanan akan berbeza dan akan dimaklumkan melalui WhatsApp."],
+    ["Kawasan mana yang dilitupi?", "Kami meliputi Teluk Panglima Garang dan kawasan sekitarnya. Jika anda berada di luar kawasan, caj perjalanan akan berbeza dan akan dimaklumkan melalui WhatsApp."],
     ["Adakah slot terhad?", "Ya, slot terhad setiap hari. Tempah awal untuk mengelakkan kekecewaan."],
     ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda, contohnya jika anda mempunyai darah tinggi, sedang hamil atau mengalami kecederaan."],
     ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional. Deposit akan ditolak daripada jumlah bayaran jika anda meneruskan sesi urutan. Jika anda membatalkan tanpa memaklumkan lebih awal kepada pihak kami, deposit tidak dikembalikan."],
