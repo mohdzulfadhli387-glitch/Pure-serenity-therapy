@@ -56,7 +56,7 @@ h2{font-size:clamp(1.8rem,4.2vw,2.6rem)}
 
 /* ===== Hero ===== */
 .hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:center;color:#fff;overflow:hidden;padding:120px 20px 90px}
-.hero-bg{position:absolute;inset:0;background:url(images/hero-urut.jpg) center 30%/cover no-repeat;transform:scale(1.03)}
+.hero-bg{position:absolute;inset:0;background:url(images/hero-urut.webp) center 30%/cover no-repeat;transform:scale(1.03)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(9,38,21,.92) 0%,rgba(9,38,21,.78) 42%,rgba(9,38,21,.25) 100%)}
 .hero-in{position:relative;z-index:1;max-width:1200px;width:100%;margin:0 auto}
 .hero-in>*{max-width:620px}
@@ -88,9 +88,9 @@ h2{font-size:clamp(1.8rem,4.2vw,2.6rem)}
 .pkgs .card{position:relative;background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;border:1px solid var(--line)}
 .pkgs .card:hover{transform:translateY(-6px);box-shadow:var(--shadow2)}
 .pkgs .card::before{content:"";display:block;aspect-ratio:16/10;background:center/cover no-repeat}
-.pkgs .card:nth-child(1)::before{background-image:url(images/urut-tangan.jpg)}
-.pkgs .card:nth-child(2)::before{background-image:url(images/urut-wajah-kepala.jpg)}
-.pkgs .card:nth-child(3)::before{background-image:url(images/urut-badan.jpg)}
+.pkgs .card:nth-child(1)::before{background-image:url(images/urut-tangan.webp)}
+.pkgs .card:nth-child(2)::before{background-image:url(images/urut-wajah-kepala.webp)}
+.pkgs .card:nth-child(3)::before{background-image:url(images/urut-badan.webp)}
 .pkgs .card h3{font-size:1.35rem;padding:22px 24px 0}
 .pkgs .card .body{padding:12px 24px 26px;display:flex;flex-direction:column;flex:1}
 .dur{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);color:var(--mute);font-weight:500}
