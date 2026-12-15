@@ -354,3 +354,8 @@ footer{background:#17290d;border-top:4px solid #d4a53c}
 
 @media(max-width:820px){.h6d-in{grid-template-columns:1fr;grid-template-areas:"logo" "copy" "photo" "feats" "bar" "stones" "motto";max-width:520px}}
 @media(max-width:640px){.hero.h6d{padding:78px 12px 80px}.h6d-feats{grid-template-columns:1fr 1fr;row-gap:16px}.h6d-bar{text-align:center;justify-content:center}}
+
+.disc{margin:16px 0;padding:14px 16px;border:1px solid #e2c98a;border-left:4px solid var(--gold);border-radius:10px;background:#fbf7ea;font-size:.93rem;line-height:1.5}
+.disc b{display:block;margin-bottom:4px}
+.disc p{margin:0}
+.foot .small{font-size:.82rem;opacity:.72}

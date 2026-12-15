@@ -8,16 +8,16 @@ const rpc=(n,b)=>fetch(base+"/rest/v1/rpc/"+n,{method:"POST",headers:H,body:JSON
 const rm=n=>"RM"+(Math.round(Number(n)*100)/100);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const MSG={invalid:"Maklumat tidak sah. Semak nama, nombor telefon dan alamat serta elak memasukkan pautan.",
- terms_required:"Sila setuju dengan terma deposit.",blocked:"Maaf, tempahan dalam talian tidak dapat diproses. Sila hubungi kami melalui WhatsApp.",too_many_unpaid:"Anda sudah ada 2 tempahan belum dibayar. Sila bayar deposit atau tunggu ia luput dahulu.",busy:"Terlalu ramai sedang menempah. Sila cuba lagi dalam beberapa minit atau hubungi kami melalui WhatsApp.",rate_limited:"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi atau hubungi kami melalui WhatsApp.",
+ terms_required:"Sila setuju dengan terma deposit.",blocked:"Maaf, tempahan dalam talian tidak dapat diproses. Sila hubungi kami melalui telefon.",too_many_unpaid:"Anda sudah ada 2 tempahan belum dibayar. Sila bayar deposit atau tunggu ia luput dahulu.",busy:"Terlalu ramai sedang menempah. Sila cuba lagi dalam beberapa minit atau hubungi kami melalui telefon.",rate_limited:"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi atau hubungi kami melalui telefon.",
  quote_invalid:"Jarak perlu dikira semula. Ubah sedikit alamat atau tunggu sebentar, kemudian pilih masa semula.",
  quote_mismatch:"Alamat telah diubah selepas jarak dikira. Sila tunggu jarak dikira semula.",out_of_radius:"Alamat berada di luar kawasan perkhidmatan.",
  closed:"Kami tidak beroperasi pada masa itu. Sila pilih masa lain.",blocked:"Tarikh atau masa itu tidak tersedia.",too_soon:"Masa itu terlalu hampir. Sila pilih masa yang lebih lewat.",
  too_far:"Tarikh itu terlalu jauh. Sila pilih tarikh yang lebih awal.",unavailable:"Maaf, masa itu tidak lagi tersedia. Sila pilih masa lain.",
  duplicate:"Rujukan bertindih. Sila tekan Hantar Tempahan sekali lagi.",idem_conflict:"Maklumat telah berubah. Sila tekan Hantar Tempahan sekali lagi.",
- engine_disabled:"Tempahan dalam talian tidak tersedia buat masa ini. Sila hubungi kami melalui WhatsApp."};
+ engine_disabled:"Tempahan dalam talian tidak tersedia buat masa ini. Sila hubungi kami melalui telefon."};
 const QMSG={address_not_found:"Alamat tidak ditemui. Tambah nama taman, bandar dan poskod, atau guna lokasi anda.",address_unclear:"Alamat kurang jelas. Tambah nama taman, bandar dan poskod, atau guna lokasi anda.",
- no_route:"Laluan tidak ditemui. Sila semak alamat.",rate_limited:"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.",not_configured:"Pengiraan jarak belum tersedia. Sila hubungi kami melalui WhatsApp.",
- routing_unavailable:"Pengiraan jarak tidak tersedia buat masa ini. Sila hubungi kami melalui WhatsApp.",invalid:"Sila tulis alamat lengkap."};
+ no_route:"Laluan tidak ditemui. Sila semak alamat.",rate_limited:"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.",not_configured:"Pengiraan jarak belum tersedia. Sila hubungi kami melalui telefon.",
+ routing_unavailable:"Pengiraan jarak tidak tersedia buat masa ini. Sila hubungi kami melalui telefon.",invalid:"Sila tulis alamat lengkap."};
 
 let cat=null,quote=null,gps=null,slot=null,idem=null,busy=false,qSeq=0,sSeq=0,adT=null,lastAddr="";
 const REFCH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -84,12 +84,12 @@ async function getQuote(){
   try{
     const r=await fetch(base+"/functions/v1/travel-quote",{method:"POST",headers:H,body:JSON.stringify({address:a,lat:gps&&gps.lat,lon:gps&&gps.lon})});
     const j=await r.json();if(seq!==qSeq)return;
-    if(!j.ok){say(QMSG[j.code]||"Tidak dapat mengira jarak. Sila hubungi kami melalui WhatsApp.",true);return}
+    if(!j.ok){say(QMSG[j.code]||"Tidak dapat mengira jarak. Sila hubungi kami melalui telefon.",true);return}
     quote=j;
-    if(!j.within_radius){say("Alamat anda berjarak "+j.road_km+" km dan berada di luar kawasan perkhidmatan ("+cat.max_radius_km+" km). Jika alamat betul, sila hubungi kami melalui WhatsApp. Jika tidak, tambah nama taman, bandar dan poskod.",true);paint();return}
+    if(!j.within_radius){say("Alamat anda berjarak "+j.road_km+" km dan berada di luar kawasan perkhidmatan ("+cat.max_radius_km+" km). Jika alamat betul, sila hubungi kami melalui telefon. Jika tidak, tambah nama taman, bandar dan poskod.",true);paint();return}
     say("Jarak ikut jalan raya: "+j.road_km+" km. Caj perjalanan: "+rm(j.fee)+".");
     $("#eDate").disabled=false;paint();if($("#eDate").value)loadSlots();
-  }catch(_){if(seq===qSeq)say("Tidak dapat mengira jarak. Sila cuba lagi atau hubungi kami melalui WhatsApp.",true)}
+  }catch(_){if(seq===qSeq)say("Tidak dapat mengira jarak. Sila cuba lagi atau hubungi kami melalui telefon.",true)}
 }
 async function loadSlots(){
   const box=$("#eSlots"),info=$("#eInfo");slot=null;box.replaceChildren();info.textContent="";
@@ -141,16 +141,14 @@ document.addEventListener("submit",async e=>{
     const r=await rpc("create_booking",{p:{service_code:s.code,quote_id:quote.quote_id,start_local:slot,name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),
       conditions:conds,notes:f.health.value.trim(),ref,idempotency_key:idem,terms_version:cat.policy&&cat.policy.version,website:""}}).catch(()=>null);
     if(!r||!r.j){ // sistem tidak dapat dihubungi: tempahan tidak disimpan
-      if(w)w.close();err.textContent="Sistem tidak dapat dihubungi. Tempahan belum disimpan. Sila cuba lagi atau hubungi kami melalui WhatsApp.";return}
+      if(w)w.close();err.textContent="Sistem tidak dapat dihubungi. Tempahan belum disimpan. Sila cuba lagi atau hubungi kami melalui telefon.";return}
     let res=r.j;
     if(!r.ok||res.ok===false){
       if(w)w.close();const c=res.code||(res.message&&/sibuk/.test(res.message)?"busy":"");
       if(c==="duplicate"){setRef(genRef());idem=null}
       if(c==="unavailable"||c==="quote_invalid"||c==="closed"||c==="blocked"||c==="too_soon"){loadSlots()}
-      err.textContent=c==="busy"?"Sistem sibuk. Sila cuba lagi sebentar lagi.":(MSG[c]||"Tempahan tidak dapat diproses. Sila cuba lagi atau hubungi kami melalui WhatsApp.");return}
+      err.textContent=c==="busy"?"Sistem sibuk. Sila cuba lagi sebentar lagi.":(MSG[c]||"Tempahan tidak dapat diproses. Sila cuba lagi atau hubungi kami melalui telefon.");return}
     const paidPhone=f.phone.value.trim();
-    $("#doneWa").href="https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent("Salam, saya ada soalan tentang tempahan "+ref+".");
-    $("#doneWa").textContent="💬 Ada soalan? WhatsApp kami";
     $("#doneRef").textContent=ref;
     let h=document.getElementById("doneHold");if(!h){h=el("p");h.id="doneHold";$("#doneRef").closest("p").after(h)}
     h.textContent="Slot anda ditahan sehingga "+hold(res)+". Sila bayar deposit "+rm(res.deposit)+" dan muat naik resit bayaran di bawah sebelum waktu itu. Tempahan yang belum dibayar akan dilepaskan.";
@@ -186,12 +184,12 @@ document.addEventListener("submit",async e=>{
         const r3=await rpc("attach_proof",{p_ref:ref,p_phone:paidPhone,p_path:fname}).catch(()=>null);
         if(r3&&r3.ok&&r3.j&&r3.j.ok){fbt.textContent="✔ Resit diterima";fms.textContent="Terima kasih. Resit anda telah dihantar dan akan disemak oleh kami. Anda boleh semak status tempahan di semak.html pada bila-bila masa.";return}
         const code=r3&&r3.j&&r3.j.code;
-        fms.textContent=code==="rate_limited"?"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.":"Resit dimuat naik tetapi gagal dihantar. Sila cuba lagi atau hubungi kami melalui WhatsApp.";
+        fms.textContent=code==="rate_limited"?"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.":"Resit dimuat naik tetapi gagal dihantar. Sila cuba lagi atau hubungi kami melalui telefon.";
         fbt.disabled=false;fbt.textContent="⬆️ Cuba lagi";
       }catch(_){fms.textContent="Tidak dapat memuat naik. Semak sambungan internet dan cuba lagi.";fbt.disabled=false;fbt.textContent="⬆️ Cuba lagi"}
     };
     let pb=document.getElementById("donePaid");
-    if(!pb){pb=el("button","btn ghost","✅ Saya dah bayar deposit");pb.id="donePaid";pb.type="button";(document.getElementById("proofBox")||pay||$("#doneWa")).after(pb);
+    if(!pb){pb=el("button","btn ghost","✅ Saya dah bayar deposit");pb.id="donePaid";pb.type="button";(document.getElementById("proofBox")||pay).after(pb);
       const pm=el("p","small");pm.id="donePaidMsg";pb.after(pm)}
     pb.disabled=false;pb.textContent="✅ Saya dah bayar deposit";
     document.getElementById("donePaidMsg").textContent="Sudah bayar tetapi belum muat naik resit? Tekan ini untuk maklumkan kami.";

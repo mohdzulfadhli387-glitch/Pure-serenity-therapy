@@ -31,9 +31,8 @@ C.reviews.forEach(r=>{const c=el("div","card"),b=el("div","body");
 C.faq.forEach(([q,a])=>{const d=el("details");d.append(el("summary",null,q),el("p",null,a));$("#faqList").appendChild(d)});
 // WhatsApp
 const wa="https://wa.me/"+C.whatsapp;
-$("#heroWa").href=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");$("#waFloat").href=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");$("#waNum").textContent=C.displayPhone;
-$("#contactWa").href=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");
-["#telLink","#telBtn"].forEach(s=>$(s).href="tel:"+C.phoneTel);$("#telNum").textContent=C.displayPhone;
+{const h=wa+"?text="+encodeURIComponent("Salam, saya nak buat tempahan.");["#heroWa","#waFloat","#contactWa"].forEach(s=>{const e=$(s);if(e)e.href=h});const wn=$("#waNum");if(wn)wn.textContent=C.displayPhone}
+["#telLink","#telBtn"].forEach(s=>{const e=$(s);if(e)e.href="tel:"+C.phoneTel});{const tn=$("#telNum");if(tn)tn.textContent=C.displayPhone}
 $("#yr").textContent=new Date().getFullYear();
 
 // Kiraan
@@ -116,7 +115,7 @@ function waMsg(p,t,s,conds){return["*TEMPAHAN BARU - "+C.business+"*","Rujukan: 
   "Harga pakej: "+rm(p),outside()?"Caj perjalanan: LUAR KAWASAN (sila maklumkan harga)":"Caj perjalanan: "+rm(t),
   outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*","","Saya kemukakan resit pembayaran di bawah."].join("\n")}
 function finish(fallbackUrl){
-  $("#doneWa").href=fallbackUrl;$("#doneRef").textContent=refNow;
+  {const dw=$("#doneWa");if(dw)dw.href=fallbackUrl}$("#doneRef").textContent=refNow;
   f.reset();oi.hidden=true;oi.value="";calc();newRef();
   say("Tulis alamat lengkap (jalan, taman, poskod), kemudian tekan Kira jarak. Jarak dikira ikut jalan raya dari Teluk Panglima Garang.");
   const dn=$("#done");dn.hidden=false;dn.scrollIntoView({behavior:"smooth",block:"center"})}
