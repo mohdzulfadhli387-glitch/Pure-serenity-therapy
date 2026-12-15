@@ -49,7 +49,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="style.css?v=20270305">
+<link rel="stylesheet" href="style.css?v=20270306">
 </head>
 <body>
 
@@ -99,6 +99,53 @@
     <p class="h6d-motto"><b>Pure Serenity Therapy</b>Urutan tradisional khas wanita · Selangor</p>
   </div>
 </header>
+
+<section class="ads" id="promo" aria-roledescription="karusel" aria-label="Promosi Pure Serenity Therapy">
+  <div class="ad-slide is-on">
+    <img src="images/urut-badan.webp" srcset="images/urut-badan-500.webp 500w, images/urut-badan.webp 1000w" sizes="100vw" alt="" width="1000" height="667">
+    <div class="ad-txt">
+      <p class="ad-tag">Pakej 1 · 60 minit</p>
+      <h2>Urutan tradisional ke rumah anda</h2>
+      <p>RM70 sahaja. Terapis wanita. Alas urut, tuala dan minyak kami bawa.</p>
+      <a class="btn gold" href="#tempah">Tempah sekarang</a>
+    </div>
+  </div>
+  <div class="ad-slide">
+    <img src="images/batu-panas-500.webp" srcset="images/batu-panas-500.webp 500w, images/batu-panas.webp 1000w" sizes="100vw" alt="" width="1000" height="667" loading="lazy">
+    <div class="ad-txt">
+      <p class="ad-tag">Pakej 2 · 90 minit · Paling popular</p>
+      <h2>Urutan mendalam dan totok wajah</h2>
+      <p>RM120. Pilih masa yang kosong terus dalam borang tempahan.</p>
+      <a class="btn gold" href="#tempah">Tempah sekarang</a>
+    </div>
+  </div>
+  <div class="ad-slide">
+    <img src="images/tuala-bunga-500.webp" srcset="images/tuala-bunga-500.webp 500w, images/tuala-bunga.webp 1000w" sizes="100vw" alt="" width="1000" height="667" loading="lazy">
+    <div class="ad-txt">
+      <p class="ad-tag">Pakej 3 · 120 minit</p>
+      <h2>Urutan penuh, totok wajah dan sengkak perut</h2>
+      <p>RM150. Sesi paling lengkap untuk badan yang letih.</p>
+      <a class="btn gold" href="#tempah">Tempah sekarang</a>
+    </div>
+  </div>
+  <div class="ad-slide">
+    <img src="images/urut-tangan-500.webp" srcset="images/urut-tangan-500.webp 500w, images/urut-tangan.webp 1000w" sizes="100vw" alt="" width="1000" height="666" loading="lazy">
+    <div class="ad-txt">
+      <p class="ad-tag">Caj perjalanan</p>
+      <h2>5 km pertama tanpa caj perjalanan</h2>
+      <p>Selepas itu RM1 setiap km. Deposit RM30 untuk sahkan slot anda.</p>
+      <a class="btn gold" href="#tempah">Tempah sekarang</a>
+    </div>
+  </div>
+  <button type="button" class="ad-nav ad-prev" aria-label="Promosi sebelumnya">&#8249;</button>
+  <button type="button" class="ad-nav ad-next" aria-label="Promosi seterusnya">&#8250;</button>
+  <div class="ad-dots" role="group" aria-label="Pilih promosi">
+    <button type="button" class="is-on" aria-label="Promosi 1"></button>
+    <button type="button" aria-label="Promosi 2"></button>
+    <button type="button" aria-label="Promosi 3"></button>
+    <button type="button" aria-label="Promosi 4"></button>
+  </div>
+</section>
 
 <section class="stats" aria-label="Ringkasan perkhidmatan">
   <div><b>RM70</b><span>Harga pakej bermula</span></div>
@@ -321,6 +368,26 @@
 
 <script src="config.js?v=20270306"></script>
 <script src="app.js?v=20270305"></script>
+<script>
+(function(){
+var box=document.getElementById("promo");if(!box)return;
+var sl=[].slice.call(box.querySelectorAll(".ad-slide")),dots=[].slice.call(box.querySelectorAll(".ad-dots button")),i=0,t=null;
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function go(n){i=(n+sl.length)%sl.length;sl.forEach(function(e,k){e.classList.toggle("is-on",k===i)});dots.forEach(function(e,k){e.classList.toggle("is-on",k===i)})}
+function play(){if(reduce||t)return;t=setInterval(function(){go(i+1)},4500)}
+function stop(){if(t){clearInterval(t);t=null}}
+dots.forEach(function(d,k){d.addEventListener("click",function(){stop();go(k);play()})});
+box.querySelector(".ad-prev").addEventListener("click",function(){stop();go(i-1);play()});
+box.querySelector(".ad-next").addEventListener("click",function(){stop();go(i+1);play()});
+box.addEventListener("mouseenter",stop);box.addEventListener("mouseleave",play);
+box.addEventListener("focusin",stop);box.addEventListener("focusout",play);
+document.addEventListener("visibilitychange",function(){document.hidden?stop():play()});
+var x=null;box.addEventListener("touchstart",function(e){x=e.touches[0].clientX},{passive:true});
+box.addEventListener("touchend",function(e){if(x==null)return;var d=e.changedTouches[0].clientX-x;if(Math.abs(d)>40){stop();go(i+(d<0?1:-1));play()}x=null},{passive:true});
+play();
+})();
+</script>
+
 <script src="engine.js?v=20270306"></script>
 <script>
 (function(){
