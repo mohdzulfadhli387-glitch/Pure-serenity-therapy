@@ -38,9 +38,9 @@ $("#fStatus").addEventListener("change",render);$("#fSearch").addEventListener("
 async function load(){
   $("#appErr").textContent="";
   const {data,error}=await sb.from("bookings").select("*").order("created_at",{ascending:false}).limit(500);
-  if(error){$("#appErr").textContent="Gagal memuatkan tempahan.";return}
+  if(error){$("#appErr").textContent="Gagal memuatkan tempahan. Cuba muat semula.";return}
   rows=data||[];
-  if(!rows.length&&!(await isAdmin()))$("#appErr").textContent="Akaun ini belum didaftarkan sebagai admin.";
+  if(!rows.length&&!(await isAdmin()))$("#appErr").textContent="Akaun ini tiada akses admin. Minta pemilik menambah emel anda dalam senarai admin.";
   render();
 }
 async function isAdmin(){const {data}=await sb.rpc("is_admin");return data===true}
@@ -56,7 +56,7 @@ function render(){
     const c=el("div","bk st-"+STATUS.indexOf(r.status));
     const h=el("div","bk-h");h.append(el("b",null,r.name),el("span","pill",r.status));c.appendChild(h);
     const rowsInfo=[
-      ["Rujukan",r.ref||"-"],["Masuk",fmt(r.created_at)],["Telefon",r.phone],["Pakej",r.service],
+      ["Rujukan",r.ref||"-"],["Dihantar",fmt(r.created_at)],["Telefon",r.phone],["Pakej",r.service],
       ["Tarikh",(r.booking_date||"-")+" "+(r.booking_time||"")],
       ["Alamat",(r.address||"-")+(r.km!=null?" ("+r.km+" km)":"")],
       ["Harga",rm(r.price)+" · Caj perjalanan: "+(isNaN(Number(r.travel))?r.travel:rm(r.travel))],
@@ -68,7 +68,7 @@ function render(){
     const sel=el("select");STATUS.forEach(s=>{const o=el("option",null,s);o.value=s;if(s===r.status)o.selected=true;sel.appendChild(o)});
     sel.addEventListener("change",async()=>{sel.disabled=true;
       const {error}=await sb.from("bookings").update({status:sel.value}).eq("id",r.id);
-      if(error){$("#appErr").textContent=/PS403/.test(error.message||"")?"Peralihan ini perlu dibuat melalui butang tindakan di bawah tempahan.":"Gagal menukar status.";sel.value=r.status}else{r.status=sel.value;render()}
+      if(error){$("#appErr").textContent=/PS403/.test(error.message||"")?"Status ini tidak boleh ditukar dari menu. Guna butang tindakan pada kad tempahan.":"Gagal menukar status. Cuba lagi.";sel.value=r.status}else{r.status=sel.value;render()}
       sel.disabled=false});
     // Pembatalan, bukan padam: baris asal dan sejarahnya dikekalkan.
     const cxl=el("button","lnk danger","Batal");
@@ -80,15 +80,15 @@ function render(){
       if(st==="confirmed"){
         sebab=(prompt("Sebab pembatalan (sekurang-kurangnya 3 aksara):","")||"").trim();
         if(sebab.length<3){$("#appErr").textContent="Sebab diperlukan untuk tempahan yang sudah disahkan.";return}
-      }else if(!confirm("Batalkan tempahan "+r.name+"? Rekod asal dikekalkan."))return;
+      }else if(!confirm("Batalkan tempahan "+r.name+"? Rekod dikekalkan dan tidak dipadam."))return;
       cxl.disabled=true;
       if(st){
         const {data,error}=await sb.rpc("admin_cancel",{p_id:r.id,p_by:"admin",p_reason:sebab,p_forfeit:false});
-        if(error||(data&&data.ok===false))$("#appErr").textContent="Gagal membatalkan."+(data&&data.code?" ("+data.code+")":"");
+        if(error||(data&&data.ok===false))$("#appErr").textContent="Gagal membatalkan. Cuba lagi."+(data&&data.code?" Kod: "+data.code:"");
         else await load();
       }else{
         const {error}=await sb.from("bookings").update({status:"Dibatalkan"}).eq("id",r.id);
-        if(error)$("#appErr").textContent="Gagal membatalkan.";else{r.status="Dibatalkan";render()}
+        if(error)$("#appErr").textContent="Gagal membatalkan. Cuba lagi.";else{r.status="Dibatalkan";render()}
       }
       cxl.disabled=false});
     act.append(w,t,sel,cxl);c.appendChild(act);

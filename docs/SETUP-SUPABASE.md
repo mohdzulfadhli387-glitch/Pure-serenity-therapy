@@ -12,4 +12,4 @@
 - Jangan matikan RLS pada jadual `bookings`.
 
 ## Nota percuma
-Projek percuma Supabase **dijeda selepas ~7 hari tiada aktiviti**. Jika dijeda, tekan Restore di dashboard. Tempahan yang masuk semasa dijeda gagal disimpan, tetapi WhatsApp tetap sampai.
+Projek percuma Supabase **dijeda selepas ~7 hari tiada aktiviti**. Jika dijeda, tekan Restore di dashboard. Tempahan yang masuk semasa dijeda gagal disimpan. Minta pelanggan telefon untuk tempahan manual sementara menunggu Supabase dihidupkan semula.

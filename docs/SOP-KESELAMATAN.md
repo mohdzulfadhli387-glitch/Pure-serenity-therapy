@@ -1,25 +1,45 @@
-# SOP keselamatan (draf untuk disemak oleh pemilik)
-Perkhidmatan: urutan di rumah pelanggan, khas untuk wanita. Dokumen ini ialah cadangan; sesuaikan dengan keadaan sebenar.
+# SOP keselamatan dan operasi
+Perkhidmatan: urutan tradisional khas wanita di rumah pelanggan.
+Kemas kini: 15 Disember 2026 (v2). Dokumen ini untuk kegunaan pemilik dan admin.
 
-## Sebelum tempahan disahkan
-- Semak butiran tempahan di admin: nama, nombor telefon, alamat, nota kesihatan. Tempahan tanpa rujukan bayaran yang sepadan jangan disahkan.
-- Pelanggan mesti mengesahkan tempahan untuk wanita (kotak pada borang). Jika pemesan jelas bukan wanita atau tidak jelas, hubungi melalui WhatsApp dahulu sebelum sahkan deposit; jika tidak sesuai, guna **Kami batal** (deposit dipulangkan).
-- Alamat diluar kawasan 25 km tidak diterima oleh sistem.
+## 1. Data pelanggan tidak boleh dipadam
 
-## Hari servis
-- Beritahu seorang kenalan: nama pelanggan (rujukan), alamat, masa mula dan masa dijangka siap. Gunakan pautan lokasi WhatsApp.
+- Panel admin **tiada butang padam** untuk tempahan, dan memang tidak sepatutnya ada.
+- Untuk membatalkan tempahan, guna butang **Batal** atau **Batal tempahan**. Status bertukar kepada `cancelled`, tetapi baris tempahan, sebab dan keseluruhannya dikekalkan.
+- Jangan padam atau ubah baris `bookings` secara terus di Supabase (SQL / Table Editor). Semua perubahan mesti melalui butang admin supaya jejak audit kekal.
+- Jangan cuba kosongkan jadual (`TRUNCATE` atau `DELETE`). Pangkalan data sudah menghalangnya dengan pengawal `guard_no_truncate`, dan hak `DELETE` telah dibuang daripada akaun admin.
+- Data peribadi (nama, telefon, alamat, catatan kesihatan) ditukar kepada `[dipadam]` secara automatik 90 hari selepas tempahan selesai atau dibatalkan (fungsi `purge_expired_data`, dijalankan oleh **Jalankan penyelenggaraan** dan cron harian). Rujukan dan jumlah bayaran dikekalkan untuk rekod kewangan.
+- Jika pelanggan meminta data peribadi dipadam lebih awal: sahkan identiti melalui telefon, catat permintaan itu, dan rujuk kepada pemilik. Hanya pemilik yang boleh buat pemadaman awal di Supabase, dan hanya pada ruang data peribadi (bukan baris tempahan).
+- Jangan muat turun CSV atau tangkap layar data pelanggan ke telefon peribadi. Jika perlu untuk kerja, padam fail itu selepas siap.
+- Sandaran harian dalam baldi peribadi `backups` (Supabase Storage) mengandungi data peribadi pelanggan. Jangan muat turun atau kongsi.
+
+## 2. Sebelum tempahan disahkan
+
+- Semak butiran tempahan di admin: nama, telefon, alamat, catatan kesihatan.
+- Buka **Lihat bukti bayaran** (pautan sah 5 minit). Pastikan jumlah RM30 diterima dan rujukan pembayaran sepadan dengan rujukan tempahan.
+- Jangan tekan **Sahkan deposit** tanpa bukti bayaran. Jika pelanggan menekan "Saya dah bayar deposit" tetapi tiada resit, telefon atau WhatsApp pelanggan untuk minta resit dahulu.
+- Pelanggan mesti menandakan tempahan adalah untuk wanita (kotak pada borang). Jika pemesan jelas bukan wanita atau tidak jelas, telefon dahulu sebelum sahkan deposit. Jika tidak sesuai, guna **Kami batal** (deposit dipulangkan).
+- Alamat di luar lingkungan 25 km tidak diterima oleh sistem.
+
+## 3. Hari servis
+
+- Beritahu seorang kenalan: nama pelanggan (rujukan), alamat, masa mula dan masa dijangka siap. Kongsi pautan lokasi.
 - Hantar mesej "sampai" dan "selesai" kepada kenalan tersebut.
 - Pastikan ada sekurang-kurangnya seorang lagi wanita dewasa di rumah semasa sesi, jika boleh.
-- Berhenti dan tinggalkan lokasi jika rasa tidak selamat atau diminta perkara di luar perkhidmatan. Tiada alasan diperlukan.
+- Berhenti dan tinggalkan lokasi jika rasa tidak selamat atau diminta perkara di luar perkhidmatan. Tiada sebab diperlukan.
 
-## Tanda amaran
-Permintaan di luar urutan, mesej tidak sopan, alamat berubah di saat akhir, tiada sesiapa di rumah, pelanggan mabuk. Tindakan: batal sesi, rekod ringkas, **sekat nombor** di admin (butang "Sekat nombor" pada kad tempahan).
+## 4. Tanda amaran
 
-## Sekat nombor
-- Di admin, pada kad tempahan, tekan **Sekat nombor**. Nombor itu tidak boleh menempah lagi dalam talian (paparan neutral: "hubungi kami melalui WhatsApp").
+Permintaan di luar perkhidmatan, mesej tidak sopan, alamat berubah di saat akhir, tiada sesiapa di rumah, pelanggan mabuk. Tindakan: batal sesi, catat ringkas dalam admin, **Sekat nombor** pada kad tempahan.
+
+## 5. Sekat nombor
+
+- Di admin, pada kad tempahan, tekan **Sekat nombor**. Nombor itu tidak boleh menempah lagi dalam talian; pelanggan nampak mesej neutral: "Sila hubungi kami melalui telefon."
 - Senarai nombor disekat dan butang **Buang sekatan** ada di panel admin.
-- Simpan sebab ringkas; jangan simpan butiran peribadi tambahan.
+- Simpan sebab yang ringkas. Jangan simpan butiran peribadi tambahan.
 
-## Data dan privasi
-- Sandaran harian dalam baldi peribadi `backups` (Supabase Storage) mengandungi data peribadi pelanggan. Jangan muat turun ke telefon atau kongsi tanpa sebab.
-- Pelanggan boleh minta data dipadam; rujuk tempoh simpanan dalam `purge_expired_data` dan nyatakan dalam dasar privasi.
+## 6. Pembatalan dan bayaran balik
+
+- Sistem mengira polisi 24 jam secara automatik: batal 24 jam atau lebih sebelum sesi = deposit dipulangkan; kurang 24 jam = deposit tidak dikembalikan.
+- Jika kita yang membatalkan (contohnya terapis sakit), pilih **Kami batal** supaya deposit dipulangkan.
+- Selepas bayaran balik dibuat dalam aplikasi bank, tekan **Sahkan bayaran balik** dan isi rujukan bank. Rekod ini tidak boleh dipadam; jika tersilap, catat pembetulan dalam nota.

@@ -13,27 +13,28 @@ const CONFIG = {
   mapboxToken: "pk.eyJ1IjoienVsZmFkaGxpMzg3IiwiYSI6ImNtd2VsdmttaDBndDAyem9tdzl1b2JjdjYifQ.Gty4_Er_CbBuaZ9NOfFGcg", // token AWAM (pk.) sahaja; hadkan URL di akaun Mapbox
   roadFactor: 1.3,                   // anggaran jika perkhidmatan laluan tidak tersedia
   // Caj perjalanan ikut km dari lokasi asal. 0-freeKm = percuma; selepas itu perKm x (km - freeKm), dibundarkan ke atas. UBAH ikut kadar sebenar.
-  // coverKm = had kawasan liputan; di luar had, harga berbeza dan dimaklumkan melalui WhatsApp.
+  // coverKm = had kawasan liputan; di luar had, tempahan perlu dimaklumkan melalui telefon.
   travel: { perKm: 1.0, freeKm: 5, minCharge: 1, coverKm: 25 },
   services: [
     { id: "p1", name: "Pakej 1: Santai Murni", minutes: 60, price: 70, popular: false, icon: "🌿",
-      points: ["Urutan tradisional", "Sesuai untuk menghilangkan lenguh harian"] },
+      points: ["Urutan tradisional seluruh badan", "Untuk lenguh harian dan relaksasi"] },
     { id: "p2", name: "Pakej 2: Warisan Sebenar", minutes: 90, price: 120, popular: true, icon: "⭐",
-      points: ["Urutan mendalam + Totok Wajah"] },
+      points: ["Urutan mendalam dan totok wajah"] },
     { id: "p3", name: "Pakej 3: Serenity Premium", minutes: 120, price: 150, popular: false, icon: "💎",
-      points: ["Urutan penuh", "Urut Tradisional + Totok Wajah + Sengkak Perut"] }
+      points: ["Urutan tradisional penuh", "Termasuk totok wajah dan sengkak perut"] }
   ],
   faq: [
-    ["Apa yang Ana bawa?", "Kami bawa alas urut, tuala dan minyak sendiri. Anda hanya perlu menyediakan ruang yang selesa."],
-    ["Adakah harga termasuk caj perjalanan?", "Tidak. Caj perjalanan dikira berdasarkan jarak (km) dari Teluk Panglima Garang. Anda boleh melihat jumlahnya terus dalam borang tempahan."],
-    ["Bagaimana untuk menempah?", "Isi borang tempahan dan tekan Hantar. Tempahan anda disimpan terus dalam sistem kami dan anda akan nampak rujukan tempahan. Selepas membuat pembayaran deposit, sila muat naik resit sebagai bukti pembayaran dalam halaman yang sama."],
-    ["Kawasan mana yang dilitupi?", "Kami meliputi Teluk Panglima Garang dan kawasan sekitarnya. Jika anda berada di luar kawasan, caj perjalanan akan berbeza dan akan dimaklumkan oleh kami melalui telefon."],
-    ["Adakah slot terhad?", "Ya, slot terhad setiap hari. Tempah awal untuk mengelakkan kekecewaan."],
-    ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda, contohnya jika anda mempunyai darah tinggi, sedang hamil atau mengalami kecederaan."],
-    ["Kenapa perlu bayar deposit RM30?", "Deposit RM30 diperlukan untuk mengesahkan tempahan urutan tradisional. Deposit akan ditolak daripada jumlah bayaran jika anda meneruskan sesi urutan. Jika anda membatalkan tanpa memaklumkan lebih awal kepada pihak kami, deposit tidak dikembalikan."],
-    ["Bagaimana pembayaran dibuat?", "Deposit RM30 dibayar melalui QR semasa anda menempah, kemudian sila muat naik resit sebagai bukti pembayaran. Baki dibayar selepas sesi urutan, dan kaedah bayarannya akan dimaklumkan oleh kami melalui telefon."]
-  ],
-    // Ulasan pelanggan (nama dipendekkan untuk privasi).
+    ["Apa yang perlu saya sediakan?", "Kami bawa alas urut, tuala dan minyak. Anda hanya perlu sediakan ruang yang selesa untuk alas urut."],
+    ["Adakah harga termasuk caj perjalanan?", "Tidak. Lima kilometer pertama dari Teluk Panglima Garang tanpa caj. Selepas itu RM1 setiap km, dan jumlahnya dipaparkan dalam borang sebelum anda hantar."],
+    ["Bagaimana cara menempah?", "Isi borang tempahan dan tekan Hantar. Anda akan nampak rujukan tempahan. Selepas itu bayar deposit RM30 melalui QR DuitNow dan muat naik resit dalam halaman yang sama. Kami akan semak dan sahkan."],
+    ["Kawasan mana yang dilitupi?", "Teluk Panglima Garang dan kawasan sekitar dalam lingkungan 25 km. Jika alamat anda di luar had itu, kami akan telefon anda untuk memaklumkan caj perjalanan sebelum tempahan disahkan."],
+    ["Adakah slot terhad?", "Ya. Setiap hari ada bilangan slot yang terhad. Tempah awal untuk mendapat masa yang anda mahu."],
+    ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda. Contohnya jika anda hamil, ada darah tinggi atau baru cedera. Kami boleh menyesuaikan atau menolak tempahan jika ia tidak selamat."],
+    ["Kenapa perlu bayar deposit RM30?", "Deposit menahan slot anda dan ditolak daripada jumlah bayaran. Batal lebih 24 jam sebelum sesi: deposit dipulangkan. Batal kurang 24 jam: deposit tidak dikembalikan."],
+    ["Bagaimana pembayaran dibuat?", "Semasa menempah, imbas QR DuitNow dan muat naik resit sebagai bukti. Baki dibayar selepas sesi; kaedahnya akan dimaklumkan semasa kami mengesahkan tempahan anda."],
+    ["Adakah urutan ini rawatan perubatan?", "Tidak. Ini urutan tradisional untuk relaksasi dan keselesaan, bukan rawatan atau nasihat perubatan. Jika anda hamil, sedang sakit atau dalam rawatan doktor, dapatkan nasihat doktor dahulu."],
+    ["Bolehkah saya batal atau tukar masa?", "Ya. Hubungi kami secepat mungkin melalui telefon. Untuk pertukaran masa, kami akan maklumkan sama ada slot baharu tersedia."],
+  ],    // Ulasan pelanggan (nama dipendekkan untuk privasi).
   reviews: [
     { name: "Pelanggan N.", stars: 5, text: "Alhamdulillah, semalam lepas urut saya tidur 3 jam. Bangun-bangun suami ajak jalan pergi makan, badan segar. Hari ini pun sama, buat kerja rumah dah tak rasa berat macam malas-malas sebelum ni. Urutan pun sedap, puas hati sangat. Insya-Allah boleh repeat lagi." },
     { name: "Pelanggan M.", stars: 5, text: "Terima kasih kak urut kita. Best sangat, ringan terus badan. Nanti bila-bila boleh repeat lagi." },

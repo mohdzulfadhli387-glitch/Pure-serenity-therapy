@@ -16,7 +16,7 @@
 </header>
 <main>
 <section class="policy">
-  <p>Masukkan rujukan tempahan dan nombor telefon yang anda gunakan semasa menempah.</p>
+  <p>Masukkan rujukan tempahan dan nombor telefon yang anda guna semasa menempah.</p>
   <form id="semak" novalidate>
     <label>Rujukan tempahan<input name="ref" placeholder="PST-XXXXX" autocapitalize="characters" autocomplete="off" required maxlength="9"></label>
     <label>No. telefon<input name="phone" type="tel" inputmode="tel" placeholder="01x-xxxxxxx" autocomplete="tel" required maxlength="30"></label>
@@ -27,27 +27,27 @@
   <p class="small"><a href="index.html">&larr; Kembali ke laman utama</a></p>
 </section>
 </main>
-<script src="config.js?v=20261216"></script>
+<script src="config.js?v=20270306"></script>
 <script>
 (function(){
 const C=CONFIG,sb=C.supabase,$=s=>document.querySelector(s),f=$("#semak"),res=$("#sRes"),err=$("#sErr");
 const base=sb.url.replace(/\/$/,""),H={apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json"};
 const rm=n=>"RM"+(Math.round(Number(n)*100)/100);
 const fmt=t=>new Date(t).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kuala_Lumpur"});
-const wa="https://wa.me/"+C.whatsapp;
+const tel="tel:"+C.phoneTel;
 function label(j){
   const s=j.status,p=j.payment,d=j.disposition;
-  if(s==="pending_payment")return["Menunggu deposit","Slot anda ditahan sehingga "+(j.hold_expires_at?fmt(j.hold_expires_at):"-")+". Sila bayar deposit "+rm(j.deposit)+" dan muat naik resit bayaran di halaman tempahan (atau hantar melalui WhatsApp). Selepas itu kami akan mengesahkan."];
-  if(s==="confirmed")return["Disahkan ✔","Deposit diterima. Kami akan datang pada waktu yang dijadualkan."];
-  if(s==="completed")return["Selesai","Terima kasih kerana memilih kami."];
-  if(s==="expired")return["Luput","Slot telah dilepaskan kerana deposit belum disahkan. Jika anda sudah membayar, sila hubungi kami melalui WhatsApp dengan resit anda."];
-  if(s==="no_show")return["Tidak hadir","Sesi ini ditanda sebagai tidak hadir."];
+  if(s==="pending_payment")return["Menunggu deposit","Slot anda ditahan sehingga "+(j.hold_expires_at?fmt(j.hold_expires_at):"-")+". Bayar deposit "+rm(j.deposit)+" melalui QR DuitNow dan muat naik resit di halaman tempahan. Kami akan semak dan sahkan selepas itu."];
+  if(s==="confirmed")return["Disahkan","Deposit diterima. Terapis akan datang pada masa yang dijadualkan."];
+  if(s==="completed")return["Selesai","Sesi telah selesai. Terima kasih kerana menempah dengan kami."];
+  if(s==="expired")return["Luput","Slot dilepaskan kerana deposit tidak disahkan dalam tempoh yang ditetapkan. Jika anda sudah membayar, telefon kami dan nyatakan rujukan ini."];
+  if(s==="no_show")return["Tidak hadir","Anda tidak hadir semasa terapis sampai. Deposit tidak dikembalikan."];
   if(s==="cancelled"){
-    if(d==="refund_due"||p==="refund_pending")return["Dibatalkan","Deposit anda akan dipulangkan. Kami akan menghubungi anda."];
+    if(d==="refund_due"||p==="refund_pending")return["Dibatalkan","Deposit akan dipulangkan. Kami akan telefon anda untuk urusan bayaran balik."];
     if(d==="refunded"||p==="refunded")return["Dibatalkan","Deposit telah dipulangkan."];
-    return["Dibatalkan",d==="forfeited"?"Pembatalan kurang daripada 24 jam; deposit tidak dikembalikan mengikut terma.":"Tempahan ini telah dibatalkan."];
+    return["Dibatalkan",d==="forfeited"?"Dibatalkan kurang 24 jam sebelum sesi. Deposit tidak dikembalikan, mengikut terma.":"Tempahan telah dibatalkan."];
   }
-  return["Dalam proses","Sila hubungi kami melalui WhatsApp untuk maklumat lanjut."];
+  return["Dalam proses","Telefon kami untuk maklumat lanjut tentang tempahan ini."];
 }
 f.addEventListener("submit",async e=>{e.preventDefault();err.textContent="";res.hidden=true;
   const ref=f.ref.value.trim().toUpperCase(),phone=f.phone.value.trim();
@@ -61,18 +61,18 @@ f.addEventListener("submit",async e=>{e.preventDefault();err.textContent="";res.
     res.replaceChildren();
     const mk=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
     res.append(mk("b",t),mk("p",(j.service||"")+" · "+j.date+" "+j.time),mk("p",m));
-    const a=document.createElement("a");a.className="btn wa-btn";a.href=wa;a.target="_blank";a.rel="noopener";a.textContent="💬 WhatsApp kami";res.append(a);
+    const a=document.createElement("a");a.className="btn";a.href=tel;a.textContent="📞 Telefon "+C.displayPhone;res.append(a);
     const kind=(j.status==="pending_payment"||j.status==="confirmed")?"cancel":(j.status==="cancelled"&&(j.disposition==="refund_due"||j.payment==="refund_pending"))?"refund":null;
     if(kind){
       const q=document.createElement("button");q.type="button";q.className="btn";q.textContent=kind==="cancel"?"Mohon batal tempahan":"Tanya status pemulangan deposit";
       const note=mk("p","");note.className="small";
       q.addEventListener("click",async()=>{
-        if(kind==="cancel"&&!confirm("Hantar permohonan batal? Pembatalan kurang 24 jam sebelum mula: deposit tidak dipulangkan. Kami akan menghubungi anda untuk mengesahkan."))return;
+        if(kind==="cancel"&&!confirm("Hantar permohonan batal? Lebih 24 jam sebelum sesi: deposit dipulangkan. Kurang 24 jam: deposit tidak dikembalikan. Kami akan telefon anda untuk mengesahkan."))return;
         q.disabled=true;
         try{
           const r2=await fetch(base+"/rest/v1/rpc/request_booking_action",{method:"POST",headers:H,body:JSON.stringify({p_ref:ref,p_phone:phone,p_kind:kind})});
           const j2=await r2.json();
-          note.textContent=j2&&j2.ok===true?"Permohonan dihantar. Kami akan menghubungi anda melalui WhatsApp.":j2&&j2.code==="rate_limited"?"Terlalu banyak percubaan. Cuba lagi sebentar lagi.":"Permohonan tidak dapat dihantar. Sila hubungi kami melalui WhatsApp.";
+          note.textContent=j2&&j2.ok===true?"Permohonan dihantar. Kami akan telefon anda untuk mengesahkan.":j2&&j2.code==="rate_limited"?"Terlalu banyak percubaan. Cuba lagi sebentar lagi.":"Permohonan tidak dapat dihantar. Sila telefon kami.";
           if(!(j2&&j2.ok===true))q.disabled=false;
         }catch(_){note.textContent="Sistem tidak dapat dihubungi. Sila cuba lagi.";q.disabled=false}
       });

@@ -1,7 +1,7 @@
 # Pelan Sistem Tempahan (Draf — belum ada kod)
 
 ## 1. Keputusan
-- **Workflow hibrid**: slot dikunci sementara (hold 3 jam) sebaik tempahan dihantar. Deposit online disahkan webhook → auto-sahkan. Deposit manual (resit WhatsApp/upload) → admin sahkan.
+- **Workflow hibrid**: slot dikunci sementara (hold 3 jam) sebaik tempahan dihantar. Deposit online disahkan webhook → auto-sahkan. Deposit manual (resit dimuat naik dalam halaman tempahan) → admin sahkan.
 - **Roles**: Pelanggan (wanita), Admin/pemilik, Therapist.
 - **Payment**: deposit RM30 (FPX/DuitNow QR) + fallback resit manual. Baki tunai/QR selepas servis.
 - **Edge case utama**: double-booking & therapist bertindih (termasuk masa perjalanan).
@@ -95,7 +95,7 @@ Lulus pada Postgres tempatan: tiada double-booking walaupun 15 permintaan serent
 `017_no_mfa_admin_notify.sql`: `is_admin()` tidak lagi menuntut aal2 dan faktor TOTP dipadam; kod 2FA dibuang daripada `admin.html`/`admin.js`. Notifikasi: pemicu `after insert` pada `bookings` → `pg_net` → Edge Function `notify-admin` → Telegram (tanpa nama/telefon/alamat), idempotent melalui `claim_admin_notification`. Tambahan: admin berbunyi dan tajuk tab berubah bila tempahan belum bayar bertambah (semak tiap 30 saat). Telegram aktif selepas `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` ditetapkan.
 
 ## 15. Butang "Saya dah bayar" (018)
-`018_paid_claim.sql`: RPC `report_paid(ref, telefon)` (anon, had kadar, ref + telefon mesti sepadan) merekod tuntutan bayaran sekali dan memicu mesej Telegram "Pelanggan kata dah bayar". Ia hanya TUNTUTAN; admin masih mengesahkan deposit selepas semak resit di WhatsApp. Butang berada pada skrin selepas tempahan (`engine.js`).
+`018_paid_claim.sql`: RPC `report_paid(ref, telefon)` (anon, had kadar, ref + telefon mesti sepadan) merekod tuntutan bayaran sekali dan memicu mesej Telegram "Pelanggan kata dah bayar". Ia hanya TUNTUTAN; admin masih mengesahkan deposit selepas semak resit yang dimuat naik. Butang berada pada skrin selepas tempahan (`engine.js`).
 
 ## 16. Bayar selepas hantar
 Kotak bayaran (QR, no. akaun, rujukan) disembunyikan sebelum hantar dan dipaparkan dalam skrin siap dengan rujukan tempahan sebenar (`engine.js`). Sebelum ini kotak bayaran memaparkan rujukan BARU selepas hantar (versi lama sahih menunjukkan rujukan tidak sepadan). Ujian pelayar (Playwright, respons Supabase palsu): rujukan sama pada skrin siap, kotak bayaran, `create_booking` dan `report_paid`; tiada ralat konsol. Ralat `#calcKm` null dalam `app.js` dibetulkan.
@@ -119,4 +119,4 @@ Kotak bayaran (QR, no. akaun, rujukan) disembunyikan sebelum hantar dan dipapark
 `health-check` kini juga menyemak: `laman` (GitHub Pages hidup dan memuatkan `engine.js`), `tempahan-online` (ujian sebenar melalui API awam: sebut harga perjalanan kemudian `get_slots`; juga gagal jika enjin dimatikan atau tiada jam operasi), `bayaran-tertunggak` (tuntutan "dah bayar" tidak disemak >2 jam, deposit perlu dipulangkan >72 jam). Semuanya menghantar Telegram bila rosak dan bila pulih, dan muncul di panel "Kesihatan sistem" serta `/kesihatan`. Ujian live: semua OK. Tidak dilindungi: ralat khusus pada satu peranti pelanggan, dan kegagalan pembayaran di bank (bayaran manual di luar sistem).
 
 ## 24. Tindakan admin melalui Telegram (025)
-`025_bot_actions.sql` + `telegram-bot`: `/sahkan`, `/batal`, `/kamibatal [sebab]`, `/selesai`, `/tidakhadir [sebab]` + `PST-XXXXX`. Dua langkah: bot menunjukkan pratonton dengan butang Ya/Tidak (id sekali guna, luput 10 minit), tindakan hanya dijalankan selepas "Ya". Tindakan menggunakan fungsi admin SEDIA ADA (mesin keadaan, polisi 24 jam, jejak audit) dengan mewakili akaun admin dalam satu transaksi; fungsi `bot_action_*` hanya `service_role`; hanya chat admin dilayan. Tiada padam. Resit deposit tetap disemak manusia di WhatsApp. Diuji (transaksi digulung balik): sahkan, kami batal, guna semula id ditolak, status tak sah ditolak, rujukan salah ditolak.
+`025_bot_actions.sql` + `telegram-bot`: `/sahkan`, `/batal`, `/kamibatal [sebab]`, `/selesai`, `/tidakhadir [sebab]` + `PST-XXXXX`. Dua langkah: bot menunjukkan pratonton dengan butang Ya/Tidak (id sekali guna, luput 10 minit), tindakan hanya dijalankan selepas "Ya". Tindakan menggunakan fungsi admin SEDIA ADA (mesin keadaan, polisi 24 jam, jejak audit) dengan mewakili akaun admin dalam satu transaksi; fungsi `bot_action_*` hanya `service_role`; hanya chat admin dilayan. Tiada padam. Resit deposit tetap disemak manusia melalui butang Lihat bukti bayaran. Diuji (transaksi digulung balik): sahkan, kami batal, guna semula id ditolak, status tak sah ditolak, rujukan salah ditolak.
