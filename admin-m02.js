@@ -24,6 +24,7 @@ window.PS_ADMIN_EXTRA=(card,act,r,ctx)=>{
   const B=(txt,fn,cls)=>{const b=el("button",cls||"lnk",txt);b.type="button";b.addEventListener("click",async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}});act.appendChild(b)};
   const done=async(fn,args,msg)=>{const d=await call(fn,args,ctx);if(d){if(msg)ctx.err("");await ctx.reload();if(d.result&&d.result!=="confirmed")ctx.err("Keputusan: "+d.result)}};
   const st=r.booking_status,pay=r.payment_status,disp=r.deposit_disposition;
+  if(r.proof_path)B("Lihat bukti bayaran",async()=>{const {data,error}=await sb.storage.from("payment-proofs").createSignedUrl(r.proof_path,300);if(error||!data||!data.signedUrl){ctx.err("Gagal membuka bukti: "+(error?error.message:""));return}window.open(data.signedUrl,"_blank","noopener")},"lnk gold");
   if(r.phone)B("Sekat nombor",async()=>{const why=ask("Sebab sekatan (wajib, ringkas; elak data peribadi tambahan):","");if(why&&confirm("Sekat nombor ini daripada menempah dalam talian?"))await done("admin_block_phone",{p_phone:r.phone,p_reason:why})},"lnk danger");
   if(st==="pending_payment"||(st==="expired"&&pay==="unpaid"))B("Sahkan deposit",async()=>{
     const amt=ask("Jumlah deposit diterima (RM):",String(r.deposit_amount||r.deposit||30));if(amt==null)return;

@@ -57,7 +57,8 @@ async function init(){
   // terma
   const t=el("div","terms");t.innerHTML="<b>Terma deposit</b>";const tp=el("p",null,cat.policy&&cat.policy.body||"");t.appendChild(tp);
   document.querySelector("label.consent").before(t);
-  document.querySelector("label.consent").lastChild.textContent=" Saya telah membaca dan bersetuju dengan terma deposit di atas, dan maklumat ini dihantar kepada Pure Serenity Therapy melalui WhatsApp serta direkodkan untuk tempahan saya.";
+  const cl=f.consent.closest("label");
+  cl.lastChild.textContent=" Saya telah membaca dan bersetuju dengan terma deposit di atas, dan maklumat ini direkodkan untuk tempahan saya.";
   f.addEventListener("input",paint);paint();
 }
 function paint(){
@@ -134,7 +135,7 @@ document.addEventListener("submit",async e=>{
   if(!f.consent.checked){err.textContent="Sila setuju dengan terma untuk meneruskan.";return}
   const conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value==="Lain-lain"?"Lain-lain"+(f.otherText.value?" ("+f.otherText.value.trim()+")":""):x.value).join(", ")||"-";
   const ref=curRef();idem=idem||crypto.randomUUID();
-  let w=null;try{w=window.open("","_blank")}catch(_){}
+  let w=null; // tiada tab WhatsApp dibuka; tempahan selesai dalam halaman
   const btn=f.querySelector("button[type=submit]"),old=btn.textContent;busy=true;btn.disabled=true;btn.textContent="Menghantar...";
   try{
     const r=await rpc("create_booking",{p:{service_code:s.code,quote_id:quote.quote_id,start_local:slot,name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),
@@ -148,25 +149,59 @@ document.addEventListener("submit",async e=>{
       if(c==="unavailable"||c==="quote_invalid"||c==="closed"||c==="blocked"||c==="too_soon"){loadSlots()}
       err.textContent=c==="busy"?"Sistem sibuk. Sila cuba lagi sebentar lagi.":(MSG[c]||"Tempahan tidak dapat diproses. Sila cuba lagi atau hubungi kami melalui WhatsApp.");return}
     const paidPhone=f.phone.value.trim();
-    const url="https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(waMsg(res,s,conds,ref));
-    let opened=false;if(w){try{w.opener=null;w.location.href=url;opened=true}catch(_){}}
-    $("#doneWa").href=url;$("#doneRef").textContent=ref;
+    $("#doneWa").href="https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent("Salam, saya ada soalan tentang tempahan "+ref+".");
+    $("#doneWa").textContent="💬 Ada soalan? WhatsApp kami";
+    $("#doneRef").textContent=ref;
     let h=document.getElementById("doneHold");if(!h){h=el("p");h.id="doneHold";$("#doneRef").closest("p").after(h)}
-    h.textContent="Slot anda ditahan sehingga "+hold(res)+". Sila bayar deposit "+rm(res.deposit)+" sebelum waktu itu dan kemukakan resit melalui WhatsApp. Tempahan yang belum dibayar akan dilepaskan.";
+    h.textContent="Slot anda ditahan sehingga "+hold(res)+". Sila bayar deposit "+rm(res.deposit)+" dan muat naik resit bayaran di bawah sebelum waktu itu. Tempahan yang belum dibayar akan dilepaskan.";
     const pay=document.querySelector(".pay");
     if(pay){$("#refCode").textContent=ref;pay.hidden=false;$("#done").appendChild(pay)}
+    // kotak muat naik resit bayaran
+    let box=document.getElementById("proofBox");
+    if(!box){
+      box=el("div","proof");box.id="proofBox";
+      box.appendChild(el("b",null,"Muat naik resit bayaran"));
+      box.appendChild(el("p","small","Format JPG, PNG, WebP atau PDF, saiz maksimum 5 MB. Resit akan disemak oleh pihak kami."));
+      const fi=document.createElement("input");fi.type="file";fi.id="proofFile";fi.accept="image/jpeg,image/png,image/webp,application/pdf";
+      box.appendChild(fi);
+      const fb=el("button","btn gold","⬆️ Hantar resit");fb.type="button";fb.id="proofBtn";box.appendChild(fb);
+      const fm=el("p","small");fm.id="proofMsg";fm.setAttribute("aria-live","polite");box.appendChild(fm);
+      const ps=document.querySelector(".pay");
+      if(ps&&ps.parentNode===document.getElementById("done"))ps.after(box);else $("#done").appendChild(box);
+    }
+    const fin=document.getElementById("proofFile"),fbt=document.getElementById("proofBtn"),fms=document.getElementById("proofMsg");
+    fin.value="";fbt.disabled=false;fbt.textContent="⬆️ Hantar resit";fms.textContent="";
+    fbt.onclick=async()=>{
+      const file=fin.files&&fin.files[0];
+      if(!file){fms.textContent="Sila pilih gambar atau fail resit dahulu.";return}
+      if(!["image/jpeg","image/png","image/webp","application/pdf"].includes(file.type)){fms.textContent="Format tidak disokong. Sila pilih JPG, PNG, WebP atau PDF.";return}
+      if(file.size>5*1024*1024){fms.textContent="Saiz fail melebihi 5 MB. Sila pilih fail yang lebih kecil.";return}
+      const ext=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+      const fname=crypto.randomUUID()+"."+ext;
+      fbt.disabled=true;fbt.textContent="Memuat naik...";
+      try{
+        const base=sb.url.replace(/\/$/,"");
+        const up=await fetch(base+"/storage/v1/object/payment-proofs/"+fname,{method:"POST",headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":file.type},body:file});
+        if(!up.ok){let j={};try{j=await up.json()}catch(_){};fms.textContent=j.message||"Muat naik gagal. Sila cuba lagi.";fbt.disabled=false;fbt.textContent="⬆️ Cuba lagi";return}
+        const r3=await rpc("attach_proof",{p_ref:ref,p_phone:paidPhone,p_path:fname}).catch(()=>null);
+        if(r3&&r3.ok&&r3.j&&r3.j.ok){fbt.textContent="✔ Resit diterima";fms.textContent="Terima kasih. Resit anda telah dihantar dan akan disemak oleh kami. Anda boleh semak status tempahan di semak.html pada bila-bila masa.";return}
+        const code=r3&&r3.j&&r3.j.code;
+        fms.textContent=code==="rate_limited"?"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.":"Resit dimuat naik tetapi gagal dihantar. Sila cuba lagi atau hubungi kami melalui WhatsApp.";
+        fbt.disabled=false;fbt.textContent="⬆️ Cuba lagi";
+      }catch(_){fms.textContent="Tidak dapat memuat naik. Semak sambungan internet dan cuba lagi.";fbt.disabled=false;fbt.textContent="⬆️ Cuba lagi"}
+    };
     let pb=document.getElementById("donePaid");
-    if(!pb){pb=el("button","btn","✅ Saya dah bayar deposit");pb.id="donePaid";pb.type="button";(pay||$("#doneWa")).after(pb);
+    if(!pb){pb=el("button","btn ghost","✅ Saya dah bayar deposit");pb.id="donePaid";pb.type="button";(document.getElementById("proofBox")||pay||$("#doneWa")).after(pb);
       const pm=el("p","small");pm.id="donePaidMsg";pb.after(pm)}
-    pb.disabled=false;pb.textContent="✅ Saya dah bayar deposit";document.getElementById("donePaidMsg").textContent="Tekan selepas anda bayar dan hantar resit melalui WhatsApp supaya kami semak dengan segera.";
+    pb.disabled=false;pb.textContent="✅ Saya dah bayar deposit";
+    document.getElementById("donePaidMsg").textContent="Sudah bayar tetapi belum muat naik resit? Tekan ini untuk maklumkan kami.";
     pb.onclick=async()=>{pb.disabled=true;const m=document.getElementById("donePaidMsg");
       const r2=await rpc("report_paid",{p_ref:ref,p_phone:paidPhone}).catch(()=>null);
-      if(r2&&r2.ok&&r2.j&&r2.j.ok){pb.textContent="✔ Kami telah dimaklumkan";m.textContent="Terima kasih. Kami akan sahkan selepas semak resit anda di WhatsApp. Pastikan resit sudah dihantar."}
-      else{pb.disabled=false;m.textContent=r2&&r2.j&&r2.j.code==="rate_limited"?"Terlalu banyak percubaan. Sila hubungi kami melalui WhatsApp.":"Tidak berjaya dimaklumkan. Sila hantar resit melalui WhatsApp."}};
+      if(r2&&r2.ok&&r2.j&&r2.j.ok){pb.textContent="✔ Kami telah dimaklumkan";m.textContent="Terima kasih. Kami akan semak bayaran anda. Untuk mempercepatkan, muat naik resit di atas."}
+      else{pb.disabled=false;m.textContent=r2&&r2.j&&r2.j.code==="rate_limited"?"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.":"Tidak berjaya dimaklumkan. Sila muat naik resit di atas."}};
     f.reset();quote=null;slot=null;gps=null;idem=null;lastAddr="";$("#eSlots").replaceChildren();$("#eDate").value="";$("#eDate").disabled=true;
     setRef(genRef());say("Tulis alamat lengkap (jalan, taman, bandar, poskod). Jarak dikira automatik ikut jalan raya.");paint();
     $("#done").hidden=false;$("#done").scrollIntoView({behavior:"smooth",block:"center"});
-    if(!opened)err.textContent="Jika WhatsApp tidak terbuka, tekan butang Buka WhatsApp di bawah.";
   }finally{busy=false;btn.disabled=false;btn.textContent=old}
 },true);
 init();

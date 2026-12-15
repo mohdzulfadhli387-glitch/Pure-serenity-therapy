@@ -37,7 +37,7 @@ const fmt=t=>new Date(t).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-di
 const wa="https://wa.me/"+C.whatsapp;
 function label(j){
   const s=j.status,p=j.payment,d=j.disposition;
-  if(s==="pending_payment")return["Menunggu deposit","Slot anda ditahan sehingga "+(j.hold_expires_at?fmt(j.hold_expires_at):"-")+". Sila bayar deposit "+rm(j.deposit)+" dan hantar resit melalui WhatsApp. Selepas itu kami akan mengesahkan."];
+  if(s==="pending_payment")return["Menunggu deposit","Slot anda ditahan sehingga "+(j.hold_expires_at?fmt(j.hold_expires_at):"-")+". Sila bayar deposit "+rm(j.deposit)+" dan muat naik resit bayaran di halaman tempahan (atau hantar melalui WhatsApp). Selepas itu kami akan mengesahkan."];
   if(s==="confirmed")return["Disahkan ✔","Deposit diterima. Kami akan datang pada waktu yang dijadualkan."];
   if(s==="completed")return["Selesai","Terima kasih kerana memilih kami."];
   if(s==="expired")return["Luput","Slot telah dilepaskan kerana deposit belum disahkan. Jika anda sudah membayar, sila hubungi kami melalui WhatsApp dengan resit anda."];
