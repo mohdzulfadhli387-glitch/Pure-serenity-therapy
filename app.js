@@ -40,10 +40,10 @@ const f=$("#bookForm");
 const svc=()=>C.services.find(s=>s.id===f.service.value);
 const kmv=()=>Math.min(Math.max(parseFloat(f.km.value)||0,0),1e6);
 const outside=()=>kmv()>C.travel.coverKm;
-function travel(){const km=kmv();if(km<=0||outside())return 0;if(km<=C.travel.freeKm)return 0;return Math.max(C.travel.minCharge,Math.ceil((km-C.travel.freeKm)*C.travel.perKm))}
+function travel(){const km=kmv();if(km<=0||outside())return 0;if(km<=C.travel.freeKm)return 0;const blk=C.travel.blockKm||5;return Math.max(C.travel.minCharge,Math.ceil((km-C.travel.freeKm)/blk)*blk*C.travel.perKm)}
 function calc(){const p=svc().price,t=travel(),o=outside();
   $("#sPrice").textContent=rm(p);
-  $("#sTravel").textContent=o?"Luar kawasan (dimaklumkan melalui WhatsApp)":rm(t);
+  $("#sTravel").textContent=o?"Luar kawasan (kami akan telefon anda)":rm(t);
   $("#sTotal").textContent=o?rm(p)+" + caj perjalanan":rm(p+t);$("#sDeposit").textContent=rm(C.deposit);$("#sBalance").textContent=o?rm(Math.max(0,p-C.deposit))+" + caj perjalanan":rm(Math.max(0,p+t-C.deposit));return [p,t]}
 f.addEventListener("input",calc);calc();
 const REFCH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

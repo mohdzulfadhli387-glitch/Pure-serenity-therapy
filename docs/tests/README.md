@@ -36,4 +36,4 @@ Pangkalan data ujian dibina semula dengan `010`, `011`, `012`; `pg_cron` diganti
 | 25 km | 20 | 90 |
 | 26 km | ditolak `out_of_radius` | - |
 
-Selaras dengan CLAUDE.md: 5 km pertama percuma, RM1 setiap km selepas itu (dibundar ke atas), had 25 km. Dua cron (`pst-nightly-maintenance`, `pst-expire-holds`) berdaftar.
+Selaras dengan CLAUDE.md: 5 km pertama percuma, RM5 bagi setiap 5 km selepas itu (blok terakhir dikira penuh), had 25 km. Dua cron (`pst-nightly-maintenance`, `pst-expire-holds`) berdaftar.

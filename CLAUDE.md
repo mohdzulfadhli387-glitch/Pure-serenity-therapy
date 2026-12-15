@@ -28,7 +28,7 @@ Laman awam yang pelanggan buka: https://mohdzulfadhli387-glitch.github.io/Pure-s
 ## Peraturan perniagaan
 - Pakej: Santai Murni RM70 (60 min), Warisan Sebenar RM120 (90 min, popular), Serenity Premium RM150 (120 min).
 - Deposit RM30 setiap tempahan.
-- Caj perjalanan: 5 km pertama percuma, selepas itu RM1 setiap km (dibundar ke atas). Had kawasan 25 km.
+- Caj perjalanan: 5 km pertama percuma, selepas itu RM5 bagi setiap 5 km (blok terakhir dikira penuh). Had kawasan 25 km.
 - Tempahan "Menunggu deposit" luput selepas 60 minit (enjin M02; laluan lama 3 jam). Maksimum 2 tempahan belum bayar bagi satu nombor telefon dan 8 secara global. Pembatalan pelanggan: >=24 jam sebelum mula deposit dipulangkan, kurang 24 jam hangus.
 - Harga, deposit dan formula caj juga disahkan di pangkalan data. Jika ubah di `config.js`, ubah juga fungsi `guard_booking_insert` (lihat `docs/supabase-validate.sql`).
 

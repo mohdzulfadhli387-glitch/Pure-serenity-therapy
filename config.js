@@ -12,9 +12,9 @@ const CONFIG = {
   originQuery: "Teluk Panglima Garang, Kuala Langat, Selangor, Malaysia", // titik mula pengiraan jarak
   mapboxToken: "pk.eyJ1IjoienVsZmFkaGxpMzg3IiwiYSI6ImNtd2VsdmttaDBndDAyem9tdzl1b2JjdjYifQ.Gty4_Er_CbBuaZ9NOfFGcg", // token AWAM (pk.) sahaja; hadkan URL di akaun Mapbox
   roadFactor: 1.3,                   // anggaran jika perkhidmatan laluan tidak tersedia
-  // Caj perjalanan ikut km dari lokasi asal. 0-freeKm = percuma; selepas itu perKm x (km - freeKm), dibundarkan ke atas. UBAH ikut kadar sebenar.
+  // Caj perjalanan ikut km dari lokasi asal. 0-freeKm = percuma; selepas itu perKm bagi setiap blok blockKm km (blok terakhir dikira penuh).
   // coverKm = had kawasan liputan; di luar had, tempahan perlu dimaklumkan melalui telefon.
-  travel: { perKm: 1.0, freeKm: 5, minCharge: 1, coverKm: 25 },
+  travel: { perKm: 1.0, freeKm: 5, blockKm: 5, minCharge: 1, coverKm: 25 },
   services: [
     { id: "p1", name: "Pakej 1: Santai Murni", minutes: 60, price: 70, popular: false, icon: "🌿",
       points: ["Urutan tradisional seluruh badan", "Untuk lenguh harian dan relaksasi"] },
@@ -25,7 +25,7 @@ const CONFIG = {
   ],
   faq: [
     ["Apa yang perlu saya sediakan?", "Kami bawa alas urut, tuala dan minyak. Anda hanya perlu sediakan ruang yang selesa untuk alas urut."],
-    ["Adakah harga termasuk caj perjalanan?", "Tidak. Lima kilometer pertama dari Teluk Panglima Garang tanpa caj. Selepas itu RM1 setiap km, dan jumlahnya dipaparkan dalam borang sebelum anda hantar."],
+    ["Adakah harga termasuk caj perjalanan?", "Tidak. 5 km pertama dari Teluk Panglima Garang tanpa caj. Selepas itu RM5 untuk setiap 5 km (maksimum 25 km), dan jumlahnya dipaparkan dalam borang sebelum anda hantar."],
     ["Bagaimana cara menempah?", "Isi borang tempahan dan tekan Hantar. Anda akan nampak rujukan tempahan. Selepas itu bayar deposit RM30 melalui QR DuitNow dan muat naik resit dalam halaman yang sama. Kami akan semak dan sahkan."],
     ["Kawasan mana yang dilitupi?", "Teluk Panglima Garang dan kawasan sekitar dalam lingkungan 25 km. Jika alamat anda di luar had itu, kami akan telefon anda untuk memaklumkan caj perjalanan sebelum tempahan disahkan."],
     ["Adakah slot terhad?", "Ya. Setiap hari ada bilangan slot yang terhad. Tempah awal untuk mendapat masa yang anda mahu."],
