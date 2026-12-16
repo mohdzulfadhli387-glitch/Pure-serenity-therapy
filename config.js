@@ -24,16 +24,16 @@ const CONFIG = {
       points: ["Urutan tradisional penuh", "Termasuk totok wajah dan sengkak perut"] }
   ],
   faq: [
-    ["Apa yang perlu saya sediakan?", "Kami bawa alas urut, tuala dan minyak. Anda hanya perlu sediakan ruang yang selesa untuk alas urut."],
-    ["Adakah harga termasuk caj perjalanan?", "Tidak. 5 km pertama dari Teluk Panglima Garang tanpa caj. Selepas itu RM10 untuk setiap 5 km (maksimum 25 km), dan jumlahnya dipaparkan dalam borang sebelum anda hantar."],
-    ["Bagaimana cara menempah?", "Isi borang tempahan dan tekan Hantar. Anda akan nampak rujukan tempahan. Selepas itu bayar deposit RM30 melalui QR DuitNow dan muat naik resit dalam halaman yang sama. Kami akan semak dan sahkan."],
-    ["Kawasan mana yang dilitupi?", "Teluk Panglima Garang dan kawasan sekitar dalam lingkungan 25 km. Jika alamat anda di luar had itu, kami akan telefon anda untuk memaklumkan caj perjalanan sebelum tempahan disahkan."],
-    ["Adakah slot terhad?", "Ya. Setiap hari ada bilangan slot yang terhad. Tempah awal untuk mendapat masa yang anda mahu."],
-    ["Kenapa perlu isi sejarah kesihatan?", "Supaya urutan sesuai dan selamat untuk anda. Contohnya jika anda hamil, ada darah tinggi atau baru cedera. Kami boleh menyesuaikan atau menolak tempahan jika ia tidak selamat."],
-    ["Kenapa perlu bayar deposit RM30?", "Deposit menahan slot anda dan ditolak daripada jumlah bayaran. Batal lebih 24 jam sebelum sesi: deposit dipulangkan. Batal kurang 24 jam: deposit tidak dikembalikan."],
-    ["Bagaimana pembayaran dibuat?", "Semasa menempah, imbas QR DuitNow dan muat naik resit sebagai bukti. Baki dibayar selepas sesi; kaedahnya akan dimaklumkan semasa kami mengesahkan tempahan anda."],
+    ["Apa yang perlu saya sediakan?", "Kami bawa alas urut, tuala dan minyak. Anda cuma perlu sediakan ruang yang lapang untuk alas urut."],
+    ["Adakah harga termasuk caj perjalanan?", "Tidak. 5 km pertama dari Teluk Panglima Garang percuma. Selepas itu RM10 bagi setiap 5 km, sehingga 25 km. Jumlahnya dipaparkan dalam borang sebelum anda hantar."],
+    ["Bagaimana cara menempah?", "Isi borang dan tekan Hantar. Simpan rujukan tempahan yang dipaparkan. Kemudian bayar deposit RM30 melalui QR DuitNow dan muat naik resit di halaman yang sama. Kami semak dan sahkan."],
+    ["Kawasan mana yang dilitupi?", "Teluk Panglima Garang dan kawasan dalam lingkungan 25 km. Jika alamat anda di luar had itu, kami akan telefon anda untuk memaklumkan caj perjalanan sebelum tempahan disahkan."],
+    ["Adakah slot terhad?", "Ya. Bilangan slot setiap hari terhad. Tempah lebih awal untuk pilih masa yang anda mahu."],
+    ["Kenapa perlu isi sejarah kesihatan?", "Supaya kami tahu keadaan anda sebelum sesi bermula, contohnya jika anda hamil, ada darah tinggi atau baru cedera. Kami boleh laraskan urutan, atau menolak tempahan jika tidak selamat."],
+    ["Kenapa perlu bayar deposit RM30?", "Deposit menahan slot anda dan ditolak daripada jumlah bayaran. Jika batal lebih 24 jam sebelum sesi, deposit dipulangkan. Jika kurang 24 jam, deposit tidak dikembalikan."],
+    ["Bagaimana pembayaran dibuat?", "Semasa menempah, bayar deposit RM30 melalui QR DuitNow dan muat naik resit sebagai bukti. Baki dibayar selepas sesi. Kami maklumkan caranya semasa mengesahkan tempahan anda."],
     ["Adakah urutan ini rawatan perubatan?", "Tidak. Ini urutan tradisional untuk relaksasi dan keselesaan, bukan rawatan atau nasihat perubatan. Jika anda hamil, sedang sakit atau dalam rawatan doktor, dapatkan nasihat doktor dahulu."],
-    ["Bolehkah saya batal atau tukar masa?", "Ya. Hubungi kami secepat mungkin melalui telefon. Untuk pertukaran masa, kami akan maklumkan sama ada slot baharu tersedia."],
+    ["Bolehkah saya batal atau tukar masa?", "Ya. Telefon kami secepat mungkin. Untuk tukar masa, kami akan maklumkan sama ada slot baharu masih ada."],
   ],    // Ulasan pelanggan (nama dipendekkan untuk privasi).
   reviews: [
     { name: "Pelanggan N.", stars: 5, text: "Alhamdulillah, semalam lepas urut saya tidur 3 jam. Bangun-bangun suami ajak jalan pergi makan, badan segar. Hari ini pun sama, buat kerja rumah dah tak rasa berat macam malas-malas sebelum ni. Urutan pun sedap, puas hati sangat. Insya-Allah boleh repeat lagi." },

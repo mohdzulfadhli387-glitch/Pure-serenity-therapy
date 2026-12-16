@@ -1,6 +1,7 @@
 /* ===== Pure Serenity Therapy: reka bentuk premium (2027) ===== */
 @font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/PlayfairDisplay-700.woff2) format("woff2")}
 @font-face{font-family:"Playfair Display";font-style:italic;font-weight:700;font-display:swap;src:url(fonts/PlayfairDisplay-700i.woff2) format("woff2")}
+@font-face{font-family:"Great Vibes";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/GreatVibes-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(fonts/Poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(fonts/Poppins-500.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(fonts/Poppins-600.woff2) format("woff2")}
@@ -382,4 +383,192 @@ body:not(.adm) .ad-txt h2{margin:0 0 8px;font-size:clamp(1.45rem,3.4vw,2.3rem);l
   .ads + .stats{margin-top:14px}
   .ad-txt{padding:16px 18px 46px}
   .ad-nav{display:none}
+}
+
+/* ===== Tema "Serenity Warisan": espresso & burgundy dengan emas champagne ===== */
+body.landing{
+  --ink:#f3dfc1;--mute:#c9b295;--line:rgba(212,162,89,.28);
+  --gold:#e2b66f;--gold2:#d5a052;
+  --serif:"Playfair Display",Georgia,serif;
+  --script:"Great Vibes",cursive;
+  background:#1a0b09;color:var(--ink);
+  --shadow:0 16px 40px rgba(0,0,0,.55);--shadow2:0 24px 60px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+body.landing::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 80% at 50% 0,rgba(240,163,75,.07),transparent 60%),radial-gradient(100% 70% at 50% 100%,rgba(122,28,28,.22),transparent 70%)}
+body.landing>*{position:relative;z-index:1}
+
+/* Navigasi */
+body.landing .nav:not(.solid):not(.open){background:linear-gradient(180deg,rgba(26,8,9,.96),rgba(36,10,13,.82))}
+body.landing .nav.solid,body.landing .nav.open{background:rgba(32,10,11,.96);box-shadow:0 4px 22px rgba(0,0,0,.6);border-bottom:1px solid rgba(212,162,89,.22)}
+body.landing .nav.solid .brand,body.landing .nav.open .brand{color:#f0d3a0}
+body.landing .nav.solid .brand img,body.landing .nav.open .brand img{filter:brightness(0) invert(1)}
+body.landing .nav.solid .brand small,body.landing .nav.open .brand small{color:var(--gold)}
+body.landing .nav.solid .nav-links a,body.landing .nav.open .nav-links a{color:#f3dfc1}
+body.landing .nav.solid .nav-links a:hover{color:var(--gold)}
+body.landing .nav.solid .nav-toggle span,body.landing .nav.open .nav-toggle span{background:#f3dfc1}
+body.landing .nav-links{background:#240c0d}
+body.landing .nav-links a{color:#f3dfc1!important;border-bottom-color:rgba(212,162,89,.18)}
+body.landing .nav-cta{color:#2a070c!important}
+
+/* Tipografi */
+body.landing h1,body.landing h2,body.landing h3{color:#e9c88c;font-family:var(--serif)}
+body.landing h2,body.landing .nav.solid .nav-links a{text-shadow:none}
+body.landing h2{color:#e9c88c;letter-spacing:.01em}
+body.landing .eyebrow{color:var(--gold);letter-spacing:.26em}
+body.landing .sec-head{position:relative}
+body.landing .sec-head h2::after{content:"";display:block;width:120px;height:12px;margin:14px auto 0;background:radial-gradient(circle at 50% 50%,#e2b66f 0 2px,transparent 2.5px),linear-gradient(90deg,transparent,rgba(226,182,111,.75) 35%,rgba(226,182,111,.75) 65%,transparent);background-size:auto,100% 1px;background-repeat:no-repeat;background-position:center;opacity:.85}
+body.landing .why-text .sec-head h2::after,body.landing .why-text h2::after{margin-left:0}
+
+/* Seksyen */
+body.landing .sec{background:#1e0d0b}
+body.landing .sec.alt,body.landing .brand-banner{background:radial-gradient(circle at 100% 0,rgba(122,28,28,.35),transparent 50%),radial-gradient(circle at 0 100%,rgba(240,163,75,.07),transparent 45%),#250c0d}
+body.landing .sec-head p:not(.eyebrow){color:#c9b295}
+
+/* Hero */
+body.landing .hero.h6d{background:radial-gradient(circle at 12% 4%,rgba(240,163,75,.20),transparent 40%),radial-gradient(circle at 88% 20%,rgba(122,28,28,.35),transparent 55%),linear-gradient(170deg,#2a0a0e,#200a0b 50%,#1a0b09);color:#ecd9b8}
+body.landing .hero.h6d::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(32,6,9,.55),transparent 35%,rgba(26,11,9,.5))}
+body.landing .hero.h6d .h6d-in{position:relative;z-index:1}
+body.landing .hero.h6d h1{color:#f6d9a6;-webkit-text-fill-color:#f6d9a6;text-shadow:0 2px 12px rgba(0,0,0,.65);font-size:clamp(2.15rem,5vw,3.7rem);line-height:1.14}
+body.landing .hero.h6d h1 em{display:block;font-family:var(--script);font-weight:400;font-size:1.34em;line-height:1.15;margin-top:4px;color:#f3dfc1;-webkit-text-fill-color:#f3dfc1;letter-spacing:.01em}
+body.landing .hero.h6d .lead{color:#d9c7a8}
+body.landing .h6d-logo img{border-radius:24px;box-shadow:0 24px 55px rgba(0,0,0,.65),0 0 0 2px rgba(226,182,111,.85),0 0 0 6px rgba(90,20,25,.9)}
+body.landing .h6d-photo{border:2px solid rgba(226,182,111,.7);box-shadow:0 24px 55px rgba(0,0,0,.65)}
+body.landing .h6d-feats{background:linear-gradient(180deg,#4a0f17,#2b0a0f);border:1px solid rgba(226,182,111,.35);box-shadow:0 16px 36px rgba(0,0,0,.55);color:#f3dfc1}
+body.landing .h6d-feats i{background:radial-gradient(circle at 32% 25%,#c99242,#5a2a12);border:2px solid #e2b66f;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+body.landing .h6d-feats svg{fill:#f8e2b6}
+body.landing .h6d-bar{background:linear-gradient(135deg,#3b0a11,#25080c);border:1px solid rgba(226,182,111,.55);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+body.landing .h6d-bar p{color:#f3dfc1}
+body.landing .h6d-bar small{color:#d5a052}
+body.landing .h6d-motto{color:#c9b295}
+body.landing .h6d-motto b{font-family:var(--script);font-size:2.1rem;font-weight:400;color:#e9c88c}
+
+/* Butang emas */
+body.landing .btn.gold{background:linear-gradient(135deg,#f0ce94,#d5a052 55%,#c99242);color:#2a070c;border:1px solid rgba(255,240,210,.45);box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.45)}
+body.landing .btn.gold:hover{filter:brightness(1.06)}
+body.landing .h6d .hero-cta .btn.gold,body.landing .band .btn.gold{background:linear-gradient(135deg,#f6d9a2,#d9a75c 60%,#c18b3d);color:#2a070c;box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+body.landing .btn.ghost{background:rgba(59,10,17,.7);color:#f3dfc1;border:1px solid #d4a259;box-shadow:none}
+
+/* Karusel promo */
+body.landing .ads{background:#1a0b09}
+body.landing .ad-slide::after{background:linear-gradient(180deg,rgba(32,6,9,.85),rgba(58,10,17,.55) 40%,rgba(26,11,9,.25) 75%,rgba(26,11,9,.75))}
+body.landing .ad-tag{color:#f3dfc1;background:rgba(59,10,17,.65);border:1px solid rgba(226,182,111,.5)}
+body.landing .ad-txt h2{color:#f6e2bd;-webkit-text-fill-color:#f6e2bd;font-family:var(--serif)}
+body.landing .ad-txt p{color:#f0e2c8}
+body.landing .ad-nav{background:rgba(32,10,11,.75);color:#f3dfc1;border:1px solid rgba(226,182,111,.5)}
+body.landing .ad-dots button{background:rgba(243,223,193,.4)}
+body.landing .ad-dots button.is-on{background:#e2b66f}
+
+/* Kad */
+body.landing .stats,
+body.landing .pkgs .card,
+body.landing .steps li,
+body.landing .reviews .card,
+body.landing form,
+body.landing .faq details{background:linear-gradient(165deg,#3b0a11,#26090d);border:1px solid rgba(212,162,89,.45);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,225,180,.06)}
+body.landing .stats{border-radius:22px}
+body.landing .stats b{background:linear-gradient(180deg,#f8dcaa,#d5a052);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.landing .stats span{color:#c9b295}
+body.landing .stats div{border-right-color:rgba(212,162,89,.22)}
+body.landing .pkgs .card.popular{border:2px solid #e2b66f;box-shadow:0 24px 55px rgba(0,0,0,.65),0 0 0 4px rgba(226,182,111,.12)}
+body.landing .pkgs .card h3{color:#f0d3a0}
+body.landing .pkgs .card .body{color:#f3dfc1}
+body.landing .pkgs .card::before{aspect-ratio:16/10;filter:saturate(.9) contrast(1.02)}
+body.landing .dur{color:#c9b295;border-bottom-color:rgba(212,162,89,.25)}
+body.landing .price{background:linear-gradient(180deg,#f8dcaa,#d5a052);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.landing .pkgs li{color:#ecd9b8}
+body.landing .pkgs li::before{background:#5a1720;color:#f6d9a2;border:1px solid rgba(226,182,111,.5)}
+body.landing .pkg-note span{background:rgba(59,10,17,.85);border:1px solid rgba(212,162,89,.4);color:#f0dcb8}
+body.landing .pkg-note .tag-red{background:#7a1c1c;border-color:#c99242;color:#fff}
+body.landing .badge,body.landing .pkgs .badge{background:linear-gradient(135deg,#f0ce94,#c99242);color:#2a070c}
+
+/* Kenapa kami */
+body.landing .why-img img{border:2px solid rgba(226,182,111,.55);box-shadow:0 24px 55px rgba(0,0,0,.65)}
+body.landing .why-badge{background:linear-gradient(160deg,#5a1420,#3a0c12);border:1px solid #d4a259;box-shadow:0 18px 40px rgba(0,0,0,.55);color:#f3dfc1}
+body.landing .why-badge b{color:#e9c88c}
+body.landing .feats b{color:#f0d3a0}
+body.landing .feats span{color:#c9b295}
+body.landing .feats svg,body.landing .feats li>div>b+span{}
+body:not(.adm) body.landing .feats svg{background:linear-gradient(160deg,#4a0f17,#2b0a0f);fill:#e2b66f;border:1px solid rgba(226,182,111,.45);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+
+/* Langkah */
+body.landing .steps li{border-top:1px solid rgba(212,162,89,.45);position:relative;overflow:hidden}
+body.landing .steps li::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#e2b66f,transparent)}
+body.landing .steps span{background:radial-gradient(circle at 32% 25%,#7a1c1c,#3b0a11);border:1px solid #e2b66f;color:#f6d9a2}
+body.landing .steps b{color:#f0d3a0}
+body.landing .steps p{color:#c9b295}
+
+/* Jalur quote */
+body.landing .band{color:#f6e2bd}
+body.landing .band::before{background:linear-gradient(180deg,rgba(32,6,9,.82),rgba(59,10,17,.78))}
+body.landing .band blockquote{color:#f6e2bd;font-family:var(--serif);font-style:italic}
+body.landing .band blockquote::after{content:"";display:block;width:120px;height:1px;margin:22px auto 0;background:linear-gradient(90deg,transparent,#e2b66f,transparent)}
+
+/* Borang */
+body.landing form{border-top:2px solid #e2b66f;background:linear-gradient(170deg,#3b0a11,#21080c)}
+body.landing label,body.landing legend{color:#edd7b0}
+body.landing input,body.landing select,body.landing textarea{background:#2a1110;color:#f3dfc1;border-color:rgba(212,162,89,.5)}
+body.landing input:focus,body.landing select:focus,body.landing textarea:focus{background:#331514;border-color:#e2b66f;box-shadow:0 0 0 4px rgba(226,182,111,.16)}
+body.landing input::placeholder,body.landing textarea::placeholder{color:#9c8877}
+body.landing input[type=checkbox]{background:#2a1110;border:1.5px solid #d5a052;accent-color:#e2b66f}
+body.landing .checks label,body.landing .consent{color:#ead6b4}
+body.landing fieldset{border-color:rgba(212,162,89,.25)}
+body.landing .summary{background:linear-gradient(140deg,#4d1017,#320b10);border:1px solid rgba(226,182,111,.55);color:#f3dfc1}
+body.landing .summary b{color:#f6d9a2}
+body.landing .total{border-top-color:rgba(226,182,111,.3)}
+body.landing .total b{color:#f6d9a2}
+body.landing .dep{color:#e9c88c;border-top-color:rgba(226,182,111,.35)}
+body.landing .dep b{color:#f8dcaa}
+body.landing .bal{color:#e4d2b4}
+body.landing .pay,body.landing .terms{background:rgba(32,10,11,.75);border:1px dashed rgba(226,182,111,.55);color:#ecd9b8}
+body.landing .refbox{background:#2a1110;border:1px solid rgba(212,162,89,.3);box-shadow:none}
+body.landing .refbox span{color:#c9b295}
+body.landing .refbox b{background:linear-gradient(180deg,#f8dcaa,#d5a052);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.landing .slot{background:#2a1110;color:#edd7b0;border-color:rgba(212,162,89,.35)}
+body.landing .slot:hover{border-color:#e2b66f}
+body.landing .slot.on{background:linear-gradient(135deg,#7a1c1c,#4a0f17);color:#f8dcaa;border-color:#e2b66f}
+body.landing .done{background:#2c1510;border:1px solid rgba(226,182,111,.55);color:#f3dfc1}
+body.landing .done p{color:#ecd9b8}
+body.landing .disc{background:rgba(32,10,11,.75);border:1px solid rgba(212,162,89,.3);border-left:3px solid #e2b66f;color:#d9c6a8}
+body.landing .disc b{color:#f0d3a0}
+body.landing .small{color:#d4c1a1}
+body.landing .err{color:#ffb4a8}
+
+/* Ulasan */
+body.landing .reviews p{color:#ead8b9}
+body.landing .reviews .body>b{color:#e9c88c}
+body.landing .reviews .card::before{color:#e2b66f;opacity:.4}
+body.landing .reviews .stars{color:#e2b66f}
+
+/* Panduan & galeri */
+body.landing .gallery img,body.landing .why-img img{border-color:rgba(226,182,111,.5)}
+body.landing .guide img{border:1px solid rgba(212,162,89,.4);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+body.landing .guide-cta .btn{margin-top:6px}
+body.landing .swipe-hint{color:#c9b295}
+
+/* FAQ */
+body.landing .faq summary{color:#f0d3a0}
+body.landing .faq details p{color:#d9c6a8}
+body.landing .faq summary::after{background:#3b0a11;color:#e2b66f;border:1px solid rgba(226,182,111,.35)}
+body.landing .faq details[open] summary::after{background:#5a1720;color:#f8dcaa}
+
+/* Hubungi & footer */
+body.landing .contact{background:radial-gradient(circle at 20% 0,rgba(240,163,75,.18),transparent 55%),radial-gradient(circle at 80% 100%,rgba(122,28,28,.5),transparent 60%),#240b0e;color:#f3dfc1}
+body:not(.adm) body.landing .contact h2{color:#e9c88c;text-shadow:none}
+body.landing .bignum{color:#f6d9a2}
+body.landing footer{background:#150808;border-top:1px solid rgba(212,162,89,.3)}
+body.landing .foot-in h3{color:#e9c88c}
+body.landing .foot-in p,body.landing .foot a{color:#d9c6a8}
+body.landing .foot .small{color:#a89478}
+body.landing .copy-line{border-top-color:rgba(212,162,89,.2);color:#a89478}
+body.landing .brand.light b{color:#f0d3a0}
+body.landing .brand.light small{color:#d5a052}
+
+/* Bar tempah pantas */
+body.landing .mbar{background:rgba(26,8,9,.95);border-top:1px solid rgba(212,162,89,.35)}
+
+/* Halaman lain kekal bercahaya: tiada perubahan */
+@media (max-width:640px){
+  body.landing .h6d-feats{border-radius:18px}
+  body.landing .sec-head h2::after{width:90px}
 }
