@@ -8,8 +8,20 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
 
+// Rahsia kongsi untuk pemanggil dipercayai (pemicu DB / cron). Jika CRON_SECRET ditetapkan, header x-cron-secret mesti sepadan.
+function authorized(req: Request): boolean {
+  const want = Deno.env.get("CRON_SECRET");
+  if (!want) return true; // belum dikonfigurasi: kekal serasi ke belakang (lihat docs/SOP-KESELAMATAN.md)
+  const got = req.headers.get("x-cron-secret") ?? "";
+  const a = new TextEncoder().encode(got), b = new TextEncoder().encode(want);
+  let d = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) d |= (a[i] ?? 0) ^ b[i];
+  return d === 0;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405);
+  if (!authorized(req)) return json({ ok: false, code: "unauthorized" }, 401);
   let id: number, kind: "new" | "paid" | "expiring" | "cancel_req" | "refund_req" = "new";
   try { const b = await req.json(); id = Number(b.booking_id); if (b.kind === "paid" || b.kind === "expiring" || b.kind === "cancel_req" || b.kind === "refund_req") kind = b.kind; } catch { return json({ ok: false, code: "invalid" }, 400); }
   if (!Number.isSafeInteger(id) || id <= 0) return json({ ok: false, code: "invalid" }, 400);

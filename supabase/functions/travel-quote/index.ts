@@ -61,7 +61,10 @@ Deno.serve(async (req) => {
 
   // Semak bajet SEBELUM memanggil Mapbox. Setiap panggilan Mapbox berbayar,
   // jadi had kadar mesti dipakai dahulu, bukan selepas rangkaian dipanggil.
-  const ip = (req.headers.get("x-forwarded-for") || "?").split(",")[0].trim();
+  // Entri PERTAMA x-forwarded-for dihantar pelanggan (boleh dipalsukan). Guna cf-connecting-ip (ditetapkan proksi)
+  // atau entri TERAKHIR (ditambah proksi dipercayai).
+  const xff = (req.headers.get("x-forwarded-for") || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const ip = req.headers.get("cf-connecting-ip") || xff[xff.length - 1] || "?";
   const ipHash = await sha256(ip + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").slice(-16));
   const { data: allowed } = await sb.rpc("claim_quote_slot", { p_ip_hash: ipHash });
   if (allowed !== true) return json({ ok: false, code: "rate_limited" }, 429);

@@ -15,14 +15,27 @@ async function get(url: string): Promise<{ status: number; body: any }> {
 }
 const mbDetail = (s: number) => s === 0 ? "tiada sambungan/tamat masa" : s === 401 || s === 403 ? "token ditolak (" + s + ")" : s === 429 ? "had kuota dicapai (429)" : "HTTP " + s;
 
+// Rahsia kongsi untuk pemanggil dipercayai (pemicu DB / cron). Jika CRON_SECRET ditetapkan, header x-cron-secret mesti sepadan.
+function authorized(req: Request): boolean {
+  const want = Deno.env.get("CRON_SECRET");
+  if (!want) return true; // belum dikonfigurasi: kekal serasi ke belakang (lihat docs/SOP-KESELAMATAN.md)
+  const got = req.headers.get("x-cron-secret") ?? "";
+  const a = new TextEncoder().encode(got), b = new TextEncoder().encode(want);
+  let d = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) d |= (a[i] ?? 0) ^ b[i];
+  return d === 0;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405);
+  if (!authorized(req)) return json({ ok: false, code: "unauthorized" }, 401);
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const checks: Check[] = [];
 
   // Had kadar: fungsi ini awam, jadi langkau jika semakan terakhir kurang 10 minit (melindungi kuota Mapbox).
   const { data: snap, error } = await sb.rpc("health_snapshot");
-  if (snap && snap.last_check_min != null && snap.last_check_min < 10) return json({ ok: true, skipped: true });
+  if (error || !snap) return json({ ok: false, code: "snapshot_unavailable" }, 503); // gagal tutup: jangan panggil Mapbox tanpa had
+  if (snap.last_check_min != null && snap.last_check_min < 10) return json({ ok: true, skipped: true });
 
   // Mapbox: geocode dan laluan (kedua-duanya digunakan oleh travel-quote)
   const token = Deno.env.get("MAPBOX_TOKEN");

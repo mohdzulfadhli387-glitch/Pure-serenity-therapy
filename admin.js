@@ -82,13 +82,16 @@ function render(){
         if(sebab.length<3){$("#appErr").textContent="Sebab diperlukan untuk tempahan yang sudah disahkan.";return}
       }else if(!confirm("Batalkan tempahan "+r.name+"? Rekod dikekalkan dan tidak dipadam."))return;
       cxl.disabled=true;
+      // Semak keadaan semasa di pelayan; jika sudah berubah sejak halaman dimuat, berhenti dan muat semula.
+      {const {data:cur,error:ce}=await sb.from("bookings").select("status,booking_status").eq("id",r.id).maybeSingle();
+        if(ce||!cur||cur.status!==r.status||(cur.booking_status||null)!==(r.booking_status||null)){$("#appErr").textContent="Tempahan ini telah berubah. Senarai dimuat semula, sila semak dan cuba lagi.";cxl.disabled=false;await load();return}}
       if(st){
         const {data,error}=await sb.rpc("admin_cancel",{p_id:r.id,p_by:"admin",p_reason:sebab,p_forfeit:false});
         if(error||(data&&data.ok===false))$("#appErr").textContent="Gagal membatalkan. Cuba lagi."+(data&&data.code?" Kod: "+data.code:"");
         else await load();
       }else{
-        const {error}=await sb.from("bookings").update({status:"Dibatalkan"}).eq("id",r.id);
-        if(error)$("#appErr").textContent="Gagal membatalkan. Cuba lagi.";else{r.status="Dibatalkan";render()}
+        const {data,error}=await sb.from("bookings").update({status:"Dibatalkan"}).eq("id",r.id).eq("status",r.status).select("id");
+        if(error||!data||!data.length)$("#appErr").textContent="Gagal membatalkan (rekod mungkin sudah berubah). Cuba lagi.";else{r.status="Dibatalkan";render()}
       }
       cxl.disabled=false});
     act.append(w,t,sel,cxl);c.appendChild(act);

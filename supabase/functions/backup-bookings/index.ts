@@ -5,8 +5,22 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 
+// Rahsia kongsi untuk pemanggil dipercayai (pemicu DB / cron). Jika CRON_SECRET ditetapkan, header x-cron-secret mesti sepadan.
+function authorized(req: Request): boolean {
+  const want = Deno.env.get("CRON_SECRET");
+  if (!want) return true; // belum dikonfigurasi: kekal serasi ke belakang (lihat docs/SOP-KESELAMATAN.md)
+  const got = req.headers.get("x-cron-secret") ?? "";
+  const a = new TextEncoder().encode(got), b = new TextEncoder().encode(want);
+  let d = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) d |= (a[i] ?? 0) ^ b[i];
+  return d === 0;
+}
+
+const MAX_ROWS = 200000; // had baris bagi setiap jadual
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405);
+  if (!authorized(req)) return json({ ok: false, code: "unauthorized" }, 401);
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const bucket = sb.storage.from("backups");
 
@@ -22,6 +36,7 @@ Deno.serve(async (req) => {
   for (const t of tables) {
     const rows: unknown[] = [];
     for (let from = 0; ; from += 1000) {
+      if (from >= MAX_ROWS) return json({ ok: false, code: "too_large", table: t }, 500); // had keselamatan
       const { data, error } = await sb.from(t).select("*").range(from, from + 999);
       if (error) return json({ ok: false, code: "db", table: t }, 500);
       rows.push(...(data ?? []));
