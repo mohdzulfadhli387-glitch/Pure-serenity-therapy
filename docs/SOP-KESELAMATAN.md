@@ -46,7 +46,7 @@ Permintaan di luar perkhidmatan, mesej tidak sopan, alamat berubah di saat akhir
 
 ## Pengesahan pemanggil Edge Function (CRON_SECRET)
 `backup-bookings`, `health-check` dan `notify-admin` menyemak header `x-cron-secret` terhadap rahsia fungsi `CRON_SECRET`.
-Jika `CRON_SECRET` belum ditetapkan, fungsi kekal terbuka (serasi ke belakang). Langkah pengaktifan, ikut turutan:
+STATUS: AKTIF sejak 21 Dis 2026 (rahsia `cron_secret` dalam Vault, `CRON_SECRET` dalam Edge Secrets, 7 fungsi DB menghantar header). Langkah di bawah untuk rujukan / pusingan semula rahsia.
 1. Simpan rahsia rawak dalam Vault Supabase (`select vault.create_secret('<rawak>', 'cron_secret')`).
 2. Kemas kini fungsi pemanggil (`m02_private.nightly_backup`, `run_health_check`, pemicu/cron yang memanggil `notify-admin`) supaya `headers` menambah `'x-cron-secret'` daripada vault.
 3. Tetapkan `CRON_SECRET` yang sama di Edge Functions > Secrets, kemudian deploy ketiga-tiga fungsi.
