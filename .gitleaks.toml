@@ -6,7 +6,7 @@ useDefault = true
 [allowlist]
 description = "Positif palsu yang disahkan (bukan rahsia)"
 paths = [
-  # config.js: kunci anon Supabase (JWT role=anon) + token Mapbox pk. memang AWAM, dihantar ke pelayar.
+  # config.js: kunci awam Supabase (sb_publishable_... - direka untuk pelayar) + token Mapbox pk. (awam),
   # Data dilindungi oleh RLS + RPC; token Mapbox dihadkan ikut URL di akaun Mapbox. Tiada service_role di sini.
   '''config\.js''',
   # lib/supabase.js: pustaka supabase-js yang dikecilkan (nama pemboleh ubah rawak sepadan corak, bukan kunci).

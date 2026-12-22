@@ -134,10 +134,10 @@ f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err
   const old=btn.textContent;btn.disabled=true;btn.textContent="Menghantar...";
   try{
     let saved=false;
-    if(sb&&sb.url&&sb.anonKey){
+    if(sb&&sb.url&&sb.publishableKey){
       try{
         const r=await fetch(sb.url.replace(/\/$/,"")+"/rest/v1/bookings",{method:"POST",
-          headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json",Prefer:"return=minimal"},
+          headers:{apikey:sb.publishableKey,Authorization:"Bearer "+sb.publishableKey,"Content-Type":"application/json",Prefer:"return=minimal"},
           body:JSON.stringify({ref:refNow,name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),km:parseFloat(f.km.value)||0,
           service:s.name+" ("+s.minutes+" min)",booking_date:f.date.value,booking_time:f.time.value,conditions:conds,notes:f.health.value.trim(),
           price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit})});

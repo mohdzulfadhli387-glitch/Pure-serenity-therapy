@@ -32,7 +32,7 @@
 <script>
 (function(){
 const C=CONFIG,sb=C.supabase,$=s=>document.querySelector(s),f=$("#semak"),res=$("#sRes"),err=$("#sErr");
-const base=sb.url.replace(/\/$/,""),H={apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json"};
+const base=sb.url.replace(/\/$/,""),H={apikey:sb.publishableKey,Authorization:"Bearer "+sb.publishableKey,"Content-Type":"application/json"};
 const rm=n=>"RM"+(Math.round(Number(n)*100)/100);
 const fmt=t=>new Date(t).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kuala_Lumpur"});
 const tel="tel:"+C.phoneTel;

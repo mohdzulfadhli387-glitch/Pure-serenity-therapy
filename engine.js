@@ -3,7 +3,7 @@
 (function(){
 const C=CONFIG,sb=C.supabase,$=s=>document.querySelector(s),f=$("#bookForm");
 if(!f||!sb||!sb.url)return;
-const base=sb.url.replace(/\/$/,""),H={apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json"};
+const base=sb.url.replace(/\/$/,""),H={apikey:sb.publishableKey,Authorization:"Bearer "+sb.publishableKey,"Content-Type":"application/json"};
 const rpc=(n,b)=>fetch(base+"/rest/v1/rpc/"+n,{method:"POST",headers:H,body:JSON.stringify(b||{})}).then(r=>r.json().then(j=>({ok:r.ok,j})));
 const rm=n=>"RM"+(Math.round(Number(n)*100)/100);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -184,7 +184,7 @@ document.addEventListener("submit",async e=>{
         // Muat naik melalui Edge Function upload-proof: had saiz, jenis sebenar fail (magic bytes)
         // dan token tempahan disemak DI PELAYAN. Pelanggan tiada kebenaran tulis terus ke bucket.
         const fd=new FormData();fd.append("ref",ref);fd.append("phone",paidPhone);fd.append("token",tok);fd.append("file",file,file.name||"resit");
-        const up=await fetch(base+"/functions/v1/upload-proof",{method:"POST",headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey},body:fd});
+        const up=await fetch(base+"/functions/v1/upload-proof",{method:"POST",headers:{apikey:sb.publishableKey,Authorization:"Bearer "+sb.publishableKey},body:fd});
         const j=await up.json().catch(()=>({}));
         if(!up.ok||!j||!j.ok){
           const code=j&&j.code;

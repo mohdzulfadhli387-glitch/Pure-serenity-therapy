@@ -4,7 +4,7 @@
 2. Menu kiri **SQL Editor** > New query. Tampal isi `docs/supabase.sql`, tekan **Run**. Jadual `bookings` siap.
 3. **Project Settings > API**. Salin **Project URL** dan kunci **anon public**.
    (Jangan guna `service_role`: itu rahsia penuh.)
-4. Letak dalam `config.js`: `supabase: { url: "...", anonKey: "..." }`, commit dan push ke `main`.
+4. Letak dalam `config.js`: `supabase: { url: "...", publishableKey: "sb_publishable_..." }` (kunci awam "publishable" Supabase dari Dashboard → Settings → API Keys; kunci legacy `anon` JWT juga berfungsi tetapi tidak lagi digunakan), commit dan push ke `main`.
 5. Lihat tempahan: **Table Editor > bookings** (boleh dibuka di telefon).
 
 ## Keselamatan

@@ -1,7 +1,7 @@
 (function(){
 const C=CONFIG,$=s=>document.querySelector(s);
 const STATUS=["Menunggu deposit","Deposit diterima","Selesai","Dibatalkan"];
-const sb=supabase.createClient(C.supabase.url,C.supabase.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});
+const sb=supabase.createClient(C.supabase.url,C.supabase.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 window.PS_SB=sb;
 let rows=[];
@@ -34,7 +34,7 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const err
   try{
     const email=f.querySelector('input[name="email"]').value.trim();
     const r=await fetch(sb.url.replace(/\/$/,"")+"/functions/v1/admin-login",{method:"POST",
-      headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json"},
+      headers:{apikey:sb.publishableKey,Authorization:"Bearer "+sb.publishableKey,"Content-Type":"application/json"},
       body:JSON.stringify({email,password:f.querySelector('input[name="password"]').value})});
     const j=await r.json().catch(()=>({}));
     if(r.status===429&&j&&j.code==="locked"){const w=Number(j.wait_seconds)||900;lkWrite({n:5,until:Date.now()+w*1000});

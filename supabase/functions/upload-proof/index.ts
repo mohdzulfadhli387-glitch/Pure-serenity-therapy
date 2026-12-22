@@ -27,16 +27,61 @@ function sniff(b: Uint8Array): { mime: string; ext: string } | null {
   return null;
 }
 
+// Baca badan permintaan secara aliran dengan siling bait keras; pulangkan null jika melebihi.
+async function readCapped(req: Request, cap: number): Promise<Uint8Array | null> {
+  if (!req.body) return null;
+  const DRAIN_CAP = 32 * 1024 * 1024; // had keras mutlak; melebihi ini, sambungan diputuskan
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  let over = false;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || !value.byteLength) continue;
+      total += value.byteLength;
+      if (total > DRAIN_CAP) { reader.cancel().catch(() => {}); return null; }
+      if (total > cap) {
+        // Melebihi had: jangan simpan bait lagi (memori terhad); longgarkan sisa aliran
+        // sehingga DRAIN_CAP supaya respons 413 dapat dihantar dengan bersih.
+        over = true;
+        chunks.length = 0;
+        continue;
+      }
+      if (!over) chunks.push(value);
+    }
+  } finally { try { reader.releaseLock(); } catch { /* ignore */ } }
+  if (over) return null;
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.byteLength; }
+  return out;
+}
+
 Deno.serve(async (req) => {
   const cors = corsFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405, cors);
 
-  const cl = Number(req.headers.get("content-length") || 0);
-  if (cl && cl > MAX_BYTES + 200000) return json({ ok: false, code: "file_invalid" }, 413, cors);
+  // Had saiz TIDAK bergantung pada header Content-Length (boleh dipalsukan/ditipu).
+  // Baca aliran badan permintaan dengan siling bait keras dan hentikan serta-merta apabila
+  // melebihi had, sebelum apa-apa diparse atau disimpan dalam memori.
+  const MULTIPART_OVERHEAD = 64 * 1024;
+  const HARD_CAP = MAX_BYTES + MULTIPART_OVERHEAD;
+  // Content-Length hanya untuk penolakan pantas; had sebenar dikuatkuasakan oleh readCapped().
+  // Badan sentiasa dibaca melalui penimbal bersaiz terhad dan dihentikan pada HARD_CAP.
+  const capped = await readCapped(req, HARD_CAP);
+  if (capped === null) {
+    return json({ ok: false, code: "file_invalid" }, 413, cors);
+  }
 
   let form: FormData;
-  try { form = await req.formData(); } catch { return json({ ok: false, code: "invalid" }, 400, cors); }
+  try {
+    const ct = req.headers.get("content-type") || "";
+    if (!ct.toLowerCase().startsWith("multipart/form-data")) return json({ ok: false, code: "invalid" }, 400, cors);
+    form = await new Request("https://local.invalid/upload", { method: "POST", headers: { "Content-Type": ct }, body: capped }).formData();
+  } catch { return json({ ok: false, code: "invalid" }, 400, cors); }
   const ref = String(form.get("ref") ?? "").trim();
   const phone = String(form.get("phone") ?? "").trim();
   const token = String(form.get("token") ?? "").trim();

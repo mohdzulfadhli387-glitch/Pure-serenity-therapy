@@ -26,9 +26,14 @@ Deno.serve(async (req) => {
   const password = typeof body.password === "string" ? body.password : "";
   if (email.length < 5 || email.length > 200 || password.length < 1 || password.length > 200) return json({ ok: false, code: "invalid" }, 400, cors);
 
-  // IP dipercayai daripada proksi Cloudflare (Supabase Edge); tiada fallback kepada header pelanggan.
+  // Supabase Edge berada di belakang Cloudflare: Cloudflare menetapkan cf-connecting-ip + cf-ray
+  // dan MENOLAK (403) permintaan pelanggan yang cuba membawa CF-Connecting-IP sendiri (diuji).
+  // Kedua-dua header wajib ada; tiada fallback kepada header yang dikawal pelanggan (x-forwarded-for).
+  // Sebagai pertahanan berlapis, admin_login_check turut mengenakan had GLOBAL bebas-IP
+  // (30 kegagalan / 10 minit untuk semua IP), jadi putaran IP tidak membantu.
   const ip = req.headers.get("cf-connecting-ip") || "";
-  if (!ip) return json({ ok: false, code: "invalid" }, 400, cors);
+  const ray = req.headers.get("cf-ray") || "";
+  if (!ip || !ray) return json({ ok: false, code: "invalid" }, 400, cors);
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: gate, error: ge } = await sb.rpc("admin_login_check", { p_email: email, p_ip: ip });

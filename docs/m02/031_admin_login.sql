@@ -14,7 +14,7 @@ revoke all on table m02_private.admin_login_events from anon, authenticated, pub
 
 create or replace function public.admin_login_check(p_email text, p_ip text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare eh text; ih text; fe int; fi int; wait int;
+declare eh text; ih text; fe int; fi int; fg int; wait int; wg int;
 begin
   eh := encode(sha256(convert_to(lower(btrim(coalesce(p_email,''))), 'UTF8')), 'hex');
   ih := encode(sha256(convert_to(coalesce(p_ip,''), 'UTF8')), 'hex');
@@ -23,8 +23,12 @@ begin
    where not ok and email_hash = eh and at > now() - interval '15 minutes';
   select count(*) into fi from m02_private.admin_login_events
    where not ok and ip_hash = ih and at > now() - interval '15 minutes';
-  if fe >= 5 or fi >= 20 then
-    return jsonb_build_object('allowed', false, 'wait_seconds', greatest(wait, 60));
+  -- Had GLOBAL bebas-IP (pertahanan berlapis jika header IP dipalsukan / IP berputar).
+  select count(*), coalesce(ceil(extract(epoch from (min(at) + interval '10 minutes' - now()))), 0)::int
+    into fg, wg from m02_private.admin_login_events
+   where not ok and at > now() - interval '10 minutes';
+  if fe >= 5 or fi >= 20 or fg >= 50 then
+    return jsonb_build_object('allowed', false, 'wait_seconds', greatest(wait, wg, 60));
   end if;
   return jsonb_build_object('allowed', true);
 end $$;

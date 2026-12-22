@@ -91,3 +91,15 @@ Jangan tetapkan `CRON_SECRET` sebelum langkah 2, atau notifikasi/sandaran akan d
   `docs/AUDIT-RLS-2026-12-22.md`. Disyorkan ditanda "accepted / false positive" oleh pemilik repo dalam Vuln Scanner.
 - **VS-04 (had kos Mapbox ikut IP)**: `travel-quote` kini memanggil `claim_quote_budget()` (global: 30/minit,
   400/hari, bukan ikut IP) SEBELUM `claim_quote_slot` (30/jam per IP, 200/jam global) dan sebelum sebarang panggilan Mapbox.
+
+## Pembaikan imbasan 22 Dis 2026 — pusingan 4 (VS-01…VS-03)
+
+- **VS-02 (had saiz bergantung Content-Length)**: `upload-proof` tidak lagi memanggil `req.formData()` terus.
+  Badan dibaca sebagai aliran melalui `readCapped()` dengan siling keras (5 MB + 64 KB); bait lebihan
+  tidak disimpan dalam memori dan aliran dihentikan pada 32 MB. Ujian: fail 5.2 MB / 8 MB → 413 pantas.
+- **VS-03 (header IP proksi di admin-login)**: wajib ada `cf-connecting-ip` DAN `cf-ray` (Cloudflare menolak
+  pelanggan yang membawa CF-Connecting-IP sendiri), tiada fallback x-forwarded-for; ditambah had GLOBAL
+  bebas-IP dalam `admin_login_check`: 50 kegagalan / 10 minit untuk semua IP (selain 5/emel, 20/IP per 15 min).
+- **VS-01 (kunci awam dalam config.js)**: `config.js` kini guna kunci **publishable** Supabase
+  (`sb_publishable_...`, direka untuk pelayar; bukan lagi JWT anon), dan dinamakan `publishableKey`.
+  Keselamatan tetap bergantung pada RLS/RPC (rujukan: `docs/AUDIT-RLS-2026-12-22.md`).

@@ -4,7 +4,7 @@ const CONFIG = {
   whatsapp: "60163696370",          // format antarabangsa, tanpa +
   displayPhone: "016-369 6370",
   phoneTel: "+60163696370",
-  supabase: { url: "https://qrftnqmxclkhqossmtxs.supabase.co", anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFyZnRucW14Y2xraHFvc3NtdHhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDA3MzUsImV4cCI6MjExMTgxNjczNX0.f8KybnCA1NfV480iHPrqdpbLtUDoF8kkvq48zN7ZQCI" }, // lihat docs/SETUP-SUPABASE.md; kosong = tidak simpan
+  supabase: { url: "https://qrftnqmxclkhqossmtxs.supabase.co", publishableKey: "sb_publishable_sF44tpW-RNbMlVFQ07AzCQ_4RkKbOy4" }, // kunci TERBITAN AWAM Supabase (sb_publishable_...): memang direka untuk pelayar; keselamatan = RLS + RPC (lihat docs/AUDIT-RLS-2026-12-22.md)
   // Butiran akaun untuk butang "Salin no. akaun". Kosongkan accountNo jika tidak mahu dipaparkan.
   payment: { bankName: "", accountName: "", accountNo: "" },
   deposit: 30,                      // RM, jaminan tempahan
