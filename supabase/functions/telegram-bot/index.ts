@@ -1,7 +1,7 @@
 // Edge Function: telegram-bot. Webhook Telegram: arahan tetap untuk admin (bukan AI).
 // Keselamatan: (1) pengepala X-Telegram-Bot-Api-Secret-Token mesti sepadan (diterbitkan daripada token bot, tiada rahsia baharu);
 // (2) hanya chat.id DAN from.id = TELEGRAM_CHAT_ID (chat peribadi admin) dilayan, selain itu diabaikan senyap; (3) hasil tiada nama/telefon/alamat (PDPA).
-// Tetapan webhook: POST ?setup=1 (idempotent; hanya menuding ke fungsi ini).
+// Tetapan webhook: POST ?setup=1 dengan header x-cron-secret (idempotent; hanya menuding ke fungsi ini).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
@@ -19,6 +19,12 @@ function describeResult(r: any): string {
   if (r.action === "batal" || r.action === "kamibatal") return "✅ Dibatalkan. " + (r.event === "cancelled_before_payment" ? "Tiada deposit." : r.forfeited ? "Deposit hangus (kurang 24 jam)." : "Deposit perlu dipulangkan: /refund");
   if (r.action === "selesai") return "✅ Ditandakan selesai.";
   return "✅ Ditandakan tidak hadir (deposit hangus).";
+}
+function timingSafe(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < y.length; i++) d |= (x[i] ?? 0) ^ y[i];
+  return d === 0;
 }
 const tg = (token: string, method: string, body: unknown) => fetch("https://api.telegram.org/bot" + token + "/" + method, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
@@ -43,7 +49,16 @@ Deno.serve(async (req) => {
   const secret = (await hex(token + ":pst-webhook")).slice(0, 64);
   const url = new URL(req.url);
 
-  if (url.searchParams.get("info") === "1") { // baca sahaja: keadaan webhook (tiada rahsia)
+  // Cabang penyelenggaraan (?info/?digest/?setup) menggunakan service_role: wajib x-cron-secret (gagal-tutup).
+  const maint = ["info", "digest", "setup"].some((k) => url.searchParams.get(k) === "1");
+  if (maint) {
+    const wantCron = Deno.env.get("CRON_SECRET");
+    if (!wantCron) return json({ ok: false, code: "not_configured" }, 503);
+    const got = req.headers.get("x-cron-secret") ?? "";
+    if (got.length !== wantCron.length || !timingSafe(got, wantCron)) return json({ ok: false }, 401);
+  }
+
+  if (url.searchParams.get("info") === "1") { // baca sahaja: keadaan webhook (perlu x-cron-secret)
     const i = (await (await fetch("https://api.telegram.org/bot" + token + "/getWebhookInfo")).json().catch(() => null))?.result;
     const me = (await (await fetch("https://api.telegram.org/bot" + token + "/getMe")).json().catch(() => null))?.result;
     return json({ bot: me?.username ?? null, url_ok: i?.url === Deno.env.get("SUPABASE_URL")! + "/functions/v1/telegram-bot", pending: i?.pending_update_count ?? null, last_error: i?.last_error_message ?? null, last_error_date: i?.last_error_date ?? null });

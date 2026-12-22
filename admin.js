@@ -21,10 +21,27 @@ async function show(){
   if(session)load();
 }
 
-$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginErr").textContent="";
-  const f=e.target,{error}=await sb.auth.signInWithPassword({email:f.querySelector('input[name="email"]').value.trim(),password:f.querySelector('input[name="password"]').value});
-  if(error){$("#loginErr").textContent="Emel atau kata laluan salah.";return}
-  f.querySelector('input[name="password"]').value="";show()});
+// Had percubaan log masuk (pertahanan berlapis; Supabase Auth juga mengehadkan di pelayan).
+const LK="pst_admin_login_fail";
+const lkRead=()=>{try{const o=JSON.parse(localStorage.getItem(LK)||"{}");return{n:Number(o.n)||0,until:Number(o.until)||0}}catch(_){return{n:0,until:0}}};
+const lkWrite=o=>{try{localStorage.setItem(LK,JSON.stringify(o))}catch(_){}};
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const errEl=$("#loginErr");errEl.textContent="";
+  const f=e.target,lk=lkRead(),now=Date.now();
+  if(lk.until>now){errEl.textContent="Terlalu banyak cubaan. Cuba lagi dalam "+Math.ceil((lk.until-now)/1000)+" saat.";return}
+  if(lk.until&&lk.until<=now){lk.n=0;lk.until=0}
+  const btn=f.querySelector('button[type="submit"]');if(btn)btn.disabled=true;
+  try{
+    const {error}=await sb.auth.signInWithPassword({email:f.querySelector('input[name="email"]').value.trim(),password:f.querySelector('input[name="password"]').value});
+    if(error){
+      lk.n+=1;
+      if(lk.n>=5)lk.until=Date.now()+Math.min(60*Math.pow(2,lk.n-5),900)*1000; // 60s, 2m, 4m ... maks 15m
+      lkWrite(lk);
+      errEl.textContent=lk.until>Date.now()?"Terlalu banyak cubaan. Cuba lagi dalam "+Math.ceil((lk.until-Date.now())/1000)+" saat.":"Emel atau kata laluan salah.";
+      return}
+    lkWrite({n:0,until:0});
+    f.querySelector('input[name="password"]').value="";show();
+  } finally { if(btn)btn.disabled=false }
+});
 $("#logout").addEventListener("click",async()=>{await sb.auth.signOut();rows=[];$("#list").replaceChildren();show()});
 $("#reload").addEventListener("click",load);
 $("#exportCsv").addEventListener("click",()=>{
@@ -67,8 +84,11 @@ function render(){
     const t=el("a","btn gold","Telefon");t.href=telLink(r.phone);
     const sel=el("select");STATUS.forEach(s=>{const o=el("option",null,s);o.value=s;if(s===r.status)o.selected=true;sel.appendChild(o)});
     sel.addEventListener("change",async()=>{sel.disabled=true;
-      const {error}=await sb.from("bookings").update({status:sel.value}).eq("id",r.id);
-      if(error){$("#appErr").textContent=/PS403/.test(error.message||"")?"Status ini tidak boleh ditukar dari menu. Guna butang tindakan pada kad tempahan.":"Gagal menukar status. Cuba lagi.";sel.value=r.status}else{r.status=sel.value;render()}
+      // Kemas kini bersyarat (optimistic concurrency): hanya berjaya jika status di pelayan masih sama seperti yang dimuat.
+      const {data:upd,error}=await sb.from("bookings").update({status:sel.value}).eq("id",r.id).eq("status",r.status).select("id");
+      if(error){$("#appErr").textContent=/PS403/.test(error.message||"")?"Status ini tidak boleh ditukar dari menu. Guna butang tindakan pada kad tempahan.":"Gagal menukar status. Cuba lagi.";sel.value=r.status}
+      else if(!upd||!upd.length){$("#appErr").textContent="Status tempahan ini telah berubah. Senarai dimuat semula, sila semak dan cuba lagi.";sel.value=r.status;await load()}
+      else{r.status=sel.value;render()}
       sel.disabled=false});
     // Pembatalan, bukan padam: baris asal dan sejarahnya dikekalkan.
     const cxl=el("button","lnk danger","Batal");

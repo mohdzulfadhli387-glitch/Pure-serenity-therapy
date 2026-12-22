@@ -16,7 +16,7 @@ const MSG={invalid:"Maklumat tidak sah. Semak nama, nombor telefon dan alamat se
  duplicate:"Rujukan bertindih. Sila tekan Hantar Tempahan sekali lagi.",idem_conflict:"Maklumat telah berubah. Sila tekan Hantar Tempahan sekali lagi.",
  engine_disabled:"Tempahan dalam talian tidak tersedia buat masa ini. Sila hubungi kami melalui telefon."};
 const QMSG={address_not_found:"Alamat tidak ditemui. Tambah nama taman, bandar dan poskod, atau guna lokasi anda.",address_unclear:"Alamat kurang jelas. Tambah nama taman, bandar dan poskod, atau guna lokasi anda.",
- no_route:"Laluan tidak ditemui. Sila semak alamat.",rate_limited:"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.",not_configured:"Pengiraan jarak belum tersedia. Sila hubungi kami melalui telefon.",
+ address_gps_mismatch:"Lokasi GPS tidak sepadan dengan alamat yang ditulis. Sila betulkan alamat atau matikan lokasi, kemudian cuba lagi.",no_route:"Laluan tidak ditemui. Sila semak alamat.",rate_limited:"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.",not_configured:"Pengiraan jarak belum tersedia. Sila hubungi kami melalui telefon.",
  routing_unavailable:"Pengiraan jarak tidak tersedia buat masa ini. Sila hubungi kami melalui telefon.",invalid:"Sila tulis alamat lengkap."};
 
 let cat=null,quote=null,gps=null,slot=null,idem=null,busy=false,qSeq=0,sSeq=0,adT=null,lastAddr="";
@@ -149,7 +149,11 @@ document.addEventListener("submit",async e=>{
       if(c==="unavailable"||c==="quote_invalid"||c==="closed"||c==="blocked"||c==="too_soon"){loadSlots()}
       err.textContent=c==="busy"?"Sistem sibuk. Sila cuba lagi sebentar lagi.":(MSG[c]||"Tempahan tidak dapat diproses. Sila cuba lagi atau hubungi kami melalui telefon.");return}
     const paidPhone=f.phone.value.trim();
+    // Token tempahan (rahsia pendek): diperlukan untuk muat naik resit, maklum bayar dan permohonan batal.
+    const tok=String(res.token||"");try{if(tok)localStorage.setItem("pst_tok_"+ref,tok)}catch(_){}
     $("#doneRef").textContent=ref;
+    {let tk=document.getElementById("doneTok");if(!tk){tk=el("p");tk.id="doneTok";tk.className="small";$("#doneRef").closest("p").after(tk)}
+      tk.textContent="Kod tempahan: "+tok+" — simpan kod ini untuk semakan atau permohonan batal di halaman Semak Status.";}
     let h=document.getElementById("doneHold");if(!h){h=el("p");h.id="doneHold";$("#doneRef").closest("p").after(h)}
     h.textContent="Slot ditahan sehingga "+hold(res)+". Bayar deposit "+rm(res.deposit)+" dan muat naik resit di bawah sebelum waktu itu. Tempahan yang belum dibayar akan dilepaskan.";
     const pay=document.querySelector(".pay");
@@ -181,7 +185,7 @@ document.addEventListener("submit",async e=>{
         const base=sb.url.replace(/\/$/,"");
         const up=await fetch(base+"/storage/v1/object/payment-proofs/"+fname,{method:"POST",headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":file.type},body:file});
         if(!up.ok){let j={};try{j=await up.json()}catch(_){};fms.textContent=j.message||"Muat naik gagal. Sila cuba lagi.";fbt.disabled=false;fbt.textContent="⬆️ Cuba lagi";return}
-        const r3=await rpc("attach_proof",{p_ref:ref,p_phone:paidPhone,p_path:fname}).catch(()=>null);
+        const r3=await rpc("attach_proof",{p_ref:ref,p_phone:paidPhone,p_token:tok,p_path:fname}).catch(()=>null);
         if(r3&&r3.ok&&r3.j&&r3.j.ok){fbt.textContent="✔ Resit diterima";fms.textContent="Resit diterima dan akan disemak. Anda boleh semak status tempahan di halaman Semak Status Tempahan bila-bila masa.";return}
         const code=r3&&r3.j&&r3.j.code;
         fms.textContent=code==="rate_limited"?"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.":"Resit dimuat naik tetapi gagal dihantar. Sila cuba lagi atau hubungi kami melalui telefon.";
@@ -194,7 +198,7 @@ document.addEventListener("submit",async e=>{
     pb.disabled=false;pb.textContent="✅ Saya dah bayar deposit";
     document.getElementById("donePaidMsg").textContent="Sudah bayar tetapi belum muat naik resit? Tekan ini untuk maklumkan kami.";
     pb.onclick=async()=>{pb.disabled=true;const m=document.getElementById("donePaidMsg");
-      const r2=await rpc("report_paid",{p_ref:ref,p_phone:paidPhone}).catch(()=>null);
+      const r2=await rpc("report_paid",{p_ref:ref,p_phone:paidPhone,p_token:tok}).catch(()=>null);
       if(r2&&r2.ok&&r2.j&&r2.j.ok){pb.textContent="✔ Kami telah dimaklumkan";m.textContent="Kami telah dimaklumkan. Muat naik resit di atas supaya semakan lebih cepat."}
       else{pb.disabled=false;m.textContent=r2&&r2.j&&r2.j.code==="rate_limited"?"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.":"Tidak berjaya dimaklumkan. Sila muat naik resit di atas."}};
     f.reset();quote=null;slot=null;gps=null;idem=null;lastAddr="";$("#eSlots").replaceChildren();$("#eDate").value="";$("#eDate").disabled=true;

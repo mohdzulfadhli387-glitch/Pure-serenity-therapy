@@ -1,8 +1,14 @@
-# Konfigurasi Gitleaks: lanjutkan peraturan lalai, kecualikan hanya positif palsu yang disahkan.
-# (config.js tidak disenaraikan: kunci awamnya sudah dipecahkan terus dalam kod.)
+# Konfigurasi Gitleaks: lanjutkan peraturan lalai, kecualikan HANYA fail yang kita sahkan awam.
+# Setiap pengecualian mesti ada sebab. Jangan guna helah split/join untuk menyembunyikan kunci.
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Positif palsu: pustaka supabase-js dikecilkan (bukan rahsia)"
-paths = ['''lib/supabase\.js''']
+description = "Positif palsu yang disahkan (bukan rahsia)"
+paths = [
+  # config.js: kunci anon Supabase (JWT role=anon) + token Mapbox pk. memang AWAM, dihantar ke pelayar.
+  # Data dilindungi oleh RLS + RPC; token Mapbox dihadkan ikut URL di akaun Mapbox. Tiada service_role di sini.
+  '''config\.js''',
+  # lib/supabase.js: pustaka supabase-js yang dikecilkan (nama pemboleh ubah rawak sepadan corak, bukan kunci).
+  '''lib/supabase\.js''',
+]

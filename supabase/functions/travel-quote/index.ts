@@ -24,6 +24,12 @@ async function sha256(s: string): Promise<string> {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
+function haversineKm(aLat: number, aLon: number, bLat: number, bLon: number): number {
+  const R = 6371, rad = (x: number) => (x * Math.PI) / 180;
+  const dLat = rad(bLat - aLat), dLon = rad(bLon - aLon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
 async function getJSON(url: string) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), 8000);
@@ -70,20 +76,21 @@ Deno.serve(async (req) => {
   if (allowed !== true) return json({ ok: false, code: "rate_limited" }, 429);
 
   try {
-    let dLat = gLat, dLon = gLon;
-    if (!useGps) {
-      const g = await getJSON(
-        "https://api.mapbox.com/search/geocode/v6/forward?q=" + encodeURIComponent(address) +
-          "&country=my&limit=1&language=ms&proximity=" + origin.lon + "," + origin.lat +
-          "&access_token=" + encodeURIComponent(token),
-      );
-      const f = g.features && g.features[0];
-      if (!f) return json({ ok: false, code: "address_not_found" });
-      const conf = f.properties?.match_code?.confidence;
-      if (conf === "low") return json({ ok: false, code: "address_unclear" });
-      dLon = f.geometry.coordinates[0];
-      dLat = f.geometry.coordinates[1];
-    }
+    // Geokod alamat SENTIASA (termasuk bila pelanggan hantar GPS): GPS tidak dipercayai begitu sahaja.
+    const g = await getJSON(
+      "https://api.mapbox.com/search/geocode/v6/forward?q=" + encodeURIComponent(address) +
+        "&country=my&limit=1&language=ms&proximity=" + origin.lon + "," + origin.lat +
+        "&access_token=" + encodeURIComponent(token),
+    );
+    const f = g.features && g.features[0];
+    if (!f) return json({ ok: false, code: "address_not_found" });
+    const conf = f.properties?.match_code?.confidence;
+    let dLon = f.geometry.coordinates[0], dLat = f.geometry.coordinates[1]; // titik daripada alamat
+    if (useGps) {
+      // Terima GPS hanya jika ia dekat dengan lokasi alamat yang digeokod (<= 2 km).
+      if (haversineKm(dLat, dLon, gLat, gLon) > 2) return json({ ok: false, code: "address_gps_mismatch" });
+      dLat = gLat; dLon = gLon;
+    } else if (conf === "low") return json({ ok: false, code: "address_unclear" });
     const d = await getJSON(
       "https://api.mapbox.com/directions/v5/mapbox/driving/" + origin.lon + "," + origin.lat + ";" + dLon + "," + dLat +
         "?overview=false&access_token=" + encodeURIComponent(token),

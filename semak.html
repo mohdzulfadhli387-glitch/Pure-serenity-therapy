@@ -20,6 +20,7 @@
   <form id="semak" novalidate>
     <label>Rujukan tempahan<input name="ref" placeholder="PST-XXXXX" autocapitalize="characters" autocomplete="off" required maxlength="9"></label>
     <label>No. telefon<input name="phone" type="tel" inputmode="tel" placeholder="01x-xxxxxxx" autocomplete="tel" required maxlength="30"></label>
+    <label>Kod tempahan (untuk permohonan batal/refund)<input name="token" placeholder="cth. 3f9a1c..." autocomplete="off" maxlength="40"></label>
     <p class="err" id="sErr" role="alert"></p>
     <button class="btn gold" type="submit">Semak</button>
   </form>
@@ -51,6 +52,7 @@ function label(j){
 }
 f.addEventListener("submit",async e=>{e.preventDefault();err.textContent="";res.hidden=true;
   const ref=f.ref.value.trim().toUpperCase(),phone=f.phone.value.trim();
+  if(!f.token.value&&ref){try{f.token.value=localStorage.getItem("pst_tok_"+ref)||""}catch(_){}}
   if(!/^PST-[A-HJ-NP-Z2-9]{5}$/.test(ref)||phone.length<6){err.textContent="Semak semula rujukan dan nombor telefon.";return}
   const b=f.querySelector("button");b.disabled=true;
   try{
@@ -67,10 +69,12 @@ f.addEventListener("submit",async e=>{e.preventDefault();err.textContent="";res.
       const q=document.createElement("button");q.type="button";q.className="btn";q.textContent=kind==="cancel"?"Mohon batal tempahan":"Tanya status pemulangan deposit";
       const note=mk("p","");note.className="small";
       q.addEventListener("click",async()=>{
+        const token=(f.token.value||"").trim();
+        if(!token){note.textContent="Masukkan kod tempahan (dipaparkan selepas anda menempah) untuk meneruskan. Kod ini juga disimpan pada pelayar yang sama.";return}
         if(kind==="cancel"&&!confirm("Hantar permohonan batal? Lebih 24 jam sebelum sesi: deposit dipulangkan. Kurang 24 jam: deposit tidak dikembalikan. Kami akan telefon anda untuk mengesahkan."))return;
         q.disabled=true;
         try{
-          const r2=await fetch(base+"/rest/v1/rpc/request_booking_action",{method:"POST",headers:H,body:JSON.stringify({p_ref:ref,p_phone:phone,p_kind:kind})});
+          const r2=await fetch(base+"/rest/v1/rpc/request_booking_action",{method:"POST",headers:H,body:JSON.stringify({p_ref:ref,p_phone:phone,p_kind:kind,p_token:token})});
           const j2=await r2.json();
           note.textContent=j2&&j2.ok===true?"Permohonan dihantar. Kami akan telefon anda untuk mengesahkan.":j2&&j2.code==="rate_limited"?"Terlalu banyak percubaan. Cuba lagi sebentar lagi.":"Permohonan tidak dapat dihantar. Sila telefon kami.";
           if(!(j2&&j2.ok===true))q.disabled=false;

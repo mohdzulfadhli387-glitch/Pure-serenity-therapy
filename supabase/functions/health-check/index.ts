@@ -18,7 +18,7 @@ const mbDetail = (s: number) => s === 0 ? "tiada sambungan/tamat masa" : s === 4
 // Rahsia kongsi untuk pemanggil dipercayai (pemicu DB / cron). Jika CRON_SECRET ditetapkan, header x-cron-secret mesti sepadan.
 function authorized(req: Request): boolean {
   const want = Deno.env.get("CRON_SECRET");
-  if (!want) return true; // belum dikonfigurasi: kekal serasi ke belakang (lihat docs/SOP-KESELAMATAN.md)
+  if (!want) return false; // gagal-tutup: jika CRON_SECRET tiada, semua permintaan ditolak
   const got = req.headers.get("x-cron-secret") ?? "";
   const a = new TextEncoder().encode(got), b = new TextEncoder().encode(want);
   let d = a.length ^ b.length;
@@ -28,6 +28,7 @@ function authorized(req: Request): boolean {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405);
+  if (!Deno.env.get("CRON_SECRET")) return json({ ok: false, code: "not_configured" }, 503); // gagal-tutup
   if (!authorized(req)) return json({ ok: false, code: "unauthorized" }, 401);
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const checks: Check[] = [];

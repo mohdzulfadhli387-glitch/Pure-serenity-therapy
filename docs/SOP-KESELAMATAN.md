@@ -51,3 +51,12 @@ STATUS: AKTIF sejak 21 Dis 2026 (rahsia `cron_secret` dalam Vault, `CRON_SECRET`
 2. Kemas kini fungsi pemanggil (`m02_private.nightly_backup`, `run_health_check`, pemicu/cron yang memanggil `notify-admin`) supaya `headers` menambah `'x-cron-secret'` daripada vault.
 3. Tetapkan `CRON_SECRET` yang sama di Edge Functions > Secrets, kemudian deploy ketiga-tiga fungsi.
 Jangan tetapkan `CRON_SECRET` sebelum langkah 2, atau notifikasi/sandaran akan ditolak (401).
+
+## Pembaikan imbasan 22 Dis 2026 (030_keamanan.sql)
+- `authorized()` dalam backup-bookings/health-check/notify-admin kini GAGAL-TUTUP: jika `CRON_SECRET` tiada, fungsi balas 503 `not_configured`.
+- `telegram-bot` `?info/?digest/?setup` wajib `x-cron-secret`; `m02_private.run_digest()` menghantarnya.
+- Token tempahan: `bookings.access_token` (32 aksara hex rawak) dipulangkan oleh `create_booking` sebagai `token`. Wajib untuk `attach_proof`, `report_paid`, `request_booking_action` (parameter `p_token`). Pelanggan nampak "Kod tempahan" selepas menempah; pelayar simpan dalam localStorage `pst_tok_<ref>`.
+- Resit: bucket `payment-proofs` had 5 MB + jenis (JPG/PNG/WebP/PDF), dan `attach_proof` menyemak semula saiz/jenis metadata objek di pelayan (`file_invalid`).
+- `travel-quote`: GPS pelanggan hanya diterima jika dalam 2 km daripada lokasi alamat yang digeokod (`address_gps_mismatch`).
+- `admin.js`: had 5 cubaan log masuk (60s, berganda hingga 15 min); tukar status guna `.eq("status", r.status)` (semakan serentak).
+- `config.js`: kunci awam ditulis biasa (tiada split/join); dikecualikan dalam `.gitleaks.toml` dengan sebab.
