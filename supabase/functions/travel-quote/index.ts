@@ -67,10 +67,10 @@ Deno.serve(async (req) => {
 
   // Semak bajet SEBELUM memanggil Mapbox. Setiap panggilan Mapbox berbayar,
   // jadi had kadar mesti dipakai dahulu, bukan selepas rangkaian dipanggil.
-  // Entri PERTAMA x-forwarded-for dihantar pelanggan (boleh dipalsukan). Guna cf-connecting-ip (ditetapkan proksi)
-  // atau entri TERAKHIR (ditambah proksi dipercayai).
-  const xff = (req.headers.get("x-forwarded-for") || "").split(",").map((s) => s.trim()).filter(Boolean);
-  const ip = req.headers.get("cf-connecting-ip") || xff[xff.length - 1] || "?";
+  // Supabase Edge berada di belakang Cloudflare: cf-connecting-ip ditetapkan oleh proksi (tidak boleh dipalsukan;
+  // pelanggan yang cuba menghantar header ini ditolak 403 oleh Cloudflare). TIADA fallback ke x-forwarded-for.
+  const ip = req.headers.get("cf-connecting-ip") || "";
+  if (!ip) return json({ ok: false, code: "invalid" }, 400);
   const ipHash = await sha256(ip + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").slice(-16));
   const { data: allowed } = await sb.rpc("claim_quote_slot", { p_ip_hash: ipHash });
   if (allowed !== true) return json({ ok: false, code: "rate_limited" }, 429);
@@ -86,11 +86,13 @@ Deno.serve(async (req) => {
     if (!f) return json({ ok: false, code: "address_not_found" });
     const conf = f.properties?.match_code?.confidence;
     let dLon = f.geometry.coordinates[0], dLat = f.geometry.coordinates[1]; // titik daripada alamat
+    // Semakan keyakinan alamat BERLAKU SENTIASA, termasuk bila GPS dihantar.
+    if (conf === "low") return json({ ok: false, code: "address_unclear" });
     if (useGps) {
       // Terima GPS hanya jika ia dekat dengan lokasi alamat yang digeokod (<= 2 km).
       if (haversineKm(dLat, dLon, gLat, gLon) > 2) return json({ ok: false, code: "address_gps_mismatch" });
       dLat = gLat; dLon = gLon;
-    } else if (conf === "low") return json({ ok: false, code: "address_unclear" });
+    }
     const d = await getJSON(
       "https://api.mapbox.com/directions/v5/mapbox/driving/" + origin.lon + "," + origin.lat + ";" + dLon + "," + dLat +
         "?overview=false&access_token=" + encodeURIComponent(token),

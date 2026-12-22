@@ -60,3 +60,19 @@ Jangan tetapkan `CRON_SECRET` sebelum langkah 2, atau notifikasi/sandaran akan d
 - `travel-quote`: GPS pelanggan hanya diterima jika dalam 2 km daripada lokasi alamat yang digeokod (`address_gps_mismatch`).
 - `admin.js`: had 5 cubaan log masuk (60s, berganda hingga 15 min); tukar status guna `.eq("status", r.status)` (semakan serentak).
 - `config.js`: kunci awam ditulis biasa (tiada split/join); dikecualikan dalam `.gitleaks.toml` dengan sebab.
+
+## Pembaikan imbasan 22 Dis 2026 — pusingan 2 (VS-01…VS-07)
+
+- **VS-01 (kunci awam dalam config.js)**: bukan rahsia; audit RLS penuh dalam `docs/AUDIT-RLS-2026-12-22.md`
+  (semua jadual public ber-RLS, tiada polisi baca anon, bucket peribadi, laluan insert lama dimatikan oleh `engine_enabled=true`).
+- **VS-02 (IP spoof)**: `travel-quote` hanya menerima `cf-connecting-ip` (ditetapkan Cloudflare; pelanggan yang cuba
+  menghantar header itu ditolak 403 oleh Cloudflare). Tiada fallback `x-forwarded-for`; tiada header → 400.
+- **VS-03 (GPS pintas alamat tidak jelas)**: `conf === "low"` kini ditolak (`address_unclear`) WALAUPUN GPS dihantar.
+- **VS-04 (perbandingan masa-tetap token Telegram)**: semakan `x-telegram-bot-api-secret-token` guna `timingSafe()`.
+- **VS-05 (had cubaan log masuk di pelayan)**: Edge Function `admin-login` (verify_jwt=false) menyemak
+  `public.admin_login_check` (5 gagal/emel atau 20 gagal/IP dalam 15 min → 429 `locked`) sebelum memanggil
+  `/auth/v1/token`; kegagalan direkod oleh `admin_login_record`. `admin.js` log masuk melalui fungsi ini sahaja.
+  (Supabase Auth Hook `hook_password_verification_attempt` tidak tersedia pada pelan ini - 402 entitlement_required.)
+  Migrasi: `docs/m02/031_admin_login.sql`.
+- **VS-06/VS-07**: telah dibaiki dalam commit 788281f (token tempahan `p_token` wajib untuk `attach_proof`/`report_paid`/
+  `request_booking_action`; `attach_proof` menyemak saiz/mime objek storan di pelayan).

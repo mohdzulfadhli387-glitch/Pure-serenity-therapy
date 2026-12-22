@@ -21,24 +21,30 @@ async function show(){
   if(session)load();
 }
 
-// Had percubaan log masuk (pertahanan berlapis; Supabase Auth juga mengehadkan di pelayan).
+// Log masuk melalui Edge Function `admin-login`: had cubaan dikuatkuasakan DI PELAYAN
+// (5 kegagalan per emel / 20 per IP dalam 15 minit, jadual m02_private.admin_login_events).
+// Kaunter localStorage hanya untuk UX (elak butang ditekan berulang), BUKAN kawalan keselamatan.
 const LK="pst_admin_login_fail";
 const lkRead=()=>{try{const o=JSON.parse(localStorage.getItem(LK)||"{}");return{n:Number(o.n)||0,until:Number(o.until)||0}}catch(_){return{n:0,until:0}}};
 const lkWrite=o=>{try{localStorage.setItem(LK,JSON.stringify(o))}catch(_){}};
 $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const errEl=$("#loginErr");errEl.textContent="";
   const f=e.target,lk=lkRead(),now=Date.now();
   if(lk.until>now){errEl.textContent="Terlalu banyak cubaan. Cuba lagi dalam "+Math.ceil((lk.until-now)/1000)+" saat.";return}
-  if(lk.until&&lk.until<=now){lk.n=0;lk.until=0}
   const btn=f.querySelector('button[type="submit"]');if(btn)btn.disabled=true;
   try{
-    const {error}=await sb.auth.signInWithPassword({email:f.querySelector('input[name="email"]').value.trim(),password:f.querySelector('input[name="password"]').value});
-    if(error){
-      lk.n+=1;
-      if(lk.n>=5)lk.until=Date.now()+Math.min(60*Math.pow(2,lk.n-5),900)*1000; // 60s, 2m, 4m ... maks 15m
-      lkWrite(lk);
-      errEl.textContent=lk.until>Date.now()?"Terlalu banyak cubaan. Cuba lagi dalam "+Math.ceil((lk.until-Date.now())/1000)+" saat.":"Emel atau kata laluan salah.";
-      return}
+    const email=f.querySelector('input[name="email"]').value.trim();
+    const r=await fetch(sb.url.replace(/\/$/,"")+"/functions/v1/admin-login",{method:"POST",
+      headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":"application/json"},
+      body:JSON.stringify({email,password:f.querySelector('input[name="password"]').value})});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===429&&j&&j.code==="locked"){const w=Number(j.wait_seconds)||900;lkWrite({n:5,until:Date.now()+w*1000});
+      errEl.textContent="Terlalu banyak cubaan log masuk. Cuba lagi dalam "+Math.ceil(w/60)+" minit.";return}
+    if(!r.ok||!j||!j.ok||!j.access_token){
+      const bad=r.status===401;
+      lk.n=bad?lk.n+1:lk.n;if(lk.n>=5)lk.until=Date.now()+Math.min(60*Math.pow(2,lk.n-5),900)*1000;lkWrite(lk);
+      errEl.textContent=bad?"Emel atau kata laluan salah.":"Log masuk tidak tersedia buat masa ini. Cuba lagi sebentar lagi.";return}
     lkWrite({n:0,until:0});
+    await sb.auth.setSession({access_token:j.access_token,refresh_token:j.refresh_token});
     f.querySelector('input[name="password"]').value="";show();
   } finally { if(btn)btn.disabled=false }
 });

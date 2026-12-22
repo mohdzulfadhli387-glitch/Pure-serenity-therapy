@@ -95,7 +95,8 @@ Deno.serve(async (req) => {
     return json({ ok: r.ok, set: r.ok, pending: info?.result?.pending_update_count ?? null, last_error: info?.result?.last_error_message ?? null });
   }
 
-  if (req.headers.get("x-telegram-bot-api-secret-token") !== secret) return json({ ok: false }, 401);
+  // Banding dalam masa tetap (constant-time) untuk elak serangan sisi-masa.
+  if (!timingSafe(req.headers.get("x-telegram-bot-api-secret-token") ?? "", secret)) return json({ ok: false }, 401);
   let u: any; try { u = await req.json(); } catch { return json({ ok: true }); }
   const cq = u?.callback_query;
   if (cq) { // tekan butang Ya/Tidak
