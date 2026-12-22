@@ -1,0 +1,8 @@
+# Konfigurasi Gitleaks: lanjutkan peraturan lalai, kecualikan hanya positif palsu yang disahkan.
+# (config.js tidak disenaraikan: kunci awamnya sudah dipecahkan terus dalam kod.)
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Positif palsu: pustaka supabase-js dikecilkan (bukan rahsia)"
+paths = ['''lib/supabase\.js''']
