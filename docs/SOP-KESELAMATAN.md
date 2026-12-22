@@ -55,7 +55,7 @@ Jangan tetapkan `CRON_SECRET` sebelum langkah 2, atau notifikasi/sandaran akan d
 ## Pembaikan imbasan 22 Dis 2026 (030_keamanan.sql)
 - `authorized()` dalam backup-bookings/health-check/notify-admin kini GAGAL-TUTUP: jika `CRON_SECRET` tiada, fungsi balas 503 `not_configured`.
 - `telegram-bot` `?info/?digest/?setup` wajib `x-cron-secret`; `m02_private.run_digest()` menghantarnya.
-- Token tempahan: `bookings.access_token` (32 aksara hex rawak) dipulangkan oleh `create_booking` sebagai `token`. Wajib untuk `attach_proof`, `report_paid`, `request_booking_action` (parameter `p_token`). Pelanggan nampak "Kod tempahan" selepas menempah; pelayar simpan dalam localStorage `pst_tok_<ref>`.
+- Token tempahan: `bookings.access_token` (32 aksara hex rawak) dipulangkan oleh `create_booking` sebagai `token`. Wajib untuk `attach_proof`, `report_paid`, `request_booking_action` (parameter `p_token`). Pelanggan nampak "Kod tempahan" selepas menempah; pelayar simpan dalam sessionStorage `pst_tok_<ref>` (tamat bila tab ditutup; lihat pusingan 6).
 - Resit: bucket `payment-proofs` had 5 MB + jenis (JPG/PNG/WebP/PDF), dan `attach_proof` menyemak semula saiz/jenis metadata objek di pelayan (`file_invalid`).
 - `travel-quote`: GPS pelanggan hanya diterima jika dalam 2 km daripada lokasi alamat yang digeokod (`address_gps_mismatch`).
 - `admin.js`: had 5 cubaan log masuk (60s, berganda hingga 15 min); tukar status guna `.eq("status", r.status)` (semakan serentak).
@@ -106,11 +106,22 @@ Jangan tetapkan `CRON_SECRET` sebelum langkah 2, atau notifikasi/sandaran akan d
 
 ## Pembaikan imbasan 22 Dis 2026 — pusingan 5 (VS-01, VS-02)
 
-- **VS-01 (kerja mahal sebelum semakan auth/kadar di upload-proof)**: `ref`/`phone`/`token` kini dihantar
-  dalam query string dan disemak SEBELUM badan multipart dibaca: had kadar pra-badan `claim_proof_slot()`
+- **VS-01 (kerja mahal sebelum semakan auth/kadar di upload-proof)**: `ref`/`phone`/`token` dahulu dihantar dalam query string (kini melalui header — lihat pusingan 6) dan disemak SEBELUM badan multipart dibaca: had kadar pra-badan `claim_proof_slot()`
   (30/jam per IP, 60/jam keseluruhan) → kemudian `proof_upload_check()` (token tempahan sah) → BARU
   `readCapped()` + parse multipart. Permintaan dengan token palsu ditolak 403 tanpa membaca badan.
 - **VS-02 (had log masuk bergantung header IP)**: `admin-login` tidak lagi membaca `cf-connecting-ip`/`cf-ray`
   sama sekali. Had kadar kini 100% bebas input pelanggan: 5 kegagalan / 15 minit per emel + 50 kegagalan /
   10 minit GLOBAL untuk semua cubaan (`admin_login_check(p_email)`, `admin_login_record(p_email, p_ok)`).
   Migrasi: `docs/m02/033_prebody_rate.sql`.
+
+## Pembaikan imbasan 22 Dis 2026 — pusingan 6 (VS-01…VS-03)
+
+- **VS-01 (token tempahan kekal dalam localStorage)**: token kini disimpan dalam **sessionStorage**
+  (`pst_tok_<ref>`) — hilang apabila tab ditutup; kunci localStorage lama dipadam. `semak.html` membaca
+  daripada sessionStorage.
+- **VS-02 (token/telefon dalam URL)**: `upload-proof` kini membaca `x-proof-ref`, `x-proof-phone`,
+  `x-proof-token` daripada **header permintaan** — tiada rahsia dalam query string, log URL, sejarah
+  pelayar atau Referer. `engine.js` dikemas kini (header CORS dibenarkan).
+- **VS-03 (had kadar ikut header IP)**: `claim_proof_slot(p_ref)` tidak lagi menggunakan sebarang
+  header IP; kunci ialah hash rujukan tempahan (10/jam) + had global 150/jam, disemak sebelum badan
+  dibaca. Migrasi: `docs/m02/034_token_storage_headers.sql`.

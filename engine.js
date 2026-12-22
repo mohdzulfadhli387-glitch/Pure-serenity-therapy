@@ -150,7 +150,7 @@ document.addEventListener("submit",async e=>{
       err.textContent=c==="busy"?"Sistem sibuk. Sila cuba lagi sebentar lagi.":(MSG[c]||"Tempahan tidak dapat diproses. Sila cuba lagi atau hubungi kami melalui telefon.");return}
     const paidPhone=f.phone.value.trim();
     // Token tempahan (rahsia pendek): diperlukan untuk muat naik resit, maklum bayar dan permohonan batal.
-    const tok=String(res.token||"");try{if(tok)localStorage.setItem("pst_tok_"+ref,tok)}catch(_){}
+    const tok=String(res.token||"");try{localStorage.removeItem("pst_tok_"+ref);if(tok)sessionStorage.setItem("pst_tok_"+ref,tok)}catch(_){}
     $("#doneRef").textContent=ref;
     {let tk=document.getElementById("doneTok");if(!tk){tk=el("p");tk.id="doneTok";tk.className="small";$("#doneRef").closest("p").after(tk)}
       tk.textContent="Kod tempahan: "+tok+" — simpan kod ini untuk semakan atau permohonan batal di halaman Semak Status.";}
@@ -183,9 +183,9 @@ document.addEventListener("submit",async e=>{
         const base=sb.url.replace(/\/$/,"");
         // Muat naik melalui Edge Function upload-proof: had saiz, jenis sebenar fail (magic bytes)
         // dan token tempahan disemak DI PELAYAN. Pelanggan tiada kebenaran tulis terus ke bucket.
-        const qs="?ref="+encodeURIComponent(ref)+"&phone="+encodeURIComponent(paidPhone)+"&token="+encodeURIComponent(tok);
+        // ref/telefon/token dihantar dalam HEADER (bukan URL) supaya tidak tercatat dalam log/proxy/history.
         const fd=new FormData();fd.append("file",file,file.name||"resit");
-        const up=await fetch(base+"/functions/v1/upload-proof"+qs,{method:"POST",headers:{apikey:sb.publishableKey,Authorization:"Bearer "+sb.publishableKey},body:fd});
+        const up=await fetch(base+"/functions/v1/upload-proof",{method:"POST",headers:{apikey:sb.publishableKey,Authorization:"Bearer "+sb.publishableKey,"x-proof-ref":ref,"x-proof-phone":paidPhone,"x-proof-token":tok},body:fd});
         const j=await up.json().catch(()=>({}));
         if(!up.ok||!j||!j.ok){
           const code=j&&j.code;

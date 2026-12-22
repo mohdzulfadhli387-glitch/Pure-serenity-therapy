@@ -13,7 +13,7 @@ const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://mohdzulfadh
 function corsFor(req: Request): Record<string, string> {
   const origin = (req.headers.get("origin") ?? "").replace(/\/$/, "");
   const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return { "Access-Control-Allow-Origin": allow, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
+  return { "Access-Control-Allow-Origin": allow, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-proof-ref, x-proof-phone, x-proof-token", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 }
 const json = (o: unknown, s = 200, cors: Record<string, string> = {}) =>
   new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -59,31 +59,27 @@ async function readCapped(req: Request, cap: number): Promise<Uint8Array | null>
   return out;
 }
 
-async function sha256(s: string): Promise<string> {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-
 Deno.serve(async (req) => {
   const cors = corsFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405, cors);
 
   // ---- SEMAKAN MURAH SEBELUM BADAN PERMINTAAN DIBACA/DIPARSE ----
-  // ref, telefon dan token dihantar dalam query string supaya ia boleh disemak dahulu.
-  const u = new URL(req.url);
-  const ref = (u.searchParams.get("ref") ?? "").trim();
-  const phone = (u.searchParams.get("phone") ?? "").trim();
-  const token = (u.searchParams.get("token") ?? "").trim();
+  // ref, telefon dan token dihantar melalui HEADER permintaan (BUKAN query string / URL),
+  // jadi tiada rahsia dalam log URL, sejarah pelayar atau header Referer.
+  const ref = (req.headers.get("x-proof-ref") ?? "").trim();
+  const phone = (req.headers.get("x-proof-phone") ?? "").trim();
+  const token = (req.headers.get("x-proof-token") ?? "").trim();
   if (!/^PST-[A-HJ-NP-Z2-9]{5}$/.test(ref) || phone.length < 6 || phone.length > 30 || token.length < 16 || token.length > 128) {
     return json({ ok: false, code: "invalid" }, 400, cors);
   }
 
-  // Had kadar pra-badan ikut IP (hash) + had keseluruhan, SEBELUM membaca badan.
-  const ip = req.headers.get("cf-connecting-ip") || "unknown";
-  const ipHash = await sha256(ip + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").slice(-16));
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-  const { data: slotOk, error: se } = await sb.rpc("claim_proof_slot", { p_ip_hash: ipHash });
+
+  // Had kadar pra-badan TIDAK menggunakan sebarang header IP yang dikawal pelanggan:
+  // kunci = hash rujukan tempahan (10/jam) + had GLOBAL keseluruhan (150/jam), kedua-duanya
+  // disemak di pangkalan data sebelum badan permintaan dibaca.
+  const { data: slotOk, error: se } = await sb.rpc("claim_proof_slot", { p_ref: ref });
   if (se) return json({ ok: false, code: "db" }, 500, cors);
   if (slotOk !== true) return json({ ok: false, code: "rate_limited" }, 429, cors);
 

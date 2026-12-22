@@ -52,7 +52,8 @@ function label(j){
 }
 f.addEventListener("submit",async e=>{e.preventDefault();err.textContent="";res.hidden=true;
   const ref=f.ref.value.trim().toUpperCase(),phone=f.phone.value.trim();
-  if(!f.token.value&&ref){try{f.token.value=localStorage.getItem("pst_tok_"+ref)||""}catch(_){}}
+  // Token tempahan hanya disimpan dalam sessionStorage (tamat apabila tab ditutup), bukan localStorage.
+  try{localStorage.removeItem("pst_tok_"+ref);if(!f.token.value&&ref)f.token.value=sessionStorage.getItem("pst_tok_"+ref)||""}catch(_){}
   if(!/^PST-[A-HJ-NP-Z2-9]{5}$/.test(ref)||phone.length<6){err.textContent="Semak semula rujukan dan nombor telefon.";return}
   const b=f.querySelector("button");b.disabled=true;
   try{
