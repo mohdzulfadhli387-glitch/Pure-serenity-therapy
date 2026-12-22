@@ -183,8 +183,9 @@ document.addEventListener("submit",async e=>{
         const base=sb.url.replace(/\/$/,"");
         // Muat naik melalui Edge Function upload-proof: had saiz, jenis sebenar fail (magic bytes)
         // dan token tempahan disemak DI PELAYAN. Pelanggan tiada kebenaran tulis terus ke bucket.
-        const fd=new FormData();fd.append("ref",ref);fd.append("phone",paidPhone);fd.append("token",tok);fd.append("file",file,file.name||"resit");
-        const up=await fetch(base+"/functions/v1/upload-proof",{method:"POST",headers:{apikey:sb.publishableKey,Authorization:"Bearer "+sb.publishableKey},body:fd});
+        const qs="?ref="+encodeURIComponent(ref)+"&phone="+encodeURIComponent(paidPhone)+"&token="+encodeURIComponent(tok);
+        const fd=new FormData();fd.append("file",file,file.name||"resit");
+        const up=await fetch(base+"/functions/v1/upload-proof"+qs,{method:"POST",headers:{apikey:sb.publishableKey,Authorization:"Bearer "+sb.publishableKey},body:fd});
         const j=await up.json().catch(()=>({}));
         if(!up.ok||!j||!j.ok){
           const code=j&&j.code;

@@ -12,37 +12,32 @@ create table if not exists m02_private.admin_login_events (
 create index if not exists admin_login_events_at_idx on m02_private.admin_login_events(at desc);
 revoke all on table m02_private.admin_login_events from anon, authenticated, public;
 
-create or replace function public.admin_login_check(p_email text, p_ip text)
+create or replace function public.admin_login_check(p_email text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare eh text; ih text; fe int; fi int; fg int; wait int; wg int;
+declare eh text; fe int; fg int; wait int; wg int;
 begin
   eh := encode(sha256(convert_to(lower(btrim(coalesce(p_email,''))), 'UTF8')), 'hex');
-  ih := encode(sha256(convert_to(coalesce(p_ip,''), 'UTF8')), 'hex');
   select count(*), coalesce(ceil(extract(epoch from (min(at) + interval '15 minutes' - now()))), 0)::int
     into fe, wait from m02_private.admin_login_events
    where not ok and email_hash = eh and at > now() - interval '15 minutes';
-  select count(*) into fi from m02_private.admin_login_events
-   where not ok and ip_hash = ih and at > now() - interval '15 minutes';
-  -- Had GLOBAL bebas-IP (pertahanan berlapis jika header IP dipalsukan / IP berputar).
   select count(*), coalesce(ceil(extract(epoch from (min(at) + interval '10 minutes' - now()))), 0)::int
     into fg, wg from m02_private.admin_login_events
    where not ok and at > now() - interval '10 minutes';
-  if fe >= 5 or fi >= 20 or fg >= 50 then
+  if fe >= 5 or fg >= 50 then
     return jsonb_build_object('allowed', false, 'wait_seconds', greatest(wait, wg, 60));
   end if;
   return jsonb_build_object('allowed', true);
 end $$;
 
-create or replace function public.admin_login_record(p_email text, p_ip text, p_ok boolean)
+create or replace function public.admin_login_record(p_email text, p_ok boolean)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if random() < 0.02 then delete from m02_private.admin_login_events where at < now() - interval '7 days'; end if;
   insert into m02_private.admin_login_events(email_hash, ip_hash, ok)
-  values (encode(sha256(convert_to(lower(btrim(coalesce(p_email,''))), 'UTF8')), 'hex'),
-          encode(sha256(convert_to(coalesce(p_ip,''), 'UTF8')), 'hex'), coalesce(p_ok, false));
+  values (encode(sha256(convert_to(lower(btrim(coalesce(p_email,''))), 'UTF8')), 'hex'), '', coalesce(p_ok, false));
 end $$;
 
-revoke all on function public.admin_login_check(text, text) from anon, authenticated, public;
-revoke all on function public.admin_login_record(text, text, boolean) from anon, authenticated, public;
-grant execute on function public.admin_login_check(text, text) to service_role;
-grant execute on function public.admin_login_record(text, text, boolean) to service_role;
+revoke all on function public.admin_login_check(text) from anon, authenticated, public;
+revoke all on function public.admin_login_record(text, boolean) from anon, authenticated, public;
+grant execute on function public.admin_login_check(text) to service_role;
+grant execute on function public.admin_login_record(text, boolean) to service_role;

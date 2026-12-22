@@ -59,22 +59,45 @@ async function readCapped(req: Request, cap: number): Promise<Uint8Array | null>
   return out;
 }
 
+async function sha256(s: string): Promise<string> {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 Deno.serve(async (req) => {
   const cors = corsFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, code: "method" }, 405, cors);
 
+  // ---- SEMAKAN MURAH SEBELUM BADAN PERMINTAAN DIBACA/DIPARSE ----
+  // ref, telefon dan token dihantar dalam query string supaya ia boleh disemak dahulu.
+  const u = new URL(req.url);
+  const ref = (u.searchParams.get("ref") ?? "").trim();
+  const phone = (u.searchParams.get("phone") ?? "").trim();
+  const token = (u.searchParams.get("token") ?? "").trim();
+  if (!/^PST-[A-HJ-NP-Z2-9]{5}$/.test(ref) || phone.length < 6 || phone.length > 30 || token.length < 16 || token.length > 128) {
+    return json({ ok: false, code: "invalid" }, 400, cors);
+  }
+
+  // Had kadar pra-badan ikut IP (hash) + had keseluruhan, SEBELUM membaca badan.
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  const ipHash = await sha256(ip + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").slice(-16));
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const { data: slotOk, error: se } = await sb.rpc("claim_proof_slot", { p_ip_hash: ipHash });
+  if (se) return json({ ok: false, code: "db" }, 500, cors);
+  if (slotOk !== true) return json({ ok: false, code: "rate_limited" }, 429, cors);
+
+  // Sahkan tempahan + telefon + token SEBELUM memuatkan badan ke memori.
+  const { data: allowedBooking, error: ce } = await sb.rpc("proof_upload_check", { p_ref: ref, p_phone: phone, p_token: token });
+  if (ce) return json({ ok: false, code: "db" }, 500, cors);
+  if (allowedBooking !== true) return json({ ok: false, code: "not_found" }, 403, cors);
+
+  // ---- HANYA SEKARANG baca badan dengan siling bait keras ----
   // Had saiz TIDAK bergantung pada header Content-Length (boleh dipalsukan/ditipu).
-  // Baca aliran badan permintaan dengan siling bait keras dan hentikan serta-merta apabila
-  // melebihi had, sebelum apa-apa diparse atau disimpan dalam memori.
   const MULTIPART_OVERHEAD = 64 * 1024;
   const HARD_CAP = MAX_BYTES + MULTIPART_OVERHEAD;
-  // Content-Length hanya untuk penolakan pantas; had sebenar dikuatkuasakan oleh readCapped().
-  // Badan sentiasa dibaca melalui penimbal bersaiz terhad dan dihentikan pada HARD_CAP.
   const capped = await readCapped(req, HARD_CAP);
-  if (capped === null) {
-    return json({ ok: false, code: "file_invalid" }, 413, cors);
-  }
+  if (capped === null) return json({ ok: false, code: "file_invalid" }, 413, cors);
 
   let form: FormData;
   try {
@@ -82,9 +105,6 @@ Deno.serve(async (req) => {
     if (!ct.toLowerCase().startsWith("multipart/form-data")) return json({ ok: false, code: "invalid" }, 400, cors);
     form = await new Request("https://local.invalid/upload", { method: "POST", headers: { "Content-Type": ct }, body: capped }).formData();
   } catch { return json({ ok: false, code: "invalid" }, 400, cors); }
-  const ref = String(form.get("ref") ?? "").trim();
-  const phone = String(form.get("phone") ?? "").trim();
-  const token = String(form.get("token") ?? "").trim();
   const file = form.get("file");
   if (!(file instanceof File)) return json({ ok: false, code: "file_invalid" }, 400, cors);
   if (file.size < 1 || file.size > MAX_BYTES) return json({ ok: false, code: "file_invalid" }, 400, cors);
@@ -92,13 +112,6 @@ Deno.serve(async (req) => {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const kind = sniff(bytes);
   if (!kind) return json({ ok: false, code: "file_invalid" }, 400, cors);
-
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-
-  // 1. Semak tempahan + token + telefon di pelayan.
-  const { data: allowedBooking, error: ce } = await sb.rpc("proof_upload_check", { p_ref: ref, p_phone: phone, p_token: token });
-  if (ce) return json({ ok: false, code: "db" }, 500, cors);
-  if (allowedBooking !== true) return json({ ok: false, code: "not_found" }, 403, cors);
 
   // 2. Had kadar keseluruhan muat naik.
   const { data: rateOk } = await sb.rpc("proof_upload_allowed");

@@ -26,17 +26,12 @@ Deno.serve(async (req) => {
   const password = typeof body.password === "string" ? body.password : "";
   if (email.length < 5 || email.length > 200 || password.length < 1 || password.length > 200) return json({ ok: false, code: "invalid" }, 400, cors);
 
-  // Supabase Edge berada di belakang Cloudflare: Cloudflare menetapkan cf-connecting-ip + cf-ray
-  // dan MENOLAK (403) permintaan pelanggan yang cuba membawa CF-Connecting-IP sendiri (diuji).
-  // Kedua-dua header wajib ada; tiada fallback kepada header yang dikawal pelanggan (x-forwarded-for).
-  // Sebagai pertahanan berlapis, admin_login_check turut mengenakan had GLOBAL bebas-IP
-  // (30 kegagalan / 10 minit untuk semua IP), jadi putaran IP tidak membantu.
-  const ip = req.headers.get("cf-connecting-ip") || "";
-  const ray = req.headers.get("cf-ray") || "";
-  if (!ip || !ray) return json({ ok: false, code: "invalid" }, 400, cors);
-
+  // Had cubaan TIDAK bergantung pada sebarang header IP yang dikawal pelanggan (cf-connecting-ip,
+  // x-forwarded-for dsb.): kunci had ialah emel (5 kegagalan / 15 minit) + had GLOBAL bebas-IP
+  // (50 kegagalan / 10 minit untuk semua cubaan). Oleh itu memalsukan/memutar header IP tidak
+  // memberi apa-apa kelebihan kepada penyerang.
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-  const { data: gate, error: ge } = await sb.rpc("admin_login_check", { p_email: email, p_ip: ip });
+  const { data: gate, error: ge } = await sb.rpc("admin_login_check", { p_email: email });
   if (ge) return json({ ok: false, code: "db" }, 500, cors);
   if (!gate?.allowed) return json({ ok: false, code: "locked", wait_seconds: gate?.wait_seconds ?? 900 }, 429, cors);
 
@@ -51,7 +46,7 @@ Deno.serve(async (req) => {
   const j: any = await r.json().catch(() => null);
   const loggedIn = r.ok && j?.access_token && j?.refresh_token;
   if (!loggedIn) {
-    await sb.rpc("admin_login_record", { p_email: email, p_ip: ip, p_ok: false });
+    await sb.rpc("admin_login_record", { p_email: email, p_ok: false });
     return json({ ok: false, code: "invalid" }, 401, cors);
   }
   // PENTING: kata laluan sah BUKAN cukup. Pengguna mesti tersenarai dalam public.admin_users
@@ -64,9 +59,9 @@ Deno.serve(async (req) => {
   if (ae) return json({ ok: false, code: "db" }, 500, cors);
   if (!adm) {
     try { await fetch(Deno.env.get("SUPABASE_URL")! + "/auth/v1/logout", { method: "POST", headers: { apikey: Deno.env.get("SUPABASE_ANON_KEY")!, Authorization: "Bearer " + j.access_token } }); } catch { /* sesi luput sendiri */ }
-    await sb.rpc("admin_login_record", { p_email: email, p_ip: ip, p_ok: false });
+    await sb.rpc("admin_login_record", { p_email: email, p_ok: false });
     return json({ ok: false, code: "not_admin" }, 403, cors);
   }
-  await sb.rpc("admin_login_record", { p_email: email, p_ip: ip, p_ok: true });
+  await sb.rpc("admin_login_record", { p_email: email, p_ok: true });
   return json({ ok: true, access_token: j.access_token, refresh_token: j.refresh_token, expires_in: j.expires_in, expires_at: j.expires_at, user: { id: uid, email: j.user?.email } }, 200, cors);
 });

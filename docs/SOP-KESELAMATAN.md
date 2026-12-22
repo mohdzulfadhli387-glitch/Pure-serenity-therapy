@@ -103,3 +103,14 @@ Jangan tetapkan `CRON_SECRET` sebelum langkah 2, atau notifikasi/sandaran akan d
 - **VS-01 (kunci awam dalam config.js)**: `config.js` kini guna kunci **publishable** Supabase
   (`sb_publishable_...`, direka untuk pelayar; bukan lagi JWT anon), dan dinamakan `publishableKey`.
   Keselamatan tetap bergantung pada RLS/RPC (rujukan: `docs/AUDIT-RLS-2026-12-22.md`).
+
+## Pembaikan imbasan 22 Dis 2026 — pusingan 5 (VS-01, VS-02)
+
+- **VS-01 (kerja mahal sebelum semakan auth/kadar di upload-proof)**: `ref`/`phone`/`token` kini dihantar
+  dalam query string dan disemak SEBELUM badan multipart dibaca: had kadar pra-badan `claim_proof_slot()`
+  (30/jam per IP, 60/jam keseluruhan) → kemudian `proof_upload_check()` (token tempahan sah) → BARU
+  `readCapped()` + parse multipart. Permintaan dengan token palsu ditolak 403 tanpa membaca badan.
+- **VS-02 (had log masuk bergantung header IP)**: `admin-login` tidak lagi membaca `cf-connecting-ip`/`cf-ray`
+  sama sekali. Had kadar kini 100% bebas input pelanggan: 5 kegagalan / 15 minit per emel + 50 kegagalan /
+  10 minit GLOBAL untuk semua cubaan (`admin_login_check(p_email)`, `admin_login_record(p_email, p_ok)`).
+  Migrasi: `docs/m02/033_prebody_rate.sql`.
