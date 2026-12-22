@@ -178,18 +178,22 @@ document.addEventListener("submit",async e=>{
       if(!file){fms.textContent="Sila pilih gambar atau fail resit dahulu.";return}
       if(!["image/jpeg","image/png","image/webp","application/pdf"].includes(file.type)){fms.textContent="Format tidak disokong. Sila pilih JPG, PNG, WebP atau PDF.";return}
       if(file.size>5*1024*1024){fms.textContent="Saiz fail melebihi 5 MB. Sila pilih fail yang lebih kecil.";return}
-      const ext=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-      const fname=crypto.randomUUID()+"."+ext;
       fbt.disabled=true;fbt.textContent="Memuat naik...";
       try{
         const base=sb.url.replace(/\/$/,"");
-        const up=await fetch(base+"/storage/v1/object/payment-proofs/"+fname,{method:"POST",headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey,"Content-Type":file.type},body:file});
-        if(!up.ok){let j={};try{j=await up.json()}catch(_){};fms.textContent=j.message||"Muat naik gagal. Sila cuba lagi.";fbt.disabled=false;fbt.textContent="⬆️ Cuba lagi";return}
-        const r3=await rpc("attach_proof",{p_ref:ref,p_phone:paidPhone,p_token:tok,p_path:fname}).catch(()=>null);
-        if(r3&&r3.ok&&r3.j&&r3.j.ok){fbt.textContent="✔ Resit diterima";fms.textContent="Resit diterima dan akan disemak. Anda boleh semak status tempahan di halaman Semak Status Tempahan bila-bila masa.";return}
-        const code=r3&&r3.j&&r3.j.code;
-        fms.textContent=code==="rate_limited"?"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi.":"Resit dimuat naik tetapi gagal dihantar. Sila cuba lagi atau hubungi kami melalui telefon.";
-        fbt.disabled=false;fbt.textContent="⬆️ Cuba lagi";
+        // Muat naik melalui Edge Function upload-proof: had saiz, jenis sebenar fail (magic bytes)
+        // dan token tempahan disemak DI PELAYAN. Pelanggan tiada kebenaran tulis terus ke bucket.
+        const fd=new FormData();fd.append("ref",ref);fd.append("phone",paidPhone);fd.append("token",tok);fd.append("file",file,file.name||"resit");
+        const up=await fetch(base+"/functions/v1/upload-proof",{method:"POST",headers:{apikey:sb.anonKey,Authorization:"Bearer "+sb.anonKey},body:fd});
+        const j=await up.json().catch(()=>({}));
+        if(!up.ok||!j||!j.ok){
+          const code=j&&j.code;
+          fms.textContent=code==="rate_limited"?"Terlalu banyak percubaan. Sila cuba lagi sebentar lagi."
+            :code==="not_found"?"Tempahan tidak dijumpai. Semak pautan halaman ini."
+            :code==="file_invalid"?"Fail tidak sah. Sila pilih JPG, PNG, WebP atau PDF di bawah 5 MB."
+            :"Muat naik gagal. Sila cuba lagi.";
+          fbt.disabled=false;fbt.textContent="⬆️ Cuba lagi";return}
+        fbt.textContent="✔ Resit diterima";fms.textContent="Resit diterima dan akan disemak. Anda boleh semak status tempahan di halaman Semak Status Tempahan bila-bila masa.";
       }catch(_){fms.textContent="Tidak dapat memuat naik. Semak sambungan internet dan cuba lagi.";fbt.disabled=false;fbt.textContent="⬆️ Cuba lagi"}
     };
     let pb=document.getElementById("donePaid");

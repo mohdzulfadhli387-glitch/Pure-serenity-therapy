@@ -44,8 +44,24 @@ Deno.serve(async (req) => {
     });
   } catch { return json({ ok: false, code: "unreachable" }, 503, cors); }
   const j: any = await r.json().catch(() => null);
-  const ok = r.ok && j?.access_token && j?.refresh_token;
-  await sb.rpc("admin_login_record", { p_email: email, p_ip: ip, p_ok: !!ok });
-  if (!ok) return json({ ok: false, code: "invalid" }, 401, cors);
-  return json({ ok: true, access_token: j.access_token, refresh_token: j.refresh_token, expires_in: j.expires_in, expires_at: j.expires_at, user: { id: j.user?.id, email: j.user?.email } }, 200, cors);
+  const loggedIn = r.ok && j?.access_token && j?.refresh_token;
+  if (!loggedIn) {
+    await sb.rpc("admin_login_record", { p_email: email, p_ip: ip, p_ok: false });
+    return json({ ok: false, code: "invalid" }, 401, cors);
+  }
+  // PENTING: kata laluan sah BUKAN cukup. Pengguna mesti tersenarai dalam public.admin_users
+  // (semakan di pelayan guna service role - jadual itu tiada polisi untuk anon/authenticated).
+  // Jika bukan admin: batalkan sesi GoTrue yang baru dibuat dan jangan pulangkan token.
+  const uid = j.user?.id;
+  const { data: adm, error: ae } = uid
+    ? await sb.from("admin_users").select("user_id").eq("user_id", uid).maybeSingle()
+    : { data: null, error: null };
+  if (ae) return json({ ok: false, code: "db" }, 500, cors);
+  if (!adm) {
+    try { await fetch(Deno.env.get("SUPABASE_URL")! + "/auth/v1/logout", { method: "POST", headers: { apikey: Deno.env.get("SUPABASE_ANON_KEY")!, Authorization: "Bearer " + j.access_token } }); } catch { /* sesi luput sendiri */ }
+    await sb.rpc("admin_login_record", { p_email: email, p_ip: ip, p_ok: false });
+    return json({ ok: false, code: "not_admin" }, 403, cors);
+  }
+  await sb.rpc("admin_login_record", { p_email: email, p_ip: ip, p_ok: true });
+  return json({ ok: true, access_token: j.access_token, refresh_token: j.refresh_token, expires_in: j.expires_in, expires_at: j.expires_at, user: { id: uid, email: j.user?.email } }, 200, cors);
 });

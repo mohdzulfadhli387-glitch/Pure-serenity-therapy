@@ -39,6 +39,7 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const err
     const j=await r.json().catch(()=>({}));
     if(r.status===429&&j&&j.code==="locked"){const w=Number(j.wait_seconds)||900;lkWrite({n:5,until:Date.now()+w*1000});
       errEl.textContent="Terlalu banyak cubaan log masuk. Cuba lagi dalam "+Math.ceil(w/60)+" minit.";return}
+    if(r.status===403&&j&&j.code==="not_admin"){errEl.textContent="Akaun ini bukan akaun admin.";return}
     if(!r.ok||!j||!j.ok||!j.access_token){
       const bad=r.status===401;
       lk.n=bad?lk.n+1:lk.n;if(lk.n>=5)lk.until=Date.now()+Math.min(60*Math.pow(2,lk.n-5),900)*1000;lkWrite(lk);

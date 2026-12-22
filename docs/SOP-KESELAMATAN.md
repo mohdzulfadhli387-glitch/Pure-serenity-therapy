@@ -76,3 +76,18 @@ Jangan tetapkan `CRON_SECRET` sebelum langkah 2, atau notifikasi/sandaran akan d
   Migrasi: `docs/m02/031_admin_login.sql`.
 - **VS-06/VS-07**: telah dibaiki dalam commit 788281f (token tempahan `p_token` wajib untuk `attach_proof`/`report_paid`/
   `request_booking_action`; `attach_proof` menyemak saiz/mime objek storan di pelayan).
+
+## Pembaikan imbasan 22 Dis 2026 — pusingan 3 (VS-01…VS-04)
+
+- **VS-01 (admin-login tanpa semakan admin)**: `admin-login` kini menyemak `public.admin_users` dengan
+  service role selepas kata laluan sah. Bukan admin → 403 `not_admin`, sesi GoTrue dibatalkan (`/auth/v1/logout`),
+  token tidak dipulangkan. `admin.js` memaparkan "Akaun ini bukan akaun admin."
+- **VS-02 (muat naik resit hanya disemak di JS)**: Edge Function baharu `upload-proof` mengesahkan
+  `proof_upload_check` (ref+telefon+token), had kadar `proof_upload_allowed` (<40/jam), saiz 1..5 MB, dan
+  **magic bytes** (JPG/PNG/WebP/PDF), kemudian memuat naik dengan service role dan memanggil `attach_proof`.
+  Polisi `anon muat naik bukti` dibuang; `attach_proof` boleh dipanggil `service_role` sahaja.
+  `engine.js` menghantar FormData ke `upload-proof` (semakan JS kekal untuk UX sahaja). Migrasi: `docs/m02/032_proof_upload_budget.sql`.
+- **VS-03 (kunci anon dalam config.js)**: kekal sebagai reka bentuk awam; bukti keselamatan RLS dalam
+  `docs/AUDIT-RLS-2026-12-22.md`. Disyorkan ditanda "accepted / false positive" oleh pemilik repo dalam Vuln Scanner.
+- **VS-04 (had kos Mapbox ikut IP)**: `travel-quote` kini memanggil `claim_quote_budget()` (global: 30/minit,
+  400/hari, bukan ikut IP) SEBELUM `claim_quote_slot` (30/jam per IP, 200/jam global) dan sebelum sebarang panggilan Mapbox.

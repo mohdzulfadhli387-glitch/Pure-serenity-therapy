@@ -72,6 +72,11 @@ Deno.serve(async (req) => {
   const ip = req.headers.get("cf-connecting-ip") || "";
   if (!ip) return json({ ok: false, code: "invalid" }, 400);
   const ipHash = await sha256(ip + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").slice(-16));
+  // Had keseluruhan (BUKAN ikut IP): bajet harian dikongsi untuk semua pelawat, jadi
+  // putaran IP/proksi tidak dapat melepasi siling kos Mapbox. Disemak di pangkalan data
+  // (m02_private.rate_events) SEBELUM sebarang panggilan berbayar.
+  const { data: budgetOk } = await sb.rpc("claim_quote_budget");
+  if (budgetOk !== true) return json({ ok: false, code: "rate_limited" }, 429);
   const { data: allowed } = await sb.rpc("claim_quote_slot", { p_ip_hash: ipHash });
   if (allowed !== true) return json({ ok: false, code: "rate_limited" }, 429);
 
