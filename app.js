@@ -143,7 +143,7 @@ f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err
           price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit})});
         if(r.ok)saved=true;else{let code="",msg="";try{const j=await r.json();code=j.code;msg=j.message||""}catch(_){}
           if(code==="23505"){if(w)w.close();newRef();err.textContent="Rujukan bertindih. Rujukan baharu telah dijana, sila tekan Hantar Tempahan sekali lagi.";return}
-          if(code==="PS409"){if(w)w.close();err.textContent="Maaf, masa itu sudah ditempah. Sila pilih masa lain (antara tempahan ada rehat 30 minit).";return}
+          if(code==="PS409"){if(w)w.close();err.textContent="Maaf, masa itu sudah ditempah. Sila pilih masa lain (antara tempahan ada rehat 45 minit).";return}
           if(code==="54000"&&/belum dibayar/.test(msg)){if(w)w.close();err.textContent="Terdapat terlalu banyak tempahan belum dibayar. Sila selesaikan deposit tempahan sedia ada atau hubungi kami melalui WhatsApp.";return}
           if(code==="22023"){if(w)w.close();err.textContent="Maklumat tidak sah. Semak nombor telefon, tarikh dan masa, serta elak memasukkan pautan. Jika masalah berterusan, hubungi kami melalui WhatsApp.";return}}
       }catch(_){}

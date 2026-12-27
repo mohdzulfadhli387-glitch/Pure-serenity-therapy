@@ -72,7 +72,7 @@ f.addEventListener("submit",async e=>{e.preventDefault();err.textContent="";res.
       q.addEventListener("click",async()=>{
         const token=(f.token.value||"").trim();
         if(!token){note.textContent="Masukkan kod tempahan (dipaparkan selepas anda menempah) untuk meneruskan. Kod ini juga disimpan pada pelayar yang sama.";return}
-        if(kind==="cancel"&&!confirm("Hantar permohonan batal? Lebih 24 jam sebelum sesi: deposit dipulangkan. Kurang 24 jam: deposit tidak dikembalikan. Kami akan telefon anda untuk mengesahkan."))return;
+        if(kind==="cancel"&&!confirm("Hantar permohonan batal? 24 jam atau lebih sebelum sesi: deposit dipulangkan. Kurang 24 jam: deposit tidak dikembalikan. Kami akan telefon anda untuk mengesahkan."))return;
         q.disabled=true;
         try{
           const r2=await fetch(base+"/rest/v1/rpc/request_booking_action",{method:"POST",headers:H,body:JSON.stringify({p_ref:ref,p_phone:phone,p_kind:kind,p_token:token})});

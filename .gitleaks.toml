@@ -8,6 +8,8 @@ description = "Positif palsu yang disahkan (bukan rahsia)"
 paths = [
   # config.js: kunci awam Supabase (sb_publishable_... - direka untuk pelayar) + token Mapbox pk. (awam),
   # Data dilindungi oleh RLS + RPC; token Mapbox dihadkan ikut URL di akaun Mapbox. Tiada service_role di sini.
+  # AMARAN: kunci service_role/rahsia TIDAK BOLEH sama sekali berada dalam config.js.
+  # Semak semula pengecualian ini jika config.js berubah; buang atau ketatkan jika perlu.
   '''config\.js''',
   # lib/supabase.js: pustaka supabase-js yang dikecilkan (nama pemboleh ubah rawak sepadan corak, bukan kunci).
   '''lib/supabase\.js''',

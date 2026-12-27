@@ -27,7 +27,9 @@ Persediaan: `persediaan-create-booking.sql` (aktifkan enjin, jam operasi, terma,
 ## Diulang dengan migrasi 010 hingga 012 (2026-12-06)
 Pangkalan data ujian dibina semula dengan `010`, `011`, `012`; `pg_cron` diganti stub tempatan. Semua keputusan di atas kekal sama.
 
-| Ujian caj perjalanan (`caj-perjalanan.sh`, pakej RM70) | Caj | Jumlah |
+> **LAPUK / DIGANTIKAN:** Keputusan jadual caj perjalanan di bawah ialah rekod ujian lama dan tidak lagi mewakili formula blok semasa.
+
+| Ujian caj perjalanan (`caj-perjalanan.sh`, pakej RM70) — LAPUK | Caj | Jumlah |
 |---|---|---|
 | 4 km | 0 | 70 |
 | 5 km | 0 | 70 |
@@ -37,3 +39,5 @@ Pangkalan data ujian dibina semula dengan `010`, `011`, `012`; `pg_cron` diganti
 | 26 km | ditolak `out_of_radius` | - |
 
 Selaras dengan CLAUDE.md: 5 km pertama percuma, RM10 bagi setiap 5 km selepas itu (blok terakhir dikira penuh), had 25 km. Dua cron (`pst-nightly-maintenance`, `pst-expire-holds`) berdaftar.
+
+Contoh semasa yang dimaksudkan di bawah formula blok: **5.1 km = RM10** dan **25 km = RM40**. Ini contoh sasaran semasa, bukan keputusan ujian; tiada ujian baharu dijalankan untuk kemas kini ini dan jadual lama di atas tidak diuji semula.

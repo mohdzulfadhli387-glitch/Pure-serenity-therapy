@@ -62,7 +62,7 @@ async function panel(){
   if(my!==seq)return;
   if(!s){head.appendChild(el("p","muted","Tetapan sistem tidak dapat dimuatkan."));return}
   head.appendChild(el("p",null,"Status: "+(s.engine_enabled?"Hidup. Pelanggan memilih slot kosong semasa menempah.":"Mati. Borang lama digunakan.")));
-  head.appendChild(el("p","small","Jeda antara sesi: "+s.min_buffer_min+" min · Tahan slot: "+s.hold_minutes+" min · Radius: "+s.max_radius_km+" km · Caj perjalanan: RM"+s.fee_per_km+"/km (minimum RM"+s.min_travel_fee+")"));
+  head.appendChild(el("p","small","Jeda antara sesi: "+s.min_buffer_min+" min · Tahan slot: "+s.hold_minutes+" min · Radius: "+s.max_radius_km+" km · Caj perjalanan: kadar blok RM"+s.fee_per_km+" (minimum RM"+s.min_travel_fee+")"));
   const t=el("button","btn gold",s.engine_enabled?"Matikan enjin":"Aktifkan enjin");t.type="button";
   t.addEventListener("click",async()=>{if(!confirm(s.engine_enabled?"Matikan enjin tempahan? Pelanggan akan kembali guna borang lama.":"Hidupkan enjin tempahan? Borang lama akan dihentikan."))return;
     const d=await call("admin_set_engine",{p_enabled:!s.engine_enabled},ctx);if(d){if(d.conflicts&&d.conflicts.length)alert("Tempahan lama bertindih (tidak dimigrasi): "+d.conflicts.join(", "));panel()}});
