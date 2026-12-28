@@ -14,15 +14,57 @@ const rm=n=>"RM"+(Math.round(Number(n)*100)/100);
 const fmt=d=>new Date(d).toLocaleString("ms-MY",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kuala_Lumpur"});
 
 const setH=(sel,v)=>{const e=$(sel);if(e)e.hidden=v};
+let mfaFactorId=null,enrollFactorId=null,enrollSkipped=false;
+function setAuthorized(v){
+  window.PS_ADMIN_AUTHORIZED=!!v;
+  if(v&&typeof window.PS_ADMIN_PANEL_START==="function")window.PS_ADMIN_PANEL_START();
+  if(!v&&typeof window.PS_ADMIN_PANEL_STOP==="function")window.PS_ADMIN_PANEL_STOP();
+}
 
 async function show(){
+  setAuthorized(false);
   const {data:{session}}=await sb.auth.getSession();
-  setH("#loginBox",!!session);setH("#app",!session);setH("#logout",!session);
-  if(session)load();
+  mfaFactorId=null;
+  if(!session){setH("#loginBox",false);setH("#mfaBox",true);setH("#enrollBox",true);setH("#app",true);setH("#logout",true);return}
+  let needMfa=false,fid=null,unsupported=false,verifiedCount=0;
+  try{
+    const [{data:lvl,error:le},{data:fl,error:fe}]=await Promise.all([sb.auth.mfa.getAuthenticatorAssuranceLevel(),sb.auth.mfa.listFactors()]);
+    if(le||fe||!lvl)throw new Error("mfa_state");
+    const totpVerified=((fl&&fl.totp)||[]).filter(x=>x.status==="verified");
+    const allFactors=Array.isArray(fl&&fl.all)?fl.all:((fl&&fl.totp)||[]);
+    const allVerified=allFactors.filter(x=>x&&x.status==="verified");verifiedCount=allVerified.length;
+    // Peraturan selamat untuk staging: jika tiada faktor disahkan, aal1 dibenarkan.
+    // Jika ada faktor disahkan dan sesi masih aal1, TOTP diperlukan sebelum data dimuatkan.
+    if(lvl.nextLevel==="aal2"&&lvl.currentLevel!=="aal2"){
+      if(totpVerified.length){needMfa=true;fid=totpVerified[0].id}
+      else if(allVerified.length)unsupported=true;
+    }
+  }catch(_){
+    setH("#loginBox",false);setH("#mfaBox",true);setH("#enrollBox",true);setH("#app",true);setH("#logout",true);
+    $("#loginErr").textContent="Status pengesahan dua langkah tidak dapat disemak. Muat semula halaman.";
+    return;
+  }
+  if(needMfa||unsupported){
+    setH("#loginBox",true);setH("#mfaBox",false);setH("#enrollBox",true);setH("#app",true);setH("#logout",false);
+    mfaFactorId=needMfa?fid:null;
+    const mf=$("#mfaForm");if(mf)mf.hidden=unsupported;
+    const mu=$("#mfaUnsupported");
+    if(mu){
+      mu.hidden=!unsupported;
+      mu.textContent=unsupported?"Akaun ini mempunyai faktor MFA yang tidak disokong oleh halaman admin (hanya TOTP). Sila log keluar dan hubungi pemilik.":"";
+    }
+    const me=$("#mfaErr");if(me)me.textContent="";
+    return;
+  }
+  setH("#loginBox",true);setH("#mfaBox",true);setH("#app",false);setH("#logout",false);
+  setH("#enrollBox",!(verifiedCount===0&&!enrollSkipped&&await isAdmin()));
+  setAuthorized(true);
+  load();
 }
 
 // Log masuk melalui Edge Function `admin-login`: had cubaan dikuatkuasakan DI PELAYAN
-// (5 kegagalan per emel / 20 per IP dalam 15 minit, jadual m02_private.admin_login_events).
+// (5 kegagalan/emel, 10 kegagalan/IP dalam 15 minit, siling kecemasan global 200/10 minit;
+// IP diperoleh pelayan daripada cf-connecting-ip, bukan header pelayar).
 // Kaunter localStorage hanya untuk UX (elak butang ditekan berulang), BUKAN kawalan keselamatan.
 const LK="pst_admin_login_fail";
 const lkRead=()=>{try{const o=JSON.parse(localStorage.getItem(LK)||"{}");return{n:Number(o.n)||0,until:Number(o.until)||0}}catch(_){return{n:0,until:0}}};
@@ -49,7 +91,55 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const err
     f.querySelector('input[name="password"]').value="";show();
   } finally { if(btn)btn.disabled=false }
 });
-$("#logout").addEventListener("click",async()=>{await sb.auth.signOut();rows=[];$("#list").replaceChildren();show()});
+$("#mfaForm").addEventListener("submit",async e=>{
+  e.preventDefault();const errEl=$("#mfaErr");errEl.textContent="";
+  const code=(e.target.querySelector('input[name="code"]').value||"").trim();
+  if(!/^\d{6}$/.test(code)||!mfaFactorId){errEl.textContent="Masukkan kod 6 digit yang sah.";return}
+  const btn=e.target.querySelector('button[type="submit"]');if(btn)btn.disabled=true;
+  try{
+    const {data:ch,error:ce}=await sb.auth.mfa.challenge({factorId:mfaFactorId});
+    if(ce||!ch){errEl.textContent="Cabaran dua langkah gagal. Cuba lagi.";return}
+    const {data:v,error:ve}=await sb.auth.mfa.verify({factorId:mfaFactorId,challengeId:ch.id,code});
+    if(ve||!v){errEl.textContent="Kod salah atau sudah tamat tempoh.";return}
+    if(v.access_token&&v.refresh_token)await sb.auth.setSession({access_token:v.access_token,refresh_token:v.refresh_token});
+    e.target.reset();await show();
+  } finally { if(btn)btn.disabled=false }
+});
+
+function clearEnrollSecret(){const q=$("#enrollQr"),sec=$("#enrollSecret");if(q){q.removeAttribute("src");q.hidden=true}if(sec)sec.textContent=""}
+async function cancelEnroll(){const id=enrollFactorId;enrollFactorId=null;clearEnrollSecret();setH("#enrollDetails",true);setH("#enrollStart",false);if(id)await sb.auth.mfa.unenroll({factorId:id})}
+$("#enrollSkipBtn").addEventListener("click",async()=>{await cancelEnroll();enrollSkipped=true;setH("#enrollBox",true)});
+$("#enrollCancelBtn").addEventListener("click",async()=>{await cancelEnroll();$("#enrollErr").textContent=""});
+$("#enrollStartBtn").addEventListener("click",async e=>{
+  const err=$("#enrollErr");err.textContent="";e.target.disabled=true;
+  try{
+    const {data:fl,error:fe}=await sb.auth.mfa.listFactors();if(fe)throw fe;
+    for(const f of ((fl&&fl.all)||[]).filter(x=>x.factor_type==="totp"&&x.status!=="verified"))await sb.auth.mfa.unenroll({factorId:f.id});
+    const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"Pure Serenity Admin"});
+    if(error||!data||!data.totp)throw error||new Error("enroll");
+    enrollFactorId=data.id;
+    const qr=$("#enrollQr");if(data.totp.qr_code){qr.src=data.totp.qr_code;qr.hidden=false}
+    $("#enrollSecret").textContent=data.totp.secret||"";
+    setH("#enrollStart",true);setH("#enrollDetails",false);
+  }catch(_){err.textContent="Pendaftaran dua langkah gagal dimulakan. Cuba lagi."}
+  finally{e.target.disabled=false}
+});
+$("#enrollForm").addEventListener("submit",async e=>{
+  e.preventDefault();const err=$("#enrollErr");err.textContent="";
+  const code=(e.target.querySelector('input[name="code"]').value||"").trim();
+  if(!/^\d{6}$/.test(code)||!enrollFactorId){err.textContent="Masukkan kod 6 digit yang sah.";return}
+  const btn=e.target.querySelector('button[type="submit"]');if(btn)btn.disabled=true;
+  try{
+    const {data:ch,error:ce}=await sb.auth.mfa.challenge({factorId:enrollFactorId});
+    if(ce||!ch)throw ce||new Error("challenge");
+    const {data:v,error:ve}=await sb.auth.mfa.verify({factorId:enrollFactorId,challengeId:ch.id,code});
+    if(ve||!v){err.textContent="Kod salah atau sudah tamat tempoh.";return}
+    if(v.access_token&&v.refresh_token)await sb.auth.setSession({access_token:v.access_token,refresh_token:v.refresh_token});
+    enrollFactorId=null;e.target.reset();clearEnrollSecret();setH("#enrollBox",true);await show();
+  }catch(_){err.textContent="Pengesahan dua langkah gagal. Cuba lagi."}
+  finally{if(btn)btn.disabled=false}
+});
+$("#logout").addEventListener("click",async()=>{await cancelEnroll();enrollSkipped=false;await sb.auth.signOut();rows=[];$("#list").replaceChildren();show()});
 $("#reload").addEventListener("click",load);
 $("#exportCsv").addEventListener("click",()=>{
   const cols=["ref","created_at","name","phone","address","km","service","booking_date","booking_time","conditions","notes","price","travel","deposit","status"];
