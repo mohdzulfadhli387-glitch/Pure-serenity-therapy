@@ -78,8 +78,8 @@ async function panel(){
   (due||[]).forEach(d=>{
     const row=el("div","kv");row.append(el("span","k",fmt(d.start_ts)+" · "+(d.ref||d.id)),el("span","v",d.name+(d.reminded?" · sudah dihantar":"")));
     let n=String(d.phone||"").replace(/[^0-9]/g,"");if(n.startsWith("0"))n="60"+n.slice(1);
-    const msg="Salam "+d.name+", peringatan daripada Pure Serenity Therapy: urutan anda ("+(d.service||"")+") pada "+fmt(d.start_ts)+" (rujukan "+(d.ref||"")+"). Sila pastikan alamat betul dan ada orang di rumah. Terima kasih.";
-    const a=el("a","lnk",d.reminded?"Hantar semula":"Hantar WhatsApp");a.href="https://wa.me/"+n+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";
+    // Buka chat WhatsApp tanpa teks dalam URL (elak nama/butiran tempahan dalam URL).
+    const a=el("a","lnk",d.reminded?"Hantar semula":"Hantar WhatsApp");a.href="https://wa.me/"+n;a.target="_blank";a.rel="noopener";
     a.addEventListener("click",async()=>{await call("admin_mark_reminded",{p_id:d.id},ctx);setTimeout(panel,500)});
     row.appendChild(a);rem.appendChild(row)});
   // kesihatan sistem
@@ -149,5 +149,11 @@ async function watchNew(){
 function startWatch(){if(timer)return;watchNew();timer=setInterval(watchNew,30000);
   if(window.Notification&&Notification.permission==="default")document.addEventListener("click",()=>Notification.requestPermission(),{once:true})}
 function stopWatch(){clearInterval(timer);timer=null;known=null;document.title=baseTitle}
-sb.auth.onAuthStateChange((ev,sess)=>{if(sess){panel();startWatch()}else{P.replaceChildren();stopWatch()}});
+let active=false;
+window.PS_ADMIN_PANEL_START=function(){if(!window.PS_ADMIN_AUTHORIZED||active)return;active=true;panel();startWatch()};
+window.PS_ADMIN_PANEL_STOP=function(){if(!active)return;active=false;P.replaceChildren();stopWatch()};
+sb.auth.onAuthStateChange((ev,sess)=>{
+  if(sess&&window.PS_ADMIN_AUTHORIZED)window.PS_ADMIN_PANEL_START();
+  else window.PS_ADMIN_PANEL_STOP();
+});
 })();

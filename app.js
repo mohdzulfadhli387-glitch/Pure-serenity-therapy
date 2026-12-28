@@ -109,13 +109,10 @@ $("#useLoc").addEventListener("click",e=>{const b=e.target;
     ()=>{b.disabled=false;say("Lokasi tidak dibenarkan. Sila tulis alamat lengkap.",true)},{timeout:12000,maximumAge:60000})});
 
 
-function waMsg(p,t,s,conds){return["*TEMPAHAN BARU - "+C.business+"*","Rujukan: "+refNow,"Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
-  "Jarak: "+f.km.value+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+f.date.value+" "+f.time.value,
-  "Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
-  "Harga pakej: "+rm(p),outside()?"Caj perjalanan: LUAR KAWASAN (sila maklumkan harga)":"Caj perjalanan: "+rm(t),
-  outside()?"*Jumlah: "+rm(p)+" + caj perjalanan*":"*Jumlah: "+rm(p+t)+"*","","Saya kemukakan resit pembayaran di bawah."].join("\n")}
-function finish(fallbackUrl){
-  {const dw=$("#doneWa");if(dw)dw.href=fallbackUrl}$("#doneRef").textContent=refNow;
+// Legasi WhatsApp tidak lagi menghantar butiran tempahan, telefon, alamat atau
+// sejarah kesihatan melalui URL wa.me. Tempahan dihantar terus ke sistem.
+function finish(){
+  $("#doneRef").textContent=refNow;
   f.reset();oi.hidden=true;oi.value="";calc();newRef();
   say("Tulis alamat lengkap (jalan, taman, poskod), kemudian tekan Kira jarak. Jarak dikira ikut jalan raya dari Teluk Panglima Garang.");
   const dn=$("#done");dn.hidden=false;dn.scrollIntoView({behavior:"smooth",block:"center"})}
@@ -125,12 +122,8 @@ f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err
   if(!/^(\+?60|0)1\d{8,9}$/.test(f.phone.value.replace(/[\s-]/g,""))){err.textContent="No. telefon tidak sah.";return}
   {const st=new Date(f.date.value+"T"+(f.time.value||"00:00"));if(isNaN(st)||st<new Date()){err.textContent="Tarikh atau masa sudah berlalu. Sila pilih masa akan datang.";return}}
   const [p,t]=calc(),s=svc(),conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value===OTHER?OTHER+(f.otherText.value?" ("+f.otherText.value.trim()+")":""):x.value).join(", ")||"-";
-  const url=wa+"?text="+encodeURIComponent(waMsg(p,t,s,conds)),sb=C.supabase,btn=f.querySelector("button[type=submit]");
-  const fallback=wa+"?text="+encodeURIComponent("Hai, saya ada buat tempahan (rujukan "+refNow+") atas nama "+f.name.value.trim()+" ("+s.name+", "+f.date.value+" "+f.time.value+"). Saya kemukakan resit pembayaran di bawah.");
-  if(f.website.value){finish(fallback);return}
-  // buka tab WhatsApp serta-merta (dalam gerak balas klik) supaya tidak disekat penyemak imbas
-  let w=null;try{w=window.open("","_blank")}catch(_){}
-  const goWa=()=>{if(w){try{w.opener=null;w.location.href=url;return true}catch(_){}}return false};
+  const sb=C.supabase,btn=f.querySelector("button[type=submit]");
+  if(f.website.value){finish();return}
   const old=btn.textContent;btn.disabled=true;btn.textContent="Menghantar...";
   try{
     let saved=false;
@@ -142,17 +135,19 @@ f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#err");err
           service:s.name+" ("+s.minutes+" min)",booking_date:f.date.value,booking_time:f.time.value,conditions:conds,notes:f.health.value.trim(),
           price:p,travel:outside()?"Luar kawasan":String(t),deposit:C.deposit})});
         if(r.ok)saved=true;else{let code="",msg="";try{const j=await r.json();code=j.code;msg=j.message||""}catch(_){}
-          if(code==="23505"){if(w)w.close();newRef();err.textContent="Rujukan bertindih. Rujukan baharu telah dijana, sila tekan Hantar Tempahan sekali lagi.";return}
-          if(code==="PS409"){if(w)w.close();err.textContent="Maaf, masa itu sudah ditempah. Sila pilih masa lain (antara tempahan ada rehat 45 minit).";return}
-          if(code==="54000"&&/belum dibayar/.test(msg)){if(w)w.close();err.textContent="Terdapat terlalu banyak tempahan belum dibayar. Sila selesaikan deposit tempahan sedia ada atau hubungi kami melalui WhatsApp.";return}
-          if(code==="22023"){if(w)w.close();err.textContent="Maklumat tidak sah. Semak nombor telefon, tarikh dan masa, serta elak memasukkan pautan. Jika masalah berterusan, hubungi kami melalui WhatsApp.";return}}
+          if(code==="23505"){newRef();err.textContent="Rujukan bertindih. Rujukan baharu telah dijana, sila tekan Hantar Tempahan sekali lagi.";return}
+          if(code==="PS409"){err.textContent="Maaf, masa itu sudah ditempah. Sila pilih masa lain (antara tempahan ada rehat 45 minit).";return}
+          if(code==="54000"&&/belum dibayar/.test(msg)){err.textContent="Terdapat terlalu banyak tempahan belum dibayar. Sila selesaikan deposit tempahan sedia ada atau hubungi kami melalui telefon.";return}
+          if(code==="22023"){err.textContent="Maklumat tidak sah. Semak nombor telefon, tarikh dan masa, serta elak memasukkan pautan. Jika masalah berterusan, hubungi kami melalui telefon.";return}}
       }catch(_){}
     }
-    // WhatsApp sentiasa dibuka: jika sistem gagal, tempahan tetap sampai melalui WhatsApp
-    const opened=goWa();
-    if(!saved&&sb&&sb.url){err.textContent="Tempahan dihantar melalui WhatsApp sahaja kerana sistem tidak dapat dihubungi sebentar tadi.";if(!opened){fail2(url);return}finish(fallback);return}
-    finish(fallback);
+    if(!saved){
+      if(!err.textContent)err.textContent=sb&&sb.url
+        ?"Tempahan tidak dapat dihantar kerana sistem tidak dapat dihubungi. Sila cuba lagi sebentar lagi atau hubungi kami melalui telefon."
+        :"Tempahan tidak dapat dihantar kerana sistem belum tersedia. Sila hubungi kami melalui telefon.";
+      return;
+    }
+    finish();
   }finally{btn.disabled=false;btn.textContent=old}
-  function fail2(u){const l=document.createElement("a");l.href=u;l.target="_blank";l.rel="noopener";l.textContent=" Tekan di sini untuk menghantar tempahan melalui WhatsApp.";l.style.color="inherit";err.appendChild(l)}
 });
 })();

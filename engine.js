@@ -114,11 +114,6 @@ async function loadSlots(){
   s.forEach(t=>{const b=el("button","slot",t);b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked","false");
     b.addEventListener("click",()=>{slot=date+" "+t;[...box.children].forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-checked",x===b?"true":"false")})});box.appendChild(b)});
 }
-function waMsg(res,s,conds,ref){
-  return["*TEMPAHAN BARU - "+C.business+"*","Rujukan: "+ref,"Nama: "+f.name.value,"Telefon: "+f.phone.value,"Alamat: "+f.address.value,
-  "Jarak: "+quote.road_km+" km","Pakej: "+s.name+" ("+s.minutes+" min)","Tarikh: "+slot,"Sejarah kesihatan: "+conds,"Catatan: "+(f.health.value||"-"),"",
-  "Harga pakej: "+rm(s.price),"Caj perjalanan: "+rm(res.fee),"*Jumlah: "+rm(res.total)+"*","Deposit: "+rm(res.deposit),"",
-  "Tempahan sudah disimpan dalam sistem. Saya kemukakan resit pembayaran di bawah."].join("\n")}
 function hold(res){const t=res.hold_expires_at&&new Date(res.hold_expires_at);return t?t.toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kuala_Lumpur"}):""}
 
 document.addEventListener("submit",async e=>{
@@ -135,16 +130,15 @@ document.addEventListener("submit",async e=>{
   if(!f.consent.checked){err.textContent="Sila setuju dengan terma untuk meneruskan.";return}
   const conds=[...f.querySelectorAll("[name=cond]:checked")].map(x=>x.value==="Lain-lain"?"Lain-lain"+(f.otherText.value?" ("+f.otherText.value.trim()+")":""):x.value).join(", ")||"-";
   const ref=curRef();idem=idem||crypto.randomUUID();
-  let w=null; // tiada tab WhatsApp dibuka; tempahan selesai dalam halaman
-  const btn=f.querySelector("button[type=submit]"),old=btn.textContent;busy=true;btn.disabled=true;btn.textContent="Menghantar...";
+  const btn=f.querySelector('button[type=submit]'),old=btn.textContent;busy=true;btn.disabled=true;btn.textContent="Menghantar...";
   try{
     const r=await rpc("create_booking",{p:{service_code:s.code,quote_id:quote.quote_id,start_local:slot,name:f.name.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),
       conditions:conds,notes:f.health.value.trim(),ref,idempotency_key:idem,terms_version:cat.policy&&cat.policy.version,website:""}}).catch(()=>null);
     if(!r||!r.j){ // sistem tidak dapat dihubungi: tempahan tidak disimpan
-      if(w)w.close();err.textContent="Sistem tidak dapat dihubungi. Tempahan belum disimpan. Sila cuba lagi atau hubungi kami melalui telefon.";return}
+      err.textContent="Sistem tidak dapat dihubungi. Tempahan belum disimpan. Sila cuba lagi atau hubungi kami melalui telefon.";return}
     let res=r.j;
     if(!r.ok||res.ok===false){
-      if(w)w.close();const c=res.code||(res.message&&/sibuk/.test(res.message)?"busy":"");
+      const c=res.code||(res.message&&/sibuk/.test(res.message)?"busy":"");
       if(c==="duplicate"){setRef(genRef());idem=null}
       if(c==="unavailable"||c==="quote_invalid"||c==="closed"||c==="blocked"||c==="too_soon"){loadSlots()}
       err.textContent=c==="busy"?"Sistem sibuk. Sila cuba lagi sebentar lagi.":(MSG[c]||"Tempahan tidak dapat diproses. Sila cuba lagi atau hubungi kami melalui telefon.");return}
