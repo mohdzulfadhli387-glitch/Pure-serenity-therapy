@@ -5,7 +5,7 @@
 //  - saiz 1..5 MB dan kandungan SEBENAR (magic bytes JPG/PNG/WebP/PDF), bukan hanya Content-Type
 // Fail ditulis ke bucket peribadi payment-proofs menggunakan service role; anon TIADA polisi tulis terus.
 // Kemudian attach_proof() dipanggil (yang turut mengesahkan objek storan); jika gagal, fail dipadam.
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.58.0";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://mohdzulfadhli387-glitch.github.io")

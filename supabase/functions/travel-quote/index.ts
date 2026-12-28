@@ -2,7 +2,7 @@
 // - Membaca titik asal PERIBADI melalui get_origin_for_quote() (service_role sahaja).
 // - Memanggil Mapbox (token pelayan dalam rahsia MAPBOX_TOKEN), menyimpan sebut harga melalui record_travel_quote().
 // - Tidak memulangkan koordinat asal atau laluan. Gagal = tiada sebut harga (fail-closed).
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.58.0";
 
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://mohdzulfadhli387-glitch.github.io")
   .split(",")
@@ -72,12 +72,11 @@ Deno.serve(async (req) => {
   const ip = req.headers.get("cf-connecting-ip") || "";
   if (!ip) return json({ ok: false, code: "invalid" }, 400);
   const ipHash = await sha256(ip + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").slice(-16));
-  // Had keseluruhan (BUKAN ikut IP): bajet harian dikongsi untuk semua pelawat, jadi
-  // putaran IP/proksi tidak dapat melepasi siling kos Mapbox. Disemak di pangkalan data
-  // (m02_private.rate_events) SEBELUM sebarang panggilan berbayar.
-  const { data: budgetOk } = await sb.rpc("claim_quote_budget");
-  if (budgetOk !== true) return json({ ok: false, code: "rate_limited" }, 429);
-  const { data: allowed } = await sb.rpc("claim_quote_slot", { p_ip_hash: ipHash });
+  // Had berbilang dimensi dalam satu panggilan: had per-IP (minit/jam/hari) disemak
+  // DAHULU, kemudian siling kos global (minit/jam/hari) untuk semua pelawat. Satu IP
+  // tidak boleh menghabiskan bajet global. Disemak di pangkalan data SEBELUM Mapbox.
+  const { data: allowed, error: rateErr } = await sb.rpc("claim_quote_slot", { p_ip_hash: ipHash });
+  if (rateErr) return json({ ok: false, code: "db" }, 500);
   if (allowed !== true) return json({ ok: false, code: "rate_limited" }, 429);
 
   try {

@@ -3,7 +3,7 @@
 // benar-benar baharu (<15 minit) dan belum diberitahu, jadi panggilan palsu tidak berbuat apa-apa.
 // Rahsia (tetapkan di Supabase > Edge Functions > Secrets): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 // Mesej TIDAK mengandungi nama, telefon atau alamat pelanggan (PDPA).
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.58.0";
 
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));

@@ -2,7 +2,7 @@
 // Keselamatan: (1) pengepala X-Telegram-Bot-Api-Secret-Token mesti sepadan (diterbitkan daripada token bot, tiada rahsia baharu);
 // (2) hanya chat.id DAN from.id = TELEGRAM_CHAT_ID (chat peribadi admin) dilayan, selain itu diabaikan senyap; (3) hasil tiada nama/telefon/alamat (PDPA).
 // Tetapan webhook: POST ?setup=1 dengan header x-cron-secret (idempotent; hanya menuding ke fungsi ini).
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.58.0";
 
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));

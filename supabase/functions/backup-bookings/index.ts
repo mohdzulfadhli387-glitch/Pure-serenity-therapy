@@ -1,7 +1,7 @@
 // Edge Function: backup-bookings. Dipanggil cron harian. Menulis salinan JSON (tempahan, lejar bayaran, peristiwa)
 // ke baldi PERIBADI `backups` (tiada polisi awam; hanya service_role). Mengandungi data peribadi (PDPA): jangan kongsi.
 // Tidak memulangkan data; hanya bilangan baris. Satu fail bagi setiap hari (ditulis ganti); simpan 30 hari terkini.
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.58.0";
 
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 
